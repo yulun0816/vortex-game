@@ -234,7 +234,7 @@ function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clear
 
 /* ---------- online: Google Sheet via Apps Script ---------- */
 // 貼上你部署好的 Apps Script 網頁應用程式網址（結尾是 /exec）。留空 = 離線模式，只存在自己的瀏覽器。
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbw5R6TD88UJdtlwwne0PorI8zFEj0rW5BtMzlMOhEzaspLxSMzg-f6k5QPrM80QCNBb/exec';
 const PID=store.get('vortex_pid','')||(()=>{const id='p'+Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('vortex_pid',id);return id})();
 let NAME=store.get('vortex_name','');
 const num=(x,max=1e7)=>Math.max(0,Math.min(max,Math.floor(Number(x)||0)));
