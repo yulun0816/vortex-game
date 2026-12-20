@@ -1,8 +1,15 @@
+/** @OnlyCurrentDoc */
+
 /**
  * 畫圈颳颱風：成績表後端（Google Apps Script）
  *
  * 1. 成績存在這份 Google Sheet 的「scores」工作表，一人一天一列，只留當天最高分。
  * 2. 好友對戰的房間狀態放在 CacheService（不寫進表單），10 分鐘沒動靜自動消失。
+ *
+ * 安全設計：
+ * - @OnlyCurrentDoc：這支程式只能碰「這一份」試算表，碰不到你雲端硬碟裡的其他檔案。
+ * - 寫進表格的文字若以 = + - @ 開頭，會在前面加 ' 當純文字，避免被當成公式執行。
+ * - 同一位玩家 5 秒內只能上傳一次；表格超過 50000 列就停止寫入。
  *
  * 部署方式見 README.md。
  */
@@ -26,6 +33,10 @@ function out_(o) {
 }
 function clean_(s, n) {
   return String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+}
+function safe_(s, n) {
+  s = clean_(s, n);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 function int_(x, max) {
   x = Math.floor(Number(x) || 0);
@@ -57,19 +68,24 @@ function doPost(e) {
 }
 
 function submit_(b) {
-  const id = clean_(b.id, 40), name = clean_(b.name, 16) || '匿名';
+  const id = clean_(b.id, 40), name = safe_(b.name, 16) || '匿名';
   const d = int_(b.d, 99999999), s = int_(b.s, 10000000);
   if (!id || !d) return { error: 'missing id or date' };
-  const cards = Array.isArray(b.c) ? b.c.slice(0, 12).map(c => clean_(c, 12)).join(',') : '';
-  const rec = [d, id, name, s, int_(b.w, 999), int_(b.f, 99), int_(b.k, 999), cards, new Date()];
+  const cache = CacheService.getScriptCache();
+  if (cache.get('sub_' + id)) return { error: 'too fast' };
+  cache.put('sub_' + id, '1', 5);
+  const cards = Array.isArray(b.c) ? b.c.slice(0, 12).map(c => clean_(c, 12).replace(/[^a-z]/g, '')).join(',') : '';
+  const rec = [d, safe_(id, 40), name, s, int_(b.w, 999), int_(b.f, 99), int_(b.k, 999), cards, new Date()];
 
   const lock = LockService.getScriptLock();
   lock.waitLock(8000);
   try {
-    const sh = sheet_(), vals = sh.getDataRange().getValues();
+    const sh = sheet_();
+    if (sh.getLastRow() > 50000) return { error: 'sheet full' };
+    const vals = sh.getDataRange().getValues();
     let row = -1;
     for (let i = 1; i < vals.length; i++) {
-      if (Number(vals[i][0]) === d && String(vals[i][1]) === id) { row = i + 1; break; }
+      if (Number(vals[i][0]) === d && String(vals[i][1]).replace(/^'/, '') === id) { row = i + 1; break; }
     }
     if (row < 0) sh.appendRow(rec);
     else if (s > Number(vals[row - 1][3])) sh.getRange(row, 1, 1, HEAD.length).setValues([rec]);
@@ -88,20 +104,20 @@ function board_(kind, d, me) {
   if (kind === 'all') {
     const m = {};
     for (const v of vals) {
-      const id = String(v[1]), s = Number(v[3]) || 0;
+      const id = String(v[1]).replace(/^'/, ''), s = Number(v[3]) || 0;
       if (!m[id] || s > m[id].s) m[id] = { id, name: v[2], s, w: v[4], c: String(v[7] || '') };
     }
     rows = Object.keys(m).map(k => m[k]);
   } else {
     rows = vals.filter(v => Number(v[0]) === d)
-      .map(v => ({ id: String(v[1]), name: v[2], s: Number(v[3]) || 0, w: v[4], c: String(v[7] || '') }));
+      .map(v => ({ id: String(v[1]).replace(/^'/, ''), name: v[2], s: Number(v[3]) || 0, w: v[4], c: String(v[7] || '') }));
   }
   rows.sort((a, b) => b.s - a.s);
   const total = rows.length;
   // 不把別人的 player_id 傳出去，只標出「是不是你」
   return {
     total,
-    rows: rows.slice(0, 50).map(r => ({ name: clean_(r.name, 16), s: r.s, w: r.w, c: r.c, me: !!me && r.id === me }))
+    rows: rows.slice(0, 50).map(r => ({ name: clean_(String(r.name).replace(/^'/, ''), 16), s: r.s, w: r.w, c: r.c, me: !!me && r.id === me }))
   };
 }
 
