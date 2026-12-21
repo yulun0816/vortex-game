@@ -3,16 +3,20 @@
 手指一直畫圈颳起龍捲風，把天燈吸進來再甩出去，打亮天上的燈籠。60 秒比分數。
 
 - 順時針是暖風，逆時針是冷風（冷風才打得亮冰燈籠）
-- 天燈和燈籠同顏色分數兩倍
-- 每清一波挑一張能力卡，湊對兩張會觸發隱藏組合
-- 第 3、6、9 波出現燈籠王
+- 天燈和燈籠同顏色分數 +50%
+- 每過一關挑一張能力卡，湊對會觸發隱藏組合
+- 每 5 關出現一隻燈籠王，共 10 種
+- 故事模式：10 章、100 關，有選關地圖和對話
 - 每日挑戰：同一天所有人同一局，成績寫進 Google Sheet 排行榜
 - 好友對戰：輸入 4 位數房間代碼，一起開局即時比分
 
-整個遊戲就是一個 `index.html`，沒有建置步驟。
+遊戲程式就是一個 `index.html`，加上 `art/` 的圖片，沒有建置步驟。開發規範見 `CLAUDE.md`。
 
 ```
 index.html            遊戲本體（放到 GitHub Pages）
+art/                  遊戲圖片
+claude/index.html     claude.ai 版本（玩法相同，成績存在 claude.ai）
+tools/                測試與切圖工具
 manifest.json, sw.js  加到手機主畫面（PWA）與離線快取
 icon-*.png, og.png    App 圖示、LINE／FB 分享時的預覽圖
 apps-script/Code.gs   成績表後端（貼到 Google Apps Script）
@@ -74,7 +78,7 @@ const API_URL='https://script.google.com/macros/s/xxxxxxxx/exec';
 ## 三、放上 GitHub Pages
 
 1. 在 GitHub 建一個新的 repository，例如 `vortex-game`。
-2. 把 `index.html`（和這份 README、`apps-script` 資料夾）上傳進去。
+2. 把 `index.html`、`art` 資料夾（和這份 README、`apps-script` 資料夾）上傳進去。
 3. 到 repo 的 **Settings → Pages**，Source 選 **Deploy from a branch**，Branch 選 `main`、資料夾 `/ (root)`，按 Save。
 4. 等一兩分鐘，網址會是 `https://你的帳號.github.io/vortex-game/`。
 
