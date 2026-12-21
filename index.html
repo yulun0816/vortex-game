@@ -169,7 +169,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
     <h2 id="ot">時間到！</h2>
     <div class="big" id="of">0</div>
     <p id="om"></p>
-    <div class="stats"><div><b id="s1">0</b>點亮燈籠</div><div><b id="s2">0</b>最大一甩</div><div><b id="s3">0</b>到達波數</div></div>
+    <div class="stats"><div><b id="s1">0</b>點亮燈籠</div><div><b id="s2">0</b>最大一甩</div><div><b id="s3">0</b>到達關數</div></div>
     <div class="list" id="vsres" style="margin-top:10px"></div>
     <div class="chips" id="build"></div>
     <div class="row"><button class="pri" id="again">再颳一次</button><button class="sec" id="home">回主選單</button></div>
@@ -316,7 +316,7 @@ const CARDS=[
  {id:'shield',n:'護符',d:'下兩次落空不扣時間，也不斷連中',c:'#8a5cc4',i:'符'},
  {id:'dual',n:'冰火同源',d:'冷風也吃顏色加倍，暖風也能打冰燈籠',c:'#8a5cc4',i:'雙',once:1},
  {id:'supply',n:'天燈補給',d:'畫面上同時多 2 盞天燈',c:'#e0a313',i:'補'},
- {id:'firework',n:'鞭炮大師',d:'鞭炮爆炸範圍更大，也會出現更多鞭炮',c:'#d7343a',i:'炮'},
+ {id:'firework',n:'鞭炮大師',d:'鞭炮爆炸範圍更大，鞭炮也稍微變多（有上限）',c:'#d7343a',i:'炮'},
  {id:'time',n:'加時',d:'立刻多 8 秒',c:'#3aa8a0',i:'時'},
  {id:'frag',n:'分裂彈',d:'天燈點亮燈籠後分裂成 2 盞（每盞只分一次）',c:'#e0a313',i:'裂',once:1},
  {id:'burn',n:'燃燒彈',d:'打中燈籠王會灼燒 3 秒，每 0.5 秒扣 1 血（不會直接燒死）',c:'#d7343a',i:'燃',once:1}];
@@ -358,7 +358,7 @@ const ACT={
  fire:{n:'鞭炮連發',d:'把點的位置附近 5 盞燈籠變成鞭炮，打一個炸一片',l3:'變成鞭炮的燈籠增加到 7 盞',l5:'其中 2 個立刻引爆'},
  frost:{n:'冰封',d:'7 秒內雷雲消失、燈籠停止晃動',l3:'冰封延長到 9 秒',l5:'冰封期間暖風也能打冰燈籠'},
  rain:{n:'天燈雨',d:'在點的位置一口氣落下 8 盞天燈',l3:'落下 11 盞天燈',l5:'落下的天燈全是金色'},
- mirror:{n:'鏡像風',d:'下一次甩出去的天燈，左右對稱再多一份（分身分數減半）',l3:'分身分數不再減半',l5:'連續兩次甩出都有分身'},
+ mirror:{n:'鏡像風',d:'下一次甩出時，一半的天燈在左右對稱的位置多出分身（分身分數減半、只能點亮 1 盞）',l3:'分身可以點亮 2 盞',l5:'分身分數不再減半'},
  midas:{n:'金手指',d:'4 秒內每一次命中都算同色',l3:'持續 5.5 秒',l5:'期間連中數加倍累積'},
  rewind:{n:'時光倒流',d:'立刻 +6 秒，熱度歸零',l3:'改成 +8 秒',l5:'同時把雷雲全部吹散'},
  magnet:{n:'追蹤磁暴',d:'3 秒內甩出去的天燈會自己轉彎追燈籠',l3:'持續 4.5 秒',l5:'追蹤的天燈打厚燈籠不會碎'},
@@ -550,8 +550,8 @@ function begin(kind){
 function spawnL(init,x,y,c){if(S.L.length>=26)return;S.L.push({x:x??30+RL()*340,y:y??(init?BAND-60+RL()*160:H+20),vx:(RL()-.5)*20,vy:init||y!=null?0:-240,ph:RL()*6,rot:0,c:c||(S.tut&&S.tut.i===3?(RL()<.7?'g':'r'):RL()<.5?'r':'g')})}
 function newWave(){
   const n=S.wave++;S.tg=[];S.cl=[];S.drop=1;S.waveT=0;S.refill=1.2;S.mods=[];S.sway={a:Math.min(45,12+n*8),sp:(.6+n*.08)*(1+.3*(S.tier||0)),ph:RW()*6};
-  $('wv').textContent=`第 ${n+1} 波`;{const tr=Math.max(0,Math.floor((n+1-21)/10));if(tr>(S.tier||0)){S.tier=tr;const TT=['','燈籠晃得更快、熱度累積更快','雷雲變多又變快','燈籠變得更硬'];texts.push({x:W/2,y:260,s:`風暴等級 ${tr}`,l:2.4,c:'#ff9a9a',big:1});texts.push({x:W/2,y:290,s:TT[tr]||'全部再加強一級',l:2.4,c:'#ffd0d0'});noise(1,80,600,.3);shake=10}}if(n>=5)ach('wave6');dm('wave',n+1,1);
-  if(n%5===4){
+  $('wv').textContent=`第 ${n+1} 關`;{const tr=Math.max(0,Math.floor((n+1-21)/10));if(tr>(S.tier||0)){S.tier=tr;const TT=['','燈籠晃得更快、熱度累積更快','雷雲變多又變快','燈籠變得更硬'];texts.push({x:W/2,y:260,s:`風暴等級 ${tr}`,l:2.4,c:'#ff9a9a',big:1});texts.push({x:W/2,y:290,s:TT[tr]||'全部再加強一級',l:2.4,c:'#ffd0d0'});noise(1,80,600,.3);shake=10}}if(n>=5)ach('wave6');dm('wave',n+1,1);
+  if(n%5===4){S.subN=0;
     const B=BOSS.find(b=>b.id===BORD[Math.floor(n/5)%BORD.length]),hp=Math.round((12+n*4)*(B.id==='ice'?.7:B.id==='horse'||B.id==='mother'?.8:1));
     if(B.id==='twins')[-1,1].forEach(side=>{const h=Math.round(hp*.55);S.tg.push({k:'boss',bt:B.id,side,bx:W/2,by:150,x:W/2,y:150,r:34,hp:h,mhp:h,lit:0,glow:0,ps:150,ts:8})});
     else if(B.id==='dragon')for(let i=0;i<6;i++){const h=Math.round(hp*(i?.22:.3));S.tg.push({k:'boss',bt:'dragon',seg:i,bx:W/2,by:150,x:W/2,y:150,r:i?24:32,hp:h,mhp:h,lit:0,glow:0,ps:i?50:100,ts:i?2:5})}
@@ -560,15 +560,22 @@ function newWave(){
     if(B.id==='king'||B.id==='thunder')S.cl.push({x:RW()*W,y:220,s:60});S.bossT=3;
     texts.push({x:W/2,y:320,s:B.n+'出現！',l:1.9,c:'#ffd45a',big:1});texts.push({x:W/2,y:350,s:B.tip,l:2.2,c:'#fff3d0'});noise(.6,200,60,.25);buzz(80);
   }else{
-    const rows=Math.min(2+Math.floor(n/2),5);
-    for(let r=0;r<rows;r++)for(let c=0;c<6;c++)S.tg.push(mkT(n,40+c*64+(r%2?16:0),80+r*46));
+    S.subN=n<4?2:3;S.sub=1;buildSet(n);
     const tr=S.tier||0,nc=n>=3?Math.min((n>=7?3:2)+Math.max(0,tr-1),n-2,5):0;for(let i=0;i<nc;i++)S.cl.push({x:RW()*W,y:150+RW()*150,s:(RW()<.5?-1:1)*(40+n*8)*(1+.25*tr)});
     if(n>=5){const pool=MODS.slice(),k=n>=24?3:n>=14?2:1;for(let i=0;i<k;i++)S.mods.push(pool.splice(Math.floor(RW()*pool.length),1)[0].id)}
     if(MD('swift')){S.sway.a=Math.min(95,S.sway.a*1.9);S.sway.sp*=1.8}
-    if(MD('iron'))for(const t of S.tg)if(t.k==='n'){t.hp++;t.mhp++}
-    if(MD('bad')){const c=S.tg.filter(t=>t.k==='n');for(let i=0;i<3&&c.length;i++){const t=c.splice(Math.floor(RW()*c.length),1)[0];t.k='bad';t.hp=1;t.mhp=1}}
-    if(S.mods.length){const ms=S.mods.map(m=>MODS.find(x=>x.id===m));texts.push({x:W/2,y:330,s:ms.map(m=>m.n).join('＋'),l:2.4,c:'#ff9a9a',big:1});ms.forEach((m,i)=>texts.push({x:W/2,y:358+i*22,s:m.d,l:2.4,c:'#ffd0d0'}));$('wv').textContent=`第 ${n+1} 波・${ms.map(m=>m.n).join('＋')}`}
+    applyMods();
+    if(S.mods.length){const ms=S.mods.map(m=>MODS.find(x=>x.id===m));texts.push({x:W/2,y:330,s:ms.map(m=>m.n).join('＋'),l:2.4,c:'#ff9a9a',big:1});ms.forEach((m,i)=>texts.push({x:W/2,y:358+i*22,s:m.d,l:2.4,c:'#ffd0d0'}))}
+    wvLabel();
   }
+}
+function buildSet(n){const rows=Math.min(2+Math.floor(n/2),5);for(let r=0;r<rows;r++)for(let c=0;c<6;c++)S.tg.push(mkT(n,40+c*64+(r%2?16:0),80+r*46))}
+function applyMods(){
+  if(MD('iron'))for(const t of S.tg)if(t.k==='n'){t.hp++;t.mhp++}
+  if(MD('bad')){const c=S.tg.filter(t=>t.k==='n');for(let i=0;i<3&&c.length;i++){const t=c.splice(Math.floor(RW()*c.length),1)[0];t.k='bad';t.hp=1;t.mhp=1}}}
+function wvLabel(){const ms=(S.mods||[]).map(m=>MODS.find(x=>x.id===m).n);$('wv').textContent=`第 ${S.wave} 關`+(S.subN?` ${S.sub}/${S.subN}`:'')+(ms.length?`・${ms.join('＋')}`:'')}
+function nextSet(){S.sub++;S.tg=[];S.drop=1;S.refill=.8;const w=S.waveT||0,b=w<8?5:w<14?4:3;S.waveT=0;S.score+=50;S.time+=b;buildSet(S.wave-1);applyMods();wvLabel();
+  texts.push({x:W/2,y:330,s:`第 ${S.sub}/${S.subN} 組！ +50  +${b} 秒`,l:1.4,c:'#fff3b0',big:1});tone(659,.3,'triangle',.12);
 }
 const MODS=[
  {id:'swift',n:'疾風列',d:'燈籠左右晃得又快又遠'},
@@ -578,7 +585,7 @@ const MODS=[
  {id:'gust',n:'側風',d:'下方的天燈會被風吹著跑，比較難吸'}];
 const MD=k=>S.mods&&S.mods.includes(k);
 function mkT(n,bx,by,simple){
-  const r=RW(),boomP=.08+U('firework')*.07;
+  const r=RW(),boomP=Math.min(.16,.08+U('firework')*.03);
   if(!simple&&r<boomP)return{k:'boom',bx,by,hp:1,mhp:1,lit:0,glow:0};
   if(n>=1&&r<boomP+.22)return{k:'ice',bx,by,hp:1,mhp:1,lit:0,glow:0};
   const hp=!simple&&n>=1&&RW()<Math.min(n>=7?.6:.45,.12+n*.07)?(n>=3&&RW()<.4?3:2)+((S.tier||0)>=3?1:0):1;
@@ -666,7 +673,7 @@ function cast(x,y){
   else if(act==='fire'){S.castT=3;const c=S.tg.filter(t=>!t.lit&&t.k!=='boss'&&t.k!=='boom').sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,L3?7:5);c.forEach(t=>{t.k='boom';t.hp=1;t.mhp=1;t.glow=1;burst(t.x,t.y,'#ffd2a0',10)});if(L5)setTimeout(()=>{if(mode==='play')c.slice(0,2).forEach(t=>{if(!t.lit)light(t,2)})},400);texts.push({x:W/2,y:300,s:'鞭炮連發！',l:1.2,c:'#ff9a4a',big:1});noise(.5,600,2400,.2)}
   else if(act==='frost'){S.frost=L3?9:7;S.castT=S.frost;texts.push({x:W/2,y:300,s:'冰封！',l:1.2,c:'#bfe8ff',big:1});noise(.8,4000,800,.15)}
   else if(act==='rain'){S.castT=4;for(let i=0;i<(L3?11:8);i++)spawnL(false,Math.max(20,Math.min(380,x+(Math.random()-.5)*120)),Math.max(320,Math.min(600,y+(Math.random()-.5)*80)),L5?'g':undefined);texts.push({x,y:y-40,s:'天燈雨！',l:1.2,c:'#fff3b0',big:1});tone(660,.4,'triangle',.12)}
-  else if(act==='mirror'){S.mirror=L5?2:1;texts.push({x:W/2,y:300,s:'鏡像風：下一甩加倍',l:1.3,c:'#d9c2ff',big:1});tone(880,.3,'sine',.12)}
+  else if(act==='mirror'){S.mirror=1;texts.push({x:W/2,y:300,s:'鏡像風：下一甩有分身',l:1.3,c:'#d9c2ff',big:1});tone(880,.3,'sine',.12)}
   else if(act==='midas'){S.midas=L3?5.5:4;S.castT=S.midas;texts.push({x:W/2,y:300,s:'金手指！全部算同色',l:1.3,c:'#ffe066',big:1});tone(1046,.4,'triangle',.12)}
   else if(act==='rewind'){S.time+=L3?8:6;V.heat=0;if(L5)S.cl.forEach(c=>{c.off=6});texts.push({x:W/2,y:300,s:`時光倒流 +${L3?8:6} 秒`,l:1.3,c:'#bfe8ff',big:1});noise(.6,2500,300,.15)}
   else if(act==='magnet'){S.homing=L3?4.5:3;S.castT=S.homing+1;texts.push({x:W/2,y:300,s:'追蹤磁暴！',l:1.2,c:'#d9c2ff',big:1});noise(.6,300,900,.2)}
@@ -690,7 +697,7 @@ function fling(auto){
   const pure=n>=2&&(S.fever>0||C.every(l=>l.c===C[0].c)||(Y('swirl')&&n>=8)||(auto&&act==='vac'&&L()>=5)),cold=V.dir<0,grp={hits:0,alive:n,hot:V.heat>.5};
   C.forEach((l,i)=>{const a=(i-(n-1)/2)*spread,c=Math.cos(a),s=Math.sin(a),dx=vx0.x*c-vx0.y*s,dy=vx0.x*s+vx0.y*c,k=.9+Math.random()*.2;
     S.F.push({x:l.x,y:l.y,vx:dx*sp*k,vy:dy*sp*k,m:Math.min(n,8),c:l.c,cold,pure,life:2.2,rot:0,tr:[],grp,fire:S.blaze>0})});
-  if(S.mirror){S.mirror--;S.castT=4;const add=S.F.slice(-n).map(f=>({...f,x:W-f.x,vx:-f.vx,tr:[],grp,m:L()>=3?f.m:Math.max(1,Math.round(f.m/2))}));grp.alive+=add.length;S.F.push(...add);texts.push({x:W/2,y:V.y-V.R-40,s:'鏡像！',l:.9,c:'#d9c2ff'})}
+  if(S.mirror){S.mirror--;S.castT=4;const add=S.F.slice(-n).filter((f,i)=>i%2===0).map(f=>({...f,x:W-f.x,vx:-f.vx,tr:[],grp,pen:L()>=3?2:1,m:L()>=5?f.m:Math.max(1,Math.round(f.m/2))}));grp.alive+=add.length;S.F.push(...add);texts.push({x:W/2,y:V.y-V.R-40,s:'鏡像！',l:.9,c:'#d9c2ff'})}
   S.L=S.L.filter(l=>!C.includes(l));
   noise(.35,cold?600:300,cold?4000:2500,.12+n*.02);buzz(Math.min(60,10+n*5));
   const lab=(cold?'冷風 ':'')+(pure?(C[0].c==='g'?'純金 ':'純紅 '):'');
@@ -784,7 +791,8 @@ function step(dt){
   if(MD('fade'))for(const t of s.tg)if(t.lit&&t.k==='n'&&T-(t.litT||T)>8&&!s.tg.every(o=>o.lit||o.k==='bad')){t.lit=0;t.hp=1;S.lit--;burst(t.x,t.y,'#554',6);texts.push({x:t.x,y:t.y-16,s:'熄了',l:.6,c:'#cfc8d8'})}
   for(const t of s.tg){t.glow=Math.max(0,t.glow-dt*1.5);if(t.k==='boss'&&!t.lit&&t.burn>0){t.burn-=dt;t.bt0=(t.bt0||0)+dt;if(t.bt0>=.5){t.bt0=0;if(t.hp>1){t.hp--;texts.push({x:t.x+(Math.random()-.5)*30,y:t.y-t.r,s:'灼燒 -1',l:.5,c:'#ff9a4a'})}}if(Math.random()<.3)parts.push({x:t.x+(Math.random()-.5)*t.r,y:t.y+t.r*.3,vx:0,vy:-60,l:.4,c:'#ff8a3a',r:2.5})}}
   if(s.tut){tutTick(dt);$('sc').textContent=s.score;return}
-  if(s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0){const w=s.waveT||0;s.clearB=w<12?10:w<20?7:w<30?5:3;s.clearW=w;s.score+=100;s.time+=s.clearB;tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);offer()}
+  if(s.subN&&s.sub<s.subN&&s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0)nextSet();
+  else if(s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0){const w=s.waveT||0;s.clearB=w<12?10:w<20?7:w<30?5:3;s.clearW=w;s.score+=100;s.time+=s.clearB;tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);offer()}
   $('sc').textContent=s.score;const tm=$('tm');tm.textContent=Math.ceil(s.time);tm.className=s.time<10?'low':'';
   if(s.vs&&VS&&T-(s.pT||0)>.4){s.pT=T;vsBar()}
 }
@@ -795,7 +803,7 @@ function offer(){
   mode='pick';down=false;V.s=0;V.heat=0;humSet(0);S.F=[];
   const pool=CARDS.filter(c=>!(c.once&&U(c.id))),ch=[];
   while(ch.length<3&&pool.length){ch.push(pool.splice(Math.floor(RC()*pool.length),1)[0])}
-  $('pt').textContent=`第 ${S.wave} 波清空！挑一張能力`;$('pp').textContent=`+100 分　+${S.clearB} 秒（${Math.round(S.clearW)} 秒清場${S.clearB>=10?'，神速！':S.clearB>=7?'，很快':''}）　計時暫停中`;
+  $('pt').textContent=`第 ${S.wave} 關過關！挑一張能力`;$('pp').textContent=`+100 分　+${S.clearB} 秒（${Math.round(S.clearW)} 秒清場${S.clearB>=10?'，神速！':S.clearB>=7?'，很快':''}）　計時暫停中`;
   $('picks').innerHTML=ch.map(c=>{const mine=SYN.filter(x=>!S.syn[x.id]&&legOk(x)&&P3(x).includes(c.id)),now=mine.filter(x=>P3(x).every(id=>id===c.id||U(id))),later=mine.filter(x=>!now.includes(x));
     const may=[...new Set(later.filter(x=>found[x.id]||x.leg).flatMap(x=>P3(x).filter(id=>id!==c.id&&!U(id)).map(id=>CN[id].n)))],hid=later.filter(x=>!found[x.id]&&!x.leg).length;
     return`<button data-id="${c.id}"><em style="background:${c.c}">${c.i}</em><span><b>${c.n}${U(c.id)&&!c.once?' Lv'+(U(c.id)+1):''}</b><small>${c.d}</small>${now.map(x=>`<small class="hint">★ 選這張立刻湊成${found[x.id]||x.leg?'「'+x.n+'」':'一個未發現的組合！'}</small>`).join('')}${may.length?`<small class="may">可搭配：${may.join('、')}</small>`:''}${hid?`<small class="may">這張還藏著 ${hid} 個未發現的組合</small>`:''}</span></button>`}).join('');
@@ -1077,6 +1085,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'2.1',d:'12/21 晚上',t:'每關變成好幾組燈籠',i:['一般關卡改成一關 2～3 組燈籠（第 1～4 關 2 組，之後 3 組），全部清完才挑能力卡；每清一組 +50 分、+3～5 秒','修正後期燈籠幾乎全變鞭炮：「鞭炮大師」疊再多張，鞭炮比例最多 16%','鏡像風削弱：只有一半的天燈會出分身，分身分數減半、只能點亮 1 盞；Lv3 分身可點亮 2 盞，Lv5 分身分數不再減半']},
  {v:'2.0',d:'12/21 晚上',t:'一般關卡變難、4 隻新燈籠王',i:['修正「分燈」讓畫面塞滿天燈的問題：畫面天燈太多時不會再掉，機率也調低','第 6 波起，一般關卡會隨機出現關卡詞綴，越後面越多：疾風列、鐵甲、黑燈籠（打到扣 2 秒）、熄燈（點亮 8 秒後會熄掉）、側風','新燈籠王：舞龍燈（6 節都要打掉）、走馬燈（露出縫隙才打得到）、天燈母（會放小天燈保護自己）、舞獅燈（會大吼把天燈吹散）','燈籠王出場順序重新安排，新燈籠王在前 50 波內都會遇到']},
  {v:'1.9',d:'12/21 晚上',t:'玩家回饋修正',i:['燈籠王之後的關卡，天燈補充不再變慢；每一波開場會快速補滿天燈，新天燈升上來也更快','選「天燈補給」卡後，2 盞天燈會立刻出現','後期不會再「甩一下就全清」：每盞天燈最多點亮 3 盞燈籠（拿到「穿甲」卡可多 2 盞）','追蹤磁暴的天燈不會飛出畫面，也不會去追打不動的冰燈籠、開護盾的雷公燈','風暴等級 1 改成「燈籠晃得更快、熱度累積更快」']},
  {v:'1.8',d:'12/21 傍晚',t:'打王更爽快、3 個新技能',i:['破甲：連續命中 4 次以上，打燈籠王傷害 ×2；8 次以上 ×3','福星時間：打倒燈籠王後 6 秒天燈大放送，甩出去全部算純色','新能力卡：分裂彈（點亮後分成 2 盞）、燃燒彈（燈籠王持續灼燒）','技能瞄準：能量滿時，第一下點擊會出現準星顯示範圍','鞭炮連發改成把「點的位置附近」的燈籠變成鞭炮','新技能：烈焰天燈、連鎖閃電、雷射光束（共 14 個技能）']},
@@ -1147,7 +1156,7 @@ $('again').addEventListener('click',()=>{if(S&&S.tut)begin('daily');else if(S&&S
 $('home').addEventListener('click',startMenu);
 /* ---------- pause ---------- */
 function pause(){if(mode!=='play'||!S||S.vs)return;mode='paused';down=false;pts=[];V.s=0;V.heat=0;humSet(0);
-  $('pauseInfo').textContent=S.tut?`新手教學 第 ${S.tut.i+1}/5 步`:`${S.daily?'每日挑戰':'自由練習'}・第 ${S.wave} 波・${S.score} 分・剩 ${Math.ceil(S.time)} 秒`;
+  $('pauseInfo').textContent=S.tut?`新手教學 第 ${S.tut.i+1}/5 步`:`${S.daily?'每日挑戰':'自由練習'}・第 ${S.wave} 關・${S.score} 分・剩 ${Math.ceil(S.time)} 秒`;
   $('pzEnd').style.display=S.tut?'none':'';$('pzRe').textContent=S.tut?'從第 1 步重來':'重新開始';$('pzHome').textContent=S.tut?'跳過教學，回主選單':'回主選單（不計分）';
   $('pausev').classList.add('on')}
 function resume(){if(mode!=='paused')return;$('pausev').classList.remove('on');mode='play';last=0}
@@ -1171,7 +1180,7 @@ function makeCard(){
   x.fillStyle='#fff7ea';x.beginPath();if(x.roundRect)x.roundRect(90,270,900,560,40);else x.rect(90,270,900,560);x.fill();
   x.fillStyle='#d7343a';x.font=`900 190px ${F}`;x.fillText(String(S.score),W2/2,480);
   x.fillStyle='#7d5a6e';x.font=`500 40px ${F}`;x.fillText('分',W2/2,540);
-  const st=[[`第 ${S.wave} 波`,'到達'],[`${S.maxFling} 盞`,'最大一甩'],[`${S.bestStreak} 次`,'最長連中']];
+  const st=[[`第 ${S.wave} 關`,'到達'],[`${S.maxFling} 盞`,'最大一甩'],[`${S.bestStreak} 次`,'最長連中']];
   st.forEach(([v,l],i)=>{const cx=240+i*300;x.fillStyle='#2d1a33';x.font=`900 56px ${F}`;x.fillText(v,cx,650);x.fillStyle='#7d5a6e';x.font=`500 32px ${F}`;x.fillText(l,cx,700)});
   x.fillStyle='#3aa8a0';x.font=`900 36px ${F}`;x.fillText(`技能：${ACT[act].n} ${lvName(act)}`,W2/2,780);
   const syn=SYN.filter(z=>S.syn[z.id]).map(z=>z.n);
