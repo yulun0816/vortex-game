@@ -45,11 +45,13 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 .vsbar{position:absolute;right:10px;top:74px;display:grid;gap:4px;pointer-events:none}
 .vsbar div{background:rgba(20,10,40,.6);color:#fff;border-radius:10px;padding:3px 10px;font-size:13px;text-align:right}
 .vsbar b{font-weight:900;margin-left:6px}
-.tip{position:absolute;left:12px;right:12px;top:76px;background:rgba(255,247,234,.95);color:#2d1a33;border-radius:16px;padding:10px 14px;font-size:15px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;display:none}
+.pbtn{position:absolute;left:12px;top:70px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;backdrop-filter:blur(4px);z-index:2}
+.tip{position:absolute;left:12px;right:12px;top:114px;background:rgba(255,247,234,.95);color:#2d1a33;border-radius:16px;padding:10px 14px;font-size:15px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;display:none}
 .tip.on{display:block}
 .tip b{color:var(--red)}
-.ov{position:absolute;inset:0;display:none;place-items:center;background:rgba(25,12,45,.55);backdrop-filter:blur(3px);padding:14px;overflow:auto}
-.ov.on{display:grid}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;background:rgba(25,12,45,.55);backdrop-filter:blur(3px);padding:14px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ov.on{display:flex}
+.ov>.card{margin:auto 0;flex:none}
 .card{background:var(--card);border-radius:26px;padding:20px 18px 18px;width:min(100%,370px);text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.35)}
 .card h1{margin:0;font:900 clamp(34px,10vw,46px)/1.05 "Noto Sans TC",sans-serif;color:var(--red)}
 .card h2{margin:0;font:900 24px/1.15 "Noto Sans TC",sans-serif}
@@ -79,14 +81,14 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 .tabs{display:flex;gap:6px;justify-content:center;margin:10px 0}
 .tabs button{min-height:38px;padding:0 16px;background:var(--chip);color:var(--ink)}
 .tabs button.on{background:var(--red);color:#fff}
-.list{display:grid;gap:4px;text-align:start;max-height:46svh;overflow:auto}
+.list{display:grid;gap:4px;text-align:start}
 .list div{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--chip);border-radius:12px;padding:6px 10px;font-size:14px}
 .list div.me{outline:2px solid var(--gold)}
 .list i{font-style:normal;font-weight:900;color:var(--red);text-align:center}
 .list span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list span small{display:block;font-size:11px;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
 .list b{font:900 17px/1 "Noto Sans TC",sans-serif}
-.ach{display:grid;gap:6px;text-align:start;margin-top:10px;max-height:52svh;overflow:auto}
+.ach{display:grid;gap:6px;text-align:start;margin-top:10px}
 .bar{height:8px;border-radius:4px;background:var(--chip);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#3aa8a0}
 .tier{font-size:11px!important;border-radius:6px;padding:0 6px;margin-right:6px;color:#fff!important;font-weight:900}.t-入門{background:#8a8a8a}.t-普通{background:#3aa8a0}.t-強力{background:#5b8def}.t-傳說{background:#c9861a}
 .skbtn{width:100%;margin-top:10px;border-radius:14px;line-height:1.25;padding:6px 14px}
@@ -123,6 +125,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
   <canvas id="cv" aria-label="遊戲畫面：手指畫圈颳起龍捲風，放開把天燈甩出去"></canvas>
   <div class="hud"><div><small>分數</small><b id="sc">0</b></div><div class="t"><small id="wv">第 1 波</small><b id="tm">60</b></div><div class="r"><small id="bl">最高</small><b id="bs">0</b></div></div>
   <div class="vsbar" id="vsbar"></div>
+  <button class="pbtn" id="pauseBtn" aria-label="暫停" style="display:none">暫停</button>
   <div class="tip" id="tip"></div>
   <div class="cd" id="cd"></div>
 
@@ -188,6 +191,17 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
       <div class="row"><button class="pri" id="bkGo">還原</button></div></div>
     <p id="bkNote" style="color:var(--red)"></p>
     <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="pausev"><div class="card">
+    <h2>暫停中</h2>
+    <p id="pauseInfo"></p>
+    <div class="modes">
+      <button class="pri" id="pzGo">繼續</button>
+      <button class="sec" id="pzRe">重新開始</button>
+      <button class="sec" id="pzEnd">結束這局（看結算）</button>
+      <button class="sec" id="pzHome">回主選單（不計分）</button>
+    </div>
   </div></div>
 
   <div class="ov" id="cardv"><div class="card">
@@ -464,7 +478,7 @@ const ST={lobby:'等待中',play:'對戰中',done:'完成'};
 const pn=p=>p.me?'你':(p.n||'匿名');
 function vsRender(){if(!VS)return;$('vsList').innerHTML=VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span><b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>'}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
-function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex','skov','setv','missv','cardv','fbv'].forEach(i=>$(i).classList.remove('on'));mode='count';
+function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex','skov','setv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
   VS.t=setTimeout(()=>{clearInterval(VS.ci);cd.textContent='颳！';setTimeout(()=>cd.classList.remove('on'),500);begin('vs')},Math.max(0,VS.go-sNow()))}
 function vsBar(){if(!VS||!S||!S.vs||mode!=='play'){$('vsbar').innerHTML='';return}
@@ -478,7 +492,7 @@ function vsResult(){if(!VS)return;let ps=VS.players.map(p=>({p,s:p.me?S.score:nu
 const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
 function skUI(){const n=Object.keys(ACT).filter(open).length;$('goSkill').innerHTML=`主動技能：<b>${ACT[act].n}</b>　更換 ▸<small>已解鎖 ${n} / ${Object.keys(ACT).length} 個・${ACT[act].d}</small>`}
 function skList(){$('sklist').innerHTML=Object.keys(TIER).map(k=>[k,ACT[k]]).map(([k,v])=>{const o=open(k),L=LOCK[k];return`<div class="${o?'':'lock'}"><span><b>${v.n}</b> <small class="tier t-${TIER[k]}" style="display:inline">${TIER[k]}</small><small>${v.d}${o?'':`<br>解鎖：${L.t}${L.prog?`（${L.prog()}）`:''}`}</small></span>${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
-function startMenu(){skUI();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['over','pick','board','achv','vs','codex','skov','setv','missv','cardv','fbv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
+function startMenu(){skUI();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['over','pick','board','achv','vs','codex','skov','setv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
   const b=store.get('vortex_d'+today(),0);$('dInfo').textContent=`${mmdd()} 全部玩家同一局`+(b?`　今日最佳 ${b}`:'');
   const first=!got.tut&&!store.get('vortex_tutseen',0);$('goTut').style.display=first?'':'none';$('goDaily').className=first?'sec':'pri';
   $('themeTag').textContent=THM.n;$('bl').textContent='最高';$('bs').textContent=store.get('vortex_best',0);$('sc').textContent=0;$('tm').textContent=60;$('wv').textContent='第 1 波'}
@@ -489,7 +503,7 @@ function begin(kind){
   parts=[];texts=[];V.heat=0;V.s=0;V.cool=0;slow=0;
   for(let i=0;i<9;i++)spawnL(true);
   if(S.tut){tutStep(0);store.set('vortex_tutseen',1);if(API_URL)api({a:'log',id:PID,kind:'tut_start'}).catch(()=>{})}else newWave();
-  mode='play';['start','over','pick','board','achv','vs','codex','skov','setv','missv','cardv','fbv'].forEach(i=>$(i).classList.remove('on'));
+  mode='play';['start','over','pick','board','achv','vs','codex','skov','setv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.remove('on'));
   $('bl').textContent=S.daily?'今日最佳':S.vs?'對戰':S.tut?'教學':'最高';
   $('bs').textContent=S.daily?store.get('vortex_d'+today(),0):S.vs?'':S.tut?'':store.get('vortex_best',0);
   ac();
@@ -844,11 +858,12 @@ function loop(now){
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95;p.l-=dt}parts=parts.filter(p=>p.l>0);const pc=SET.lite?120:600;if(parts.length>pc)parts.splice(0,parts.length-pc);
   if(mode==='play'&&!SET.lite&&!SET.liteAsked){perf.push(real);if(perf.length>120){const avg=perf.reduce((a,b)=>a+b)/perf.length;perf=[];if(avg>.03){SET.lite=1;SET.liteAsked=1;saveSet();resize();toast('偵測到畫面卡頓，已自動開啟省電模式（可在設定關閉）')}}}
   for(const t of texts){t.y-=28*dt;t.l-=dt*.9}texts=texts.filter(t=>t.l>0);
+  {const pb=$('pauseBtn'),want=S&&mode==='play'&&!S.vs?'':'none';if(pb.style.display!==want)pb.style.display=want}
   render();requestAnimationFrame(loop);
 }
 
 /* ---------- menus ---------- */
-function show(id){['start','over','board','achv','vs','codex','skov','setv','missv','cardv','fbv'].forEach(i=>$(i).classList.toggle('on',i===id))}
+function show(id){['start','over','board','achv','vs','codex','skov','setv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.toggle('on',i===id))}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',startMenu));
 $('goDaily').addEventListener('click',()=>begin('daily'));$('goFree').addEventListener('click',()=>begin('free'));
 $('goTut').addEventListener('click',()=>begin('tut'));$('goTut2').addEventListener('click',()=>begin('tut'));
@@ -912,6 +927,19 @@ function autoVs(){const m=location.hash.match(/^#vs-(\d{4})$/);if(!m)return;show
 $('vsGo').addEventListener('click',()=>{if(!VS)return;const go=sNow()+4000;VS.go=go;VS.myGo=go;VS.mine={st:'lobby',sc:0,w:0};vsSchedule()});
 $('again').addEventListener('click',()=>{if(S&&S.tut)begin('daily');else if(S&&S.vs){show('vs');if(VS){VS.mine={st:'lobby',sc:0,w:0};vsRender()}}else begin(S?S.kind:'daily')});
 $('home').addEventListener('click',startMenu);
+/* ---------- pause ---------- */
+function pause(){if(mode!=='play'||!S||S.vs)return;mode='paused';down=false;pts=[];V.s=0;V.heat=0;humSet(0);
+  $('pauseInfo').textContent=S.tut?`新手教學 第 ${S.tut.i+1}/5 步`:`${S.daily?'每日挑戰':'自由練習'}・第 ${S.wave} 波・${S.score} 分・剩 ${Math.ceil(S.time)} 秒`;
+  $('pzEnd').style.display=S.tut?'none':'';$('pzRe').textContent=S.tut?'從第 1 步重來':'重新開始';$('pzHome').textContent=S.tut?'跳過教學，回主選單':'回主選單（不計分）';
+  $('pausev').classList.add('on')}
+function resume(){if(mode!=='paused')return;$('pausev').classList.remove('on');mode='play';last=0}
+$('pauseBtn').addEventListener('click',pause);
+$('pzGo').addEventListener('click',resume);
+$('pzRe').addEventListener('click',()=>{$('pausev').classList.remove('on');begin(S.kind)});
+$('pzEnd').addEventListener('click',()=>{$('pausev').classList.remove('on');mode='play';end()});
+$('pzHome').addEventListener('click',()=>{$('pausev').classList.remove('on');startMenu()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(mode==='play')pause();else if(mode==='paused')resume()}});
 /* ---------- result card image ---------- */
 let cardCv=null;
 function makeCard(){
