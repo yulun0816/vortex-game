@@ -487,7 +487,7 @@ const LOCK={eye:null,
 const TIER={eye:'入門',rewind:'普通',rain:'普通',frost:'普通',blaze:'普通',bolt:'強力',fire:'強力',vac:'強力',chain:'強力',midas:'傳說',mirror:'傳說',storm:'傳說',laser:'傳說',magnet:'傳說'};
 const open=k=>!LOCK[k]||LOCK[k].ok();
 let act=store.get('vortex_act','eye');
-const SKIN={def:{n:'經典款'},star:{n:'星星款',sh:'star'},heart:{n:'愛心款',sh:'heart'},moon:{n:'月亮款',sh:'moon'},boba:{n:'珍奶款',sh:'boba'},bao:{n:'小籠包款',sh:'bao'},zong:{n:'肉粽款',sh:'zong'},chick:{n:'雞排款',sh:'chick'},cake:{n:'鳳梨酥款',sh:'cake'},dog:{n:'柴犬款',sh:'dog'},cat:{n:'橘貓款',sh:'cat'},leo:{n:'石虎款',sh:'cat',spots:1},bear:{n:'台灣黑熊款',sh:'bear'},goat:{n:'羊年款',ch:'羊'},ice:{n:'冰晶款'},gold:{n:'金箔款'},yuan:{n:'湯圓款'},fire:{n:'煙火款'},fu:{n:'福字款',ch:'福'},wind:{n:'風神款',ch:'風'},mochi:{n:'麻糬款',sh:'bao'}};
+const SKIN={def:{n:'經典款'},star:{n:'星星款',sh:'star'},heart:{n:'愛心款',sh:'heart'},moon:{n:'月亮款',sh:'moon'},boba:{n:'珍奶款',sh:'boba'},bao:{n:'小籠包款',sh:'bao'},zong:{n:'肉粽款',sh:'zong'},chick:{n:'雞排款',sh:'chick'},cake:{n:'鳳梨酥款',sh:'cake'},dog:{n:'柴犬款',sh:'dog'},cat:{n:'橘貓款',sh:'cat'},leo:{n:'石虎款',sh:'cat',spots:1},bear:{n:'台灣黑熊款',sh:'bear'},goat:{n:'羊年款',ch:'羊'},ice:{n:'冰晶款'},gold:{n:'金箔款'},yuan:{n:'湯圓款'},fire:{n:'煙火款'},fu:{n:'福字款',ch:'福'},wind:{n:'風神款',ch:'風'},mochi:{n:'麻糬款',sh:'bao'},dragon:{n:'龍年款',ch:'龍'},snow:{n:'雪花款',ch:'雪'},horse:{n:'駿馬款',ch:'馬'},cai:{n:'招財款',ch:'財'},xi:{n:'雙喜款',ch:'囍'},an:{n:'平安款',ch:'安'},lei:{n:'雷霆款',ch:'雷'},shi:{n:'醒獅款',ch:'獅'}};
 const ACH=[
  {id:'tut',n:'出師',d:'完成新手教學',sk:'fu'},
  {id:'fling10',n:'一甩十盞',d:'一次甩出 10 盞天燈',sk:'goat'},
@@ -508,7 +508,15 @@ const ACH=[
  {id:'m10',n:'任務達人',d:'累積完成 10 個每日任務',sk:'heart'},
  {id:'m25',n:'任務大師',d:'累積完成 25 個每日任務',sk:'moon'},
  {id:'story1',n:'燈籠王的心事',d:'故事模式通關第 1 章',sk:'wind'},
- {id:'story2',n:'冰涼麻糬',d:'故事模式通關第 2 章',sk:'mochi'}];
+ {id:'story2',n:'冰涼麻糬',d:'故事模式通關第 2 章',sk:'mochi'},
+ {id:'story3',n:'舞龍收工',d:'故事模式通關第 3 章',sk:'dragon'},
+ {id:'story4',n:'火鍋宴會',d:'故事模式通關第 4 章',sk:'snow'},
+ {id:'story5',n:'馬是畫的',d:'故事模式通關第 5 章',sk:'horse'},
+ {id:'story6',n:'免費情報',d:'故事模式通關第 6 章',sk:'cai'},
+ {id:'story7',n:'一人一個蝴蝶結',d:'故事模式通關第 7 章',sk:'xi'},
+ {id:'story8',n:'媽媽的叮嚀',d:'故事模式通關第 8 章',sk:'an'},
+ {id:'story9',n:'戴上眼罩',d:'故事模式通關第 9 章',sk:'lei'},
+ {id:'story10',n:'大家都是主燈',d:'故事模式全部通關',sk:'shi'}];
 /* ---------- daily missions ---------- */
 const wkId=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()*10000+(x.getMonth()+1)*100+x.getDate()};
 const MT=[
@@ -950,7 +958,7 @@ async function end(){
 
 /* ---------- render ---------- */
 const IMC={};function IMG(n){let i=IMC[n];if(!i){i=IMC[n]=new Image();i.decoding='async';i.src='art/'+n+'.webp'}return i.complete&&i.naturalWidth?i:null}
-['bg_pingxi','bg_temple','bg_moon','sky_r','sky_g','sky_b','lan_r0','lan_r1','lan_g0','lan_g1','obj_ice','obj_elite','obj_bad','obj_boom','obj_cloud'].forEach(IMG);
+['bg_pingxi','bg_temple','bg_moon','bg_parade','bg_snow','bg_oldstreet','bg_market','bg_sakura','bg_storm','bg_festival','sky_r','sky_g','sky_b','lan_r0','lan_r1','lan_g0','lan_g1','obj_ice','obj_elite','obj_bad','obj_boom','obj_cloud'].forEach(IMG);
 function bg(){
   const SC=S&&S.story?SCN[STORY[S.story.ch].sc]:null,TQ=SC||THM;
   {const bk=IMG(SC?'bg_'+STORY[S.story.ch].sc:'bg_pingxi');if(bk){const k=Math.max(W/bk.naturalWidth,H/bk.naturalHeight),w=bk.naturalWidth*k,h=bk.naturalHeight*k;g.drawImage(bk,(W-w)/2,H-h,w,h);
@@ -1233,6 +1241,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'3.2',d:'12/21 深夜',t:'故事模式完結：第 3～10 章',i:['故事模式新增第 3～10 章，每章 10 關，共 100 關','新場景：廟會遊行、合歡山雪景、九份老街、迪化街年貨大街、陽明山花季、平溪天燈、雷雨雲端、元宵燈會','每章都有新對話和新外觀獎勵，全破可以拿到醒獅款','最終章：所有燈籠王都來元宵燈會幫忙']},
  {v:'3.1',d:'12/21 晚上',t:'燈籠王會生氣、會被打暈',i:['燈籠王血量剩一半會換成生氣的臉，打倒時會變成頭暈眼冒金星的樣子掉下去','舞龍燈換成龍頭加一節節龍身、最後是龍尾巴；雙子燈兩隻各有自己的表情','天燈、燈籠、冰燈籠、精英燈籠、黑燈籠、鞭炮、雷雲全部換上手繪版','選關地圖換成手繪插畫，關卡燈籠沿著畫裡的小路排','新的 App 圖示','故事對話裡燈籠王也會生氣、被打敗時換表情']},
  {v:'3.0',d:'12/21 晚上',t:'全新手繪美術',i:['10 隻燈籠王全部換上手繪新造型：打王、圖鑑、章節列表、對話都看得到','遊戲背景換成手繪場景：一般模式是平溪夜景，故事第 1 章廟口夜市、第 2 章月球表面','天燈仔在對話裡也會換表情了','雙子燈分成左右兩隻，各自有自己的圖']},
  {v:'2.9',d:'12/21 晚上',t:'主角有新造型了',i:['小風和天燈仔換上全新的手繪造型','故事對話裡小風會換表情：開心、吃驚、得意、無言','選關地圖上的小風也換成新造型']},
@@ -1306,7 +1315,7 @@ function bcRender(){const ks=BORD.filter(id=>BST[id]&&BST[id].k).length;$('bcnot
 $('goBossC').addEventListener('click',()=>{bcRender();show('bossv')});
 /* ---------- story mode ---------- */
 const sT=(k,c,bx,by,hp=1)=>({k,c,bx,by,hp,mhp:hp,lit:0,glow:0});
-const sBoss=(id,hp)=>{const B=BOSS.find(b=>b.id===id);S.tg.push({k:'boss',bt:id,bx:W/2,by:140,x:W/2,y:140,r:44,hp,mhp:hp,lit:0,glow:0,spT:2,roar:5});S.bossT=3;if(id==='king')S.cl.push({x:80,y:220,s:60});BST[id]=BST[id]||{k:0};if(!BST[id].s){BST[id].s=1;store.set('vortex_bst',BST)}texts.push({x:W/2,y:320,s:B.n+'出現！',l:1.9,c:'#ffd45a',big:1});texts.push({x:W/2,y:350,s:B.tip,l:2.2,c:'#fff3d0'})};
+const sBoss=(id,hp)=>{const B=BOSS.find(b=>b.id===id);if(id==='twins')[-1,1].forEach(side=>{const h=Math.round(hp*.55);S.tg.push({k:'boss',bt:id,side,bx:W/2,by:150,x:W/2,y:150,r:34,hp:h,mhp:h,lit:0,glow:0,ps:150,ts:8})});else if(id==='dragon')for(let i=5;i>=0;i--){const h=Math.round(hp*(i?.22:.3));S.tg.push({k:'boss',bt:'dragon',seg:i,bx:W/2,by:150,x:W/2,y:150,r:i?24:32,hp:h,mhp:h,lit:0,glow:0,ps:i?50:100,ts:i?2:5})}else S.tg.push({k:'boss',bt:id,bx:W/2,by:140,x:W/2,y:140,r:id==='mother'?48:44,hp,mhp:hp,lit:0,glow:0,spT:2,roar:5});S.bossT=3;if(id==='king')S.cl.push({x:80,y:220,s:60});BST[id]=BST[id]||{k:0};if(!BST[id].s){BST[id].s=1;store.set('vortex_bst',BST)}texts.push({x:W/2,y:320,s:B.n+'出現！',l:1.9,c:'#ffd45a',big:1});texts.push({x:W/2,y:350,s:B.tip,l:2.2,c:'#fff3d0'})};
 const SMAP={r:['n','r',1],g:['n','g',1],R:['n','r',2],G:['n','g',2],'3':['n','r',3],i:['ice',null,1],b:['boom',null,1],e:['elite','g',3],x:['bad',null,1]};
 const SCN={
  temple:{n:'廟口夜市',sky:['#2a0f2a','#6a1f3a','#c8553a'],css:'linear-gradient(#2a0f2a,#6a1f3a 55%,#c8553a)',draw(){
@@ -1348,7 +1357,131 @@ const STORY=[
       {n:'晃動的月光',time:44,w:5,mods:['swift'],cl:1,rows:['iirrii','ggeegg','iirrii'],say:'晃很大又有精英，冷靜'},
       {n:'兔子的陷阱',fl:10,w:5,rows:['ixgigx','gieig.','xigigi','gigigi'],say:'黑燈籠和精英一起來'},
       {n:'抓住月兔',time:48,w:5,boss:'rabbit',hp:36,rows:['i.i.i.']}]}];
-const CHN=['舞龍燈','冰燈后','走馬燈','金元寶','雙子燈','天燈母','雷公燈','舞獅燈'];
+const NEWCH=[
+ {boss:'dragon',sc:'parade',t:'停不下來的舞龍',rw:'story3',
+  intro:[['lan','小風！前面廟會的舞龍燈跳舞跳到停不下來了！','shock'],['me','停不下來？那不是很嗨嗎？','smug'],['lan','他已經連跳三天三夜，整條街的燈籠都被他甩得亂飛！','shock'],['me','……這是什麼耐力。','meh'],['lan','而且他一跳鞭炮就跟著炸，小心點！','smug']],
+  pre:[['dragon','嘿咻！嘿咻！你們也一起來跳啊！'],['me','你可以先停下來嗎？','meh'],['dragon','不行！我一停下來就會……','a'],['lan','就會怎樣？','shock'],['dragon','就會想睡覺！'],['me','那就去睡啊！','shock']],
+  outro:[['dragon','呼……呼……終於可以休息了……','d'],['me','你到底為什麼要一直跳？','meh'],['dragon','因為大家說舞龍要跳到天亮才吉利……','d'],['lan','是跳到天亮，不是跳到第四天的天亮啦。','meh'],['dragon','原來如此！那我睡一下。對了，山上好像下雪了……'],['me','台灣哪來的雪啦！','shock']],
+  st:[{n:'鞭炮開場',time:36,w:4,rows:['rbrgbg','grgrgr','gbrgbr'],say:'打中鞭炮會炸亮周圍的燈籠'},
+      {n:'長龍隊伍',time:38,w:4,rows:['rrrrrr','gggggg','rrrrrr','gggggg'],say:'一排一排甩過去'},
+      {n:'鞭炮省著點',fl:7,w:4,rows:['gbrgbr','rgrgrg','brgbrg'],say:'鞭炮要好好利用',dlg:[['lan','鞭炮要好好利用，打一個炸一片！','happy'],['me','這不就是過年的精神嗎？','happy']]},
+      {n:'厚皮燈籠',time:40,w:5,rows:['RGRGRG','gbgbgb','GRGRGR'],say:'外框越多圈越硬'},
+      {n:'雷雲遊行',time:40,w:5,cl:2,rows:['rgbgrg','grgrgr','rgrbrg'],say:'雷雲會吃掉天燈'},
+      {n:'扭來扭去',time:42,w:5,mods:['swift'],rows:['rgrgrg','gbgbgb','rgrgrg'],say:'燈籠晃得很大',dlg:[['me','燈籠怎麼也跟著扭來扭去？','shock'],['lan','被舞龍帶動氣氛了。','meh'],['me','氣氛也太好了吧！','meh']]},
+      {n:'精英鼓手',time:44,w:6,rows:['grgrgr','.e..e.','rgbgrg','grgrgr'],say:'精英燈籠要打 3 下'},
+      {n:'連環炮',fl:8,w:6,rows:['bRbGbR','grgrgr','RbGbRb'],say:'讓鞭炮一路炸過去'},
+      {n:'遊行終點',time:46,w:6,mods:['iron'],cl:1,rows:['rgbgrg','grgrgr','rgrgrg'],say:'過了這關就是舞龍燈'},
+      {n:'對決舞龍燈',time:50,w:5,boss:'dragon',hp:34,rows:['b.b.b.']}]},
+ {boss:'ice',sc:'snow',t:'冰雪女王的宴會',rw:'story4',
+  intro:[['lan','好冷好冷好冷！合歡山真的下雪了！','shock'],['me','而且燈籠全部結冰了……','shock'],['lan','是冰燈后！她說今年元宵要辦冰燈宴會，全部燈籠都要冰起來。','meh'],['me','冰燈宴會？客人不會冷死嗎？','meh'],['lan','所以客人只有她自己。','smug'],['me','……好孤單的宴會。','meh']],
+  pre:[['ice','哼，又來了兩個不請自來的客人。'],['me','我們是來把燈籠解凍的。','smug'],['ice','暖風對我沒用的，嗚呵呵呵～'],['lan','小風，用冷風！逆時針！','smug'],['me','用冷風打冰塊……這次真的是遊戲物理了吧！','shock']],
+  outro:[['ice','嗚……我只是想要有人來參加我的宴會……','d'],['me','那妳不要把大家冰起來，大家就會來了啊。','meh'],['ice','真的嗎？那、那我改辦火鍋宴會！'],['lan','這個好！','happy'],['ice','對了，九份老街的走馬燈，聽說轉到頭暈了……'],['me','怎麼又有一個！','shock']],
+  st:[{n:'雪地暖身',time:36,w:5,rows:['igigig','gigigi','igigig'],say:'冰燈籠要用冷風（逆時針）'},
+      {n:'冰天雪地',time:38,w:5,rows:['iiiiii','iiiiii'],say:'全部都是冰燈籠'},
+      {n:'冰雪補給',fl:8,w:5,rows:['igrigr','iiiiii','rgirgi'],say:'冷暖要切換'},
+      {n:'冰甲',time:40,w:6,mods:['iron'],rows:['igigig','gigigi','igigig'],say:'燈籠被冰包了一層',dlg:[['lan','這些燈籠被冰包了一層，要多打一下！','shock'],['me','冰塊也有分厚薄喔。','meh']]},
+      {n:'暴風雪',time:40,w:6,mods:['gust'],rows:['iGiGiG','GiGiGi','iGiGiG'],say:'下面的天燈會被吹走'},
+      {n:'冰上精英',time:42,w:6,rows:['iiiiii','.e..e.','gigigi'],say:'精英燈籠會跑'},
+      {n:'凍僵的手指',time:44,w:7,mods:['swift'],rows:['igigig','iibbii','gigigi'],say:'燈籠晃很大',dlg:[['me','我的手指要凍僵了……','shock'],['lan','一直轉就不冷了！','happy'],['me','你是運動教練嗎？','meh']]},
+      {n:'冰封雷雲',fl:9,w:7,cl:2,rows:['iRiRiR','RiRiRi','igigig'],say:'只能甩 9 次'},
+      {n:'冰宮大門',time:46,w:7,mods:['iron'],rows:['iiiiii','gigigi','iiiiii','gigigi'],say:'過了這關就是冰燈后'},
+      {n:'對決冰燈后',time:52,w:6,boss:'ice',hp:30,rows:['i.i.i.']}]},
+ {boss:'horse',sc:'oldstreet',t:'轉不停的老街',rw:'story5',
+  intro:[['lan','九份老街到了！好多階梯……','meh'],['me','為什麼整條街都在轉？','shock'],['lan','是走馬燈！他轉太快，害整條街的燈籠都跟著暈。','shock'],['me','燈籠也會暈喔？','smug'],['lan','你看那盞，已經在吐了。','meh'],['me','……不要描述得那麼仔細。','meh']],
+  pre:[['horse','嘻嘻嘻，轉轉轉～世界在轉～'],['me','你可以轉慢一點嗎？','meh'],['horse','可以啊，可是停下來我就看不到我的馬了！','a'],['lan','他的燈罩有一道縫，只有縫露出來時打得到！','smug'],['me','等縫露出來再打……我懂了！','smug']],
+  outro:[['horse','咿……停、停下來了……世界還在轉……','d'],['me','你為什麼一定要一直轉？','meh'],['horse','因為燈罩上的馬會跑啊！停下來牠們就不跑了……','d'],['lan','牠們是畫的啦。','meh'],['horse','……！！','a'],['horse','對了，大稻埕那邊有個金元寶，最近很愛錢……'],['me','下一個是要錢的喔。','meh']],
+  st:[{n:'老街階梯',time:38,w:6,rows:['rgrgrg','grgrgr','rgrgrg'],say:'九份到了'},
+      {n:'轉暈的燈籠',time:40,w:6,mods:['swift'],rows:['rrgggr','grrrgg','rrgggr'],say:'燈籠晃得很大'},
+      {n:'偷偷熄燈',time:40,w:6,mods:['fade'],rows:['rgrgrg','gbgbgb','rgrgrg'],say:'點亮 8 秒後會熄',dlg:[['lan','這裡的燈點亮一下就熄，要快點清！','shock'],['me','老街的電線也太老了吧。','meh']]},
+      {n:'限量芋圓',fl:8,w:6,rows:['RgRgRg','gRgRgR','rgrgrg'],say:'只能甩 8 次'},
+      {n:'茶樓雷雲',time:42,w:7,cl:2,rows:['grgrgr','rgbgrg','grgrgr','rgrgrg'],say:'繞開雷雲'},
+      {n:'頭暈眼花',time:44,w:7,mods:['swift','fade'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'又晃又會熄',dlg:[['me','我也開始暈了……','shock'],['lan','不要看他轉！看燈籠！','smug']]},
+      {n:'精英店小二',time:44,w:7,rows:['rgrgrg','e.rg.e','grgrgr'],say:'精英燈籠要打 3 下'},
+      {n:'黑燈籠混進來',time:46,w:8,rows:['rgxgrg','grgrxr','xgrgrg','grgrgr'],say:'黑燈籠不要打'},
+      {n:'老街盡頭',fl:10,w:8,mods:['iron'],rows:['rgrgrg','gbrgbr','rgrgrg'],say:'過了這關就是走馬燈'},
+      {n:'對決走馬燈',time:54,w:7,boss:'horse',hp:30,rows:['r.g.r.']}]},
+ {boss:'ingot',sc:'market',t:'年貨大街搶錢記',rw:'story6',
+  intro:[['lan','迪化街年貨大街！好熱鬧！','happy'],['me','那些燈籠怎麼都變成金色的？','shock'],['lan','金元寶把燈籠都鍍金了，說這樣比較值錢。','meh'],['me','燈籠值錢有什麼用？','meh'],['lan','可以賣啊。他已經在旁邊擺攤了。','smug'],['me','……也太會做生意了吧！','shock']],
+  pre:[['ingot','來喔來喔！金燈籠一盞一萬，買二送一！'],['me','你把整條街的燈籠都拿去賣喔！','shock'],['ingot','做生意嘛，不寒磣！'],['lan','他飛很快，用金色天燈打他傷害加倍！','smug'],['me','用錢打錢？','meh']],
+  outro:[['ingot','哎唷……我的金子……都掉光了……','d'],['me','燈籠還給大家，就不跟你計較。','smug'],['ingot','好啦好啦……那這張發票你要不要？'],['lan','……不用。','meh'],['ingot','陽明山那對雙子燈最近吵架吵很兇喔，免費情報。'],['me','終於有一個免費的了。','meh']],
+  st:[{n:'年貨大街',time:40,w:7,rows:['gggggg','gggggg','rrrrrr'],say:'金燈籠用金色天燈打最划算'},
+      {n:'鍍金燈籠',time:42,w:7,rows:['GGGGGG','gggggg'],say:'鍍金的比較硬'},
+      {n:'划算組合',time:42,w:7,rows:['gGgGgG','rgrgrg','GgGgGg'],say:'同色加成',dlg:[['lan','這關金燈籠很多，用金色天燈打比較划算！','smug'],['me','連你也開始算錢了。','meh']]},
+      {n:'限量福袋',fl:9,w:7,rows:['GgbgGg','gGgGgG','GgbgGg'],say:'只能甩 9 次'},
+      {n:'VIP 包廂',time:44,w:8,rows:['gggggg','e.ee.e','gggggg'],say:'精英燈籠一次 4 個'},
+      {n:'討價還價',time:44,w:8,mods:['swift'],rows:['GrGrGr','rGrGrG','GrGrGr'],say:'燈籠晃得很大'},
+      {n:'精英大客戶',time:46,w:8,rows:['gegege','gggggg','rgrgrg'],say:'精英燈籠排一排',dlg:[['me','精英燈籠還戴金皇冠，好浮誇。','meh'],['lan','他說那是 VIP 會員。','smug']]},
+      {n:'黑心商品',time:46,w:8,rows:['gxgxgx','gggggg','xgxgxg'],say:'黑燈籠是黑心貨，不要打'},
+      {n:'最後一攤',fl:10,w:9,mods:['iron'],rows:['3g3g3g','gbgbgb','g3g3g3'],say:'過了這關就是金元寶'},
+      {n:'對決金元寶',time:54,w:7,boss:'ingot',hp:44,rows:['g.g.g.']}]},
+ {boss:'twins',sc:'sakura',t:'吵架的雙胞胎',rw:'story7',
+  intro:[['lan','陽明山的櫻花開了，好漂亮～','happy'],['me','可是為什麼一半燈籠是粉紅色、一半是鐵青色？','shock'],['lan','是雙子燈在吵架，兩邊的燈籠各挺一邊。','meh'],['me','燈籠也要選邊站？','meh'],['lan','現在連櫻花都分兩派了。','shock']],
+  pre:[['twins','是她先拿我的蝴蝶結的！','a'],['twins','才沒有！那本來就是我的！','a'],['me','你們兩個是綁同一個蝴蝶結吧……','meh'],['lan','要兩隻一起打倒才算贏喔！','smug'],['twins','哼！誰怕誰！']],
+  outro:[['twins','嗚嗚……好痛……','d'],['me','你們為了一個蝴蝶結吵這麼久？','meh'],['twins','因為……我們想要不一樣的蝴蝶結……','d'],['lan','那就一人一個啊。','smug'],['twins','……對耶！'],['me','這也想不到？','shock'],['twins','話說，平溪的天燈母好像在找走丟的小孩……']],
+  st:[{n:'櫻花小徑',time:40,w:8,rows:['rggggr','grrrrg','rggggr'],say:'花季到了'},
+      {n:'左右對稱',time:42,w:8,rows:['RgrrgR','gRggRg','RgrrgR'],say:'兩邊一樣多'},
+      {n:'兩派人馬',time:42,w:8,rows:['rrrggg','rrrggg','rrrggg'],say:'左紅右金',dlg:[['me','這邊的燈籠排得左右對稱耶。','smug'],['lan','雙子燈的強迫症。','meh']]},
+      {n:'互相吹氣',fl:9,w:8,mods:['gust'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'只能甩 9 次'},
+      {n:'花瓣雨',time:44,w:9,cl:2,rows:['grbbrg','rgrgrg','grbbrg'],say:'繞開雷雲'},
+      {n:'吵架升級',time:44,w:9,mods:['gust','swift'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'又吹又晃',dlg:[['lan','颳起風了！是他們在互相吹氣！','shock'],['me','幼稚！','meh']]},
+      {n:'雙精英',time:46,w:9,rows:['e....e','rgrgrg','grgrgr'],say:'左右兩隻精英'},
+      {n:'冷戰',time:46,w:9,rows:['iiirrr','iiiggg','iiirrr'],say:'一邊冷一邊熱'},
+      {n:'和好前夕',fl:11,w:10,mods:['iron'],rows:['RgrrgR','gbRRbg','RgrrgR'],say:'過了這關就是雙子燈'},
+      {n:'對決雙子燈',time:56,w:8,boss:'twins',hp:44,rows:['r.gg.r']}]},
+ {boss:'mother',sc:'pingxi',t:'天燈母找小孩',rw:'story8',
+  intro:[['lan','回到平溪了！這裡是天燈的故鄉！','happy'],['me','……天燈仔，你在哭嗎？','shock'],['lan','沒有，是燈油跑進眼睛。','meh'],['lan','天燈母是所有天燈的媽媽，她的小孩都不見了，現在很緊張……','shock'],['me','所以她把天上的燈籠都抓走了？','shock'],['lan','她以為燈籠是她的小孩。','meh']],
+  pre:[['mother','是誰！是誰帶走我的寶貝！','a'],['lan','媽……','shock'],['mother','……天燈仔？你這陣子跑哪去了？！','a'],['lan','我、我在幫小風點燈籠……','meh'],['mother','先給我過來！其他小孩都會保護我，你們打不到的！'],['me','她會放小天燈當擋箭牌，先把小的清掉！','smug']],
+  outro:[['mother','唉……原來大家都長大了，會自己飛了……','d'],['lan','媽，我們每年元宵都會回來啦。','happy'],['mother','好……那你要記得吃飽、穿暖、不要燒太快……'],['me','好有媽媽的感覺。','meh'],['mother','對了，天上的雷公燈最近脾氣很差，你們小心點。']],
+  st:[{n:'天燈故鄉',time:42,w:9,rows:['rgrgrg','grgrgr','rgrgrg','grgrgr'],say:'平溪到了'},
+      {n:'放天燈',fl:9,w:9,rows:['rgrgrg','gbgbgb','rgrgrg'],say:'只能甩 9 次'},
+      {n:'天燈被收走',fl:8,w:9,rows:['RgRgRg','gRgRgR','rgrgrg'],say:'只能甩 8 次',dlg:[['lan','天燈母把天燈都收走了，這關只能省著用！','shock'],['me','那你怎麼還在？','smug'],['lan','我躲起來了。','meh']]},
+      {n:'小天燈護衛',time:44,w:10,rows:['grgrgr','ereere','grgrgr'],say:'精英燈籠一次 4 個'},
+      {n:'平溪鐵道',time:44,w:10,mods:['swift'],cl:1,rows:['rgrgrg','grgrgr','rgbbrg'],say:'燈籠晃得很大'},
+      {n:'燈火闌珊',time:46,w:10,mods:['fade'],rows:['rgrgrg','gbgbgb','rgrgrg','grgrgr'],say:'點亮 8 秒後會熄'},
+      {n:'媽媽的叮嚀',fl:10,w:10,mods:['gust'],rows:['RGRGRG','gbgbgb','GRGRGR'],say:'只能甩 10 次',dlg:[['me','天燈仔，你是不是也是她的小孩？','smug'],['lan','……我是喔。','meh'],['me','那你怎麼不早說！','shock']]},
+      {n:'願望滿天',time:46,w:11,rows:['3g3g3g','gxgxgx','g3g3g3'],say:'黑燈籠不要打'},
+      {n:'最後一盞',fl:11,w:11,mods:['iron'],rows:['rgrgrg','gbgbgb','rgrgrg','grgrgr'],say:'過了這關就是天燈母'},
+      {n:'對決天燈母',time:56,w:9,boss:'mother',hp:40,rows:['r....r']}]},
+ {boss:'thunder',sc:'storm',t:'雷公燈的起床氣',rw:'story9',
+  intro:[['lan','我們飛到雲上面了！','shock'],['me','轟隆隆的……這是什麼聲音？','shock'],['lan','是雷公燈在打呼。','meh'],['me','打呼也會打雷喔！','shock'],['lan','他被吵醒會很生氣，所以我們要小聲……','smug'],['me','……你剛剛那句就很大聲。','meh']],
+  pre:[['thunder','誰！誰吵我睡覺！','a'],['me','是天燈仔。','smug'],['lan','喂！','shock'],['thunder','我的護盾亮起來的時候，你們什麼都打不到！哇哈哈！'],['lan','等護盾消失再打！','smug']],
+  outro:[['thunder','哎唷……好啦好啦，我醒了……','d'],['me','你為什麼要把燈籠都打掉？','meh'],['thunder','太亮了啦！我睡覺要關燈！','a'],['lan','……那你戴眼罩啊。','meh'],['thunder','……好主意。最後提醒你們，舞獅燈在燈會主場，他是最強的。'],['me','終於要最後一關了！','happy']],
+  st:[{n:'雲上散步',time:42,w:10,cl:2,rows:['rgrgrg','grgrgr','rgrgrg'],say:'雷雲會吃掉天燈'},
+      {n:'轟隆隆',time:44,w:10,cl:3,rows:['RgRgRg','gRgRgR','rgrgrg'],say:'雷雲變多了'},
+      {n:'雷雲變多',time:44,w:10,cl:3,mods:['swift'],rows:['rgbgrg','grgrgr','rgbgrg'],say:'又晃又有雷雲',dlg:[['lan','雷雲越來越多了！天燈碰到會被吃掉！','shock'],['me','雲也太愛吃了吧。','meh']]},
+      {n:'閃電省著用',fl:10,w:11,cl:2,rows:['rgrgrg','gbgbgb','rgrgrg'],say:'只能甩 10 次'},
+      {n:'雷陣雨',time:46,w:11,cl:3,mods:['gust'],rows:['igigig','grgrgr','gigigi'],say:'冰燈籠要用冷風'},
+      {n:'鐵雲',time:46,w:11,cl:2,mods:['iron'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'燈籠多一層外框'},
+      {n:'穿雲箭',time:46,w:11,cl:4,rows:['grgrgr','e.gr.e','rgrgrg'],say:'4 朵雷雲',dlg:[['me','雷雲一直跟著我們……','shock'],['lan','有穿雲箭組合的話可以直接穿過去喔！','smug']]},
+      {n:'黑雲壓境',time:48,w:12,cl:3,rows:['rxrgxg','grgrgr','xgrgrx'],say:'黑燈籠不要打'},
+      {n:'風暴之眼',fl:12,w:12,cl:3,mods:['fade'],rows:['RgRgRg','gbgbgb','gRgRgR','rgrgrg'],say:'過了這關就是雷公燈'},
+      {n:'對決雷公燈',time:58,w:10,boss:'thunder',hp:46,rows:['r.g.r.']}]},
+ {boss:'lion',sc:'festival',t:'元宵燈會大決戰',rw:'story10',
+  intro:[['lan','台灣燈會主場到了！今天就是元宵節！','happy'],['me','可是主燈還沒亮……','shock'],['lan','舞獅燈占據了主燈台，說他才是今年的主燈！','shock'],['me','又來一個想當主角的……','meh'],['lan','而且之前的燈籠王們都來幫忙了！','happy'],['me','什麼？他們都來了？','shock']],
+  pre:[['lion','吼！！誰敢上我的主燈台！','a'],['me','是我們！我們來點亮今年的元宵！','smug'],['lion','哼，舞獅要配鑼鼓！你們有嗎？'],['lan','雷公燈！','shock'],['me','……他真的在後面打鼓耶。','meh'],['lion','好！那就來真的吧！吼——！','a']],
+  outro:[['lion','吼……嗚……輸了……','d'],['me','你為什麼想當主燈？','meh'],['lion','因為每年大家只跟主燈拍照，舞獅只能在旁邊跳……','d'],['lan','燈籠王也說過一樣的話耶。','smug'],['me','那今年就大家一起當主燈吧！','happy'],['lion','……一起？'],['lan','小風，你看！所有燈籠都亮起來了！','happy'],['me','元宵節快樂！','happy']],
+  st:[{n:'燈會開幕',time:44,w:11,rows:['rgrgrg','gbgbgb','rgrgrg','grgrgr'],say:'最終章開始'},
+      {n:'人山人海',time:46,w:11,rows:['3G3G3G','grgrgr','G3G3G3'],say:'燈籠都很硬'},
+      {n:'全台燈籠',fl:10,w:11,rows:['igrigr','gbgbgb','rigrig'],say:'只能甩 10 次',dlg:[['me','這關的燈籠好多……','shock'],['lan','因為是燈會，全台灣的燈籠都在這！','smug']]},
+      {n:'冰火交加',time:46,w:12,mods:['iron'],rows:['iiiggg','gggiii','iiiggg'],say:'冷暖要切換'},
+      {n:'花車遊行',time:48,w:12,mods:['swift'],cl:2,rows:['rbgbrg','grgrgr','gbrbgr'],say:'又晃又有雷雲'},
+      {n:'燈籠王應援團',time:48,w:12,rows:['e.ee.e','rgrgrg','grgrgr'],say:'精英燈籠一次 4 個',dlg:[['lan','燈籠王他們在旁邊幫你加油喔！','happy'],['me','……他們只是在吃雞排吧。','meh']]},
+      {n:'黑燈籠搗蛋',fl:11,w:12,mods:['gust'],rows:['xgrgrx','grgrgr','rxgrxg'],say:'只能甩 11 次'},
+      {n:'主燈台前',time:50,w:13,mods:['fade'],cl:2,rows:['RGRGRG','gbgbgb','GRGRGR','rgrgrg'],say:'點亮 8 秒後會熄',dlg:[['me','快到主燈台了！','smug'],['lan','小心，舞獅燈一吼，你吸住的天燈都會被吹散！','shock']]},
+      {n:'最後的考驗',fl:12,w:13,mods:['iron','swift'],rows:['3g3g3g','gegege','g3g3g3'],say:'過了這關就是舞獅燈'},
+      {n:'對決舞獅燈',time:60,w:11,boss:'lion',hp:50,rows:['b.r.g.']}]}];
+const mkScene=(n,sky,gnd,deco)=>({n,sky,css:`linear-gradient(${sky[0]},${sky[1]} 55%,${sky[2]})`,draw(){g.fillStyle=gnd;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=20)g.lineTo(x,600-Math.sin(x/60+n.length)*14);g.lineTo(W,H);g.fill();deco&&deco()}});
+Object.assign(SCN,{
+ parade:mkScene('廟會遊行',['#2a0a1a','#7a1a2a','#e0603a'],'rgba(40,8,16,.85)',()=>{for(let i=0;i<8;i++){g.fillStyle=`rgba(255,${150+(i%2)*80},60,.7)`;g.beginPath();g.arc(30+i*50,560+Math.sin(T*3+i)*6,7,0,7);g.fill()}}),
+ snow:mkScene('合歡山雪景',['#0a1a3a','#3a5a8a','#bcd8f0'],'rgba(235,245,255,.92)',()=>{g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<30;i++){g.beginPath();g.arc((i*53+T*20)%W,(i*97+T*40)%H,1.8,0,7);g.fill()}}),
+ oldstreet:mkScene('九份老街',['#1a0f2a','#4a2a4a','#b05a3a'],'rgba(30,14,20,.88)',()=>{for(let i=0;i<6;i++){g.fillStyle='rgba(255,90,60,.75)';g.beginPath();g.ellipse(40+i*64,520+(i%2)*20,8,10,0,0,7);g.fill()}}),
+ market:mkScene('迪化街年貨大街',['#2a120a','#7a3a1a','#e0a040'],'rgba(50,20,8,.88)',null),
+ sakura:mkScene('陽明山花季',['#2a1a3a','#7a4a7a','#f0a0c0'],'rgba(60,30,50,.85)',()=>{g.fillStyle='rgba(255,190,210,.8)';for(let i=0;i<20;i++){g.beginPath();g.ellipse((i*67+T*15)%W,(i*83+T*25)%H,3,2,i,0,7);g.fill()}}),
+ storm:mkScene('雷雨雲端',['#0a0a1a','#2a2a4a','#5a5a7a'],'rgba(90,90,120,.85)',()=>{if(Math.random()<.01){g.fillStyle='rgba(255,255,220,.25)';g.fillRect(0,0,W,H)}}),
+ festival:mkScene('元宵燈會',['#1a0a2a','#5a1a4a','#f07a3a'],'rgba(40,10,30,.85)',()=>{g.fillStyle='rgba(255,220,120,.85)';g.beginPath();g.ellipse(W/2,520,40,50,0,0,7);g.fill()})});
+SCN.pingxi=SCN.pingxi||mkScene('平溪天燈',['#120a2a','#4a2a5a','#d0704a'],'rgba(30,14,30,.85)',null);
+STORY.push(...NEWCH);
+const CHN=[];
 let SDATA=store.get('vortex_story2',null),STQ={ch:0,st:0},MAPC=0;
 if(!SDATA){const o=store.get('vortex_story',{});SDATA={};for(const k in o)if(k[0]==='d')SDATA[k]=1;store.set('vortex_story2',SDATA)}
 const stStar=(c,i)=>SDATA[c+'-'+i]||0,chDone=c=>!!SDATA['d'+c],chOpen=c=>c<STORY.length&&(c===0||chDone(c-1)),stOpen=(c,i)=>i===0||stStar(c,i-1)>0||chDone(c);
@@ -1367,13 +1500,13 @@ function mapArt(c,w,h,pos,done){const ch=STORY[c],sc=ch.sc,cv2=document.createEl
       x.fillStyle='rgba(255,190,90,.55)';for(let k=0;k<3;k++){x.fillRect(bx+22+k*(bw-44)/2.4,y+28,10,14)}}
     for(let i=0;i<5;i++){const y=60+i*h/5+R()*40,a=R()*w*.3,b=w-R()*w*.3;x.strokeStyle='rgba(255,220,170,.35)';x.lineWidth=1;x.beginPath();x.moveTo(a,y);x.quadraticCurveTo(w/2,y+40,b,y);x.stroke();
       for(let k=0;k<=8;k++){const t=k/8,px=a+(b-a)*t,py=y+40*2*t*(1-t)*1;x.fillStyle=k%2?'rgba(255,200,80,.85)':'rgba(255,90,70,.85)';x.beginPath();x.ellipse(px,py+6,5,4.5,0,0,7);x.fill();x.fillStyle='rgba(255,180,90,.18)';x.beginPath();x.arc(px,py+6,12,0,7);x.fill()}}}
-  else{
+  else if(sc==='moon'){
     x.fillStyle='rgba(255,246,214,.9)';x.beginPath();x.arc(w*.78,80,46,0,7);x.fill();x.fillStyle='rgba(255,246,214,.12)';x.beginPath();x.arc(w*.78,80,80,0,7);x.fill();x.fillStyle='rgba(215,200,165,.6)';for(const[a,b,r]of[[-14,-10,9],[12,14,7],[16,-14,5]]){x.beginPath();x.arc(w*.78+a,80+b,r,0,7);x.fill()}
     x.fillStyle='rgba(170,150,255,.5)';x.beginPath();x.arc(w*.16,h*.42,16,0,7);x.fill();x.strokeStyle='rgba(220,200,255,.6)';x.lineWidth=2;x.beginPath();x.ellipse(w*.16,h*.42,28,7,-.3,0,7);x.stroke();
     for(let i=0;i<16;i++){const cx=R()*w,cy=200+R()*(h-220),r=8+R()*22;x.fillStyle='rgba(20,30,70,.35)';x.beginPath();x.ellipse(cx,cy,r,r*.4,0,0,7);x.fill();x.strokeStyle='rgba(200,210,255,.18)';x.lineWidth=1.5;x.beginPath();x.ellipse(cx,cy-1,r,r*.4,0,Math.PI,0);x.stroke()}}
   const P=pos.map(p=>[p[0]/100*w,p[1]]),path=()=>{x.beginPath();x.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],my=(a[1]+b[1])/2;x.bezierCurveTo(a[0],my,b[0],my,b[0],b[1])}};
   x.lineCap='round';x.lineJoin='round';path();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=26;x.stroke();path();x.strokeStyle=sc==='temple'?'#e8c9a0':'#b9c2e0';x.lineWidth=20;x.stroke();path();x.strokeStyle=sc==='temple'?'#c9a27a':'#8f9ac0';x.lineWidth=14;x.stroke();
-  if(done>0){x.save();x.beginPath();x.rect(0,P[P.length-1-done][1]-4,w,h);x.clip();path();x.strokeStyle='#ffd45a';x.lineWidth=6;x.setLineDash([2,10]);x.stroke();x.restore()}
+  if(done>0){x.save();x.beginPath();x.rect(0,P[Math.max(0,P.length-1-done)][1]-4,w,h);x.clip();path();x.strokeStyle='#ffd45a';x.lineWidth=6;x.setLineDash([2,10]);x.stroke();x.restore()}
   path();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.setLineDash([6,9]);x.stroke();x.setLineDash([]);
   return cv2.toDataURL('image/jpeg',.88)}
 const MAPPTS={"temple": [[51.1, 0.921], [43.6, 0.819], [45.1, 0.724], [54.3, 0.634], [63.8, 0.553], [62.1, 0.469], [50.6, 0.385], [47.2, 0.305], [53.2, 0.227], [51.1, 0.138]], "moon": [[50.0, 0.939], [45.7, 0.837], [42.6, 0.748], [60.6, 0.652], [40.4, 0.55], [56.4, 0.461], [48.9, 0.371], [45.7, 0.293], [58.5, 0.233], [51.1, 0.144]]};['map_temple','map_moon'].forEach(IMG);
