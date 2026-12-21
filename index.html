@@ -83,6 +83,14 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 .codein input{width:8em;text-align:center;font-size:20px;letter-spacing:4px;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:6px}
 .cd{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;font:900 120px/1 "Noto Sans TC",sans-serif;color:#fff;text-shadow:0 6px 20px rgba(0,0,0,.5)}
 .cd.on{display:grid}
+.cx div{grid-template-columns:auto minmax(0,1fr);align-items:start}
+.cx span{white-space:normal}
+.cx small.ok{display:inline;color:#3aa8a0;font-weight:900;font-size:12px}
+.pair{display:flex;gap:4px;align-items:center}
+.pair b{font-size:14px;color:var(--soft)}
+.ci{font-style:normal;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px}
+.picks small.hint{color:#b07a00;font-weight:900}
+.picks small.may{color:var(--soft);font-size:12px}
 .toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#2d1a33;color:#fff;padding:6px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:92%;text-align:center}
 .toast.on{opacity:1}
 </style>
@@ -108,8 +116,11 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
       </div>
       <div class="duo">
         <button class="sec" id="goFree">自由練習</button>
+        <button class="sec" id="goCodex">能力圖鑑</button>
         <button class="sec" id="goTut2">教學</button>
-        <button class="sec" id="goMute">音效 開</button>
+      </div>
+      <div class="row" style="margin-top:0">
+        <button class="sec" id="goMute" style="min-height:36px;width:auto;padding:0 18px">音效 開</button>
       </div>
     </div>
   </div></div>
@@ -144,6 +155,14 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
     <h2>成就與天燈外觀</h2>
     <p>達成成就解鎖新外觀，只改樣子，不影響分數。</p>
     <div class="ach" id="alist"></div>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="codex"><div class="card">
+    <h2>能力圖鑑</h2>
+    <p>兩張指定的卡同時拿到，就會觸發隱藏組合。</p>
+    <div class="tabs"><button id="cxSyn" class="on">隱藏組合</button><button id="cxCard">全部能力卡</button></div>
+    <div class="list cx" id="cxList"></div>
     <div class="row"><button class="sec" data-close>返回</button></div>
   </div></div>
 
@@ -280,7 +299,7 @@ const ST={lobby:'等待中',play:'對戰中',done:'完成'};
 const pn=p=>p.me?'你':(p.n||'匿名');
 function vsRender(){if(!VS)return;$('vsList').innerHTML=VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span><b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>'}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
-function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv'].forEach(i=>$(i).classList.remove('on'));mode='count';
+function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
   VS.t=setTimeout(()=>{clearInterval(VS.ci);cd.textContent='颳！';setTimeout(()=>cd.classList.remove('on'),500);begin('vs')},Math.max(0,VS.go-sNow()))}
 function vsBar(){if(!VS||!S||!S.vs||mode!=='play'){$('vsbar').innerHTML='';return}
@@ -292,7 +311,7 @@ function vsResult(){if(!VS)return;let ps=VS.players.map(p=>({p,s:p.me?S.score:nu
 
 /* ---------- game state ---------- */
 const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
-function startMenu(){mode='start';S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['over','pick','board','achv','vs'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
+function startMenu(){mode='start';S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['over','pick','board','achv','vs','codex'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
   const b=store.get('vortex_d'+today(),0);$('dInfo').textContent=`${mmdd()} 全部玩家同一局`+(b?`　今日最佳 ${b}`:'');
   const first=!got.tut&&!store.get('vortex_tutseen',0);$('goTut').style.display=first?'':'none';$('goDaily').className=first?'sec':'pri';
   $('themeTag').textContent=THM.n;$('bl').textContent='最高';$('bs').textContent=store.get('vortex_best',0);$('sc').textContent=0;$('tm').textContent=60;$('wv').textContent='第 1 波'}
@@ -303,7 +322,7 @@ function begin(kind){
   parts=[];texts=[];V.heat=0;V.s=0;V.cool=0;slow=0;
   for(let i=0;i<9;i++)spawnL(true);
   if(S.tut){tutStep(0);store.set('vortex_tutseen',1)}else newWave();
-  mode='play';['start','over','pick','board','achv','vs'].forEach(i=>$(i).classList.remove('on'));
+  mode='play';['start','over','pick','board','achv','vs','codex'].forEach(i=>$(i).classList.remove('on'));
   $('bl').textContent=S.daily?'今日最佳':S.vs?'對戰':S.tut?'教學':'最高';
   $('bs').textContent=S.daily?store.get('vortex_d'+today(),0):S.vs?'':S.tut?'':store.get('vortex_best',0);
   ac();
@@ -475,13 +494,14 @@ function offer(){
   const pool=CARDS.filter(c=>!(c.once&&U(c.id))),ch=[];
   while(ch.length<3&&pool.length){ch.push(pool.splice(Math.floor(RC()*pool.length),1)[0])}
   $('pt').textContent=`第 ${S.wave} 波清空！挑一張能力`;$('pp').textContent='+100 分　+5 秒　計時暫停中';
-  $('picks').innerHTML=ch.map(c=>`<button data-id="${c.id}"><em style="background:${c.c}">${c.i}</em><span><b>${c.n}${U(c.id)&&!c.once?' Lv'+(U(c.id)+1):''}</b><small>${c.d}</small></span></button>`).join('');
+  $('picks').innerHTML=ch.map(c=>{const now=SYN.filter(x=>!S.syn[x.id]&&((x.a===c.id&&U(x.b))||(x.b===c.id&&U(x.a)))),may=SYN.filter(x=>!S.syn[x.id]&&!now.includes(x)&&(x.a===c.id||x.b===c.id)).map(x=>CN[x.a===c.id?x.b:x.a].n);
+    return`<button data-id="${c.id}"><em style="background:${c.c}">${c.i}</em><span><b>${c.n}${U(c.id)&&!c.once?' Lv'+(U(c.id)+1):''}</b><small>${c.d}</small>${now.map(x=>`<small class="hint">★ 選這張立刻湊成「${x.n}」</small>`).join('')}${may.length?`<small class="may">可搭配：${may.join('、')}</small>`:''}</span></button>`}).join('');
   $('owned').innerHTML=S.taken.map(id=>`<span>${CN[id].n}</span>`).join('')+SYN.filter(x=>S.syn[x.id]).map(x=>`<span class="syn">${x.n}</span>`).join('');
   $('pick').classList.add('on');
 }
 $('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||mode!=='pick')return;const c=CN[b.dataset.id];
   S.up[c.id]=(S.up[c.id]||0)+1;S.taken.push(c.id);if(c.id==='time')S.time+=8;if(c.id==='shield')S.shield+=2;
-  for(const x of SYN)if(!S.syn[x.id]&&U(x.a)&&U(x.b)){S.syn[x.id]=1;ach('combo');setTimeout(()=>{texts.push({x:W/2,y:260,s:'隱藏組合：'+x.n,l:2.2,c:'#ffe08a',big:1});toast(`隱藏組合「${x.n}」：${x.d}`);tone(660,.3,'triangle',.12);setTimeout(()=>tone(990,.4,'triangle',.12),150)},200)}
+  for(const x of SYN)if(!S.syn[x.id]&&U(x.a)&&U(x.b)){S.syn[x.id]=1;found[x.id]=1;store.set('vortex_syn',found);ach('combo');setTimeout(()=>{texts.push({x:W/2,y:260,s:'隱藏組合：'+x.n,l:2.2,c:'#ffe08a',big:1});toast(`隱藏組合「${x.n}」：${x.d}`);tone(660,.3,'triangle',.12);setTimeout(()=>tone(990,.4,'triangle',.12),150)},200)}
   $('pick').classList.remove('on');newWave();mode='play';tone(660,.2,'triangle',.1)});
 
 /* ---------- end ---------- */
@@ -589,7 +609,7 @@ function loop(now){
 }
 
 /* ---------- menus ---------- */
-function show(id){['start','over','board','achv','vs'].forEach(i=>$(i).classList.toggle('on',i===id))}
+function show(id){['start','over','board','achv','vs','codex'].forEach(i=>$(i).classList.toggle('on',i===id))}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',startMenu));
 $('goDaily').addEventListener('click',()=>begin('daily'));$('goFree').addEventListener('click',()=>begin('free'));
 $('goTut').addEventListener('click',()=>begin('tut'));$('goTut2').addEventListener('click',()=>begin('tut'));
@@ -599,6 +619,14 @@ $('tbDay').addEventListener('click',()=>{$('tbDay').classList.add('on');$('tbAll
 $('tbAll').addEventListener('click',()=>{$('tbAll').classList.add('on');$('tbDay').classList.remove('on');loadBoard('all')});
 function achRender(){$('alist').innerHTML=[{id:'',n:'經典款',d:'一開始就有',sk:'def'},...ACH].map(a=>{const own=!a.id||got[a.id];
   return`<div class="${own?'':'lock'}"><span><b>${a.id?a.n+'　':''}${SKIN[a.sk].n}</b><small>${a.d}</small></span>${own?`<button data-sk="${a.sk}" class="${skin===a.sk?'cur':''}">${skin===a.sk?'使用中':'換上'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
+let found=store.get('vortex_syn',{});
+const ic=id=>`<em class="ci" style="background:${CN[id].c}">${CN[id].i}</em>`;
+function codex(tab){$('cxSyn').classList.toggle('on',tab==='syn');$('cxCard').classList.toggle('on',tab!=='syn');
+  $('cxList').innerHTML=tab==='syn'
+    ?SYN.map(x=>`<div><span class="pair">${ic(x.a)}<b>+</b>${ic(x.b)}</span><span><b>${x.n}</b>${found[x.id]?' <small class="ok">已發現</small>':''}<small>${CN[x.a].n} ＋ ${CN[x.b].n}：${x.d}</small></span></div>`).join('')
+    :CARDS.map(c=>{const sy=SYN.filter(x=>x.a===c.id||x.b===c.id).map(x=>x.n).join('、');return`<div><span class="pair">${ic(c.id)}</span><span><b>${c.n}</b>${c.once?' <small class="ok">限拿一次</small>':' <small class="ok">可升級</small>'}<small>${c.d}${sy?'｜組合：'+sy:''}</small></span></div>`}).join('')}
+$('goCodex').addEventListener('click',()=>{codex('syn');show('codex')});
+$('cxSyn').addEventListener('click',()=>codex('syn'));$('cxCard').addEventListener('click',()=>codex('card'));
 $('goAch').addEventListener('click',()=>{achRender();show('achv')});
 $('alist').addEventListener('click',e=>{const b=e.target.closest('button[data-sk]');if(!b)return;skin=b.dataset.sk;store.set('vortex_skin',skin);achRender()});
 $('goVs').addEventListener('click',()=>{show('vs');if(VS){$('vsIn').style.display='none';$('vsRoom').style.display='';vsRender()}});
