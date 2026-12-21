@@ -90,6 +90,10 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 .list b{font:900 17px/1 "Noto Sans TC",sans-serif}
 .ach{display:grid;gap:6px;text-align:start;margin-top:10px}
 .bar,.ach .bar{display:block;height:8px;padding:0;border-radius:4px;background:rgba(0,0,0,.12);overflow:hidden;margin:4px 0 2px}.bar i{display:block;height:100%;background:#3aa8a0}
+.log{text-align:start;margin-top:8px}.log section{background:var(--chip);border-radius:16px;padding:10px 14px;margin-top:8px}.log section.new{outline:2px solid var(--gold)}
+.log h3{margin:0;font:900 16px/1.3 "Noto Sans TC",sans-serif;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.log h3 small{font-weight:500;font-size:12px;color:var(--soft)}.log h3 em{font-style:normal;font-size:11px;background:var(--red);color:#fff;border-radius:6px;padding:0 6px}
+.log ul{margin:6px 0 0;padding-left:1.2em;font-size:14px;line-height:1.55}.log li{margin:2px 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
 .tier{font-size:11px!important;border-radius:6px;padding:0 6px;margin-right:6px;color:#fff!important;font-weight:900}.t-入門{background:#8a8a8a}.t-普通{background:#3aa8a0}.t-強力{background:#5b8def}.t-傳說{background:#c9861a}
 .skbtn{width:100%;margin-top:10px;border-radius:14px;line-height:1.25;padding:6px 14px}
 .skbtn small{display:block;font-size:12px;color:var(--soft)}
@@ -149,7 +153,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
         <button class="sec" id="goTut2">教學</button>
       </div>
       <div class="row" style="margin-top:0">
-        <button class="sec" id="goMiss" style="min-height:36px;width:auto;padding:0 18px">今日任務</button><button class="sec" id="goSet" style="min-height:36px;width:auto;padding:0 18px">設定</button>
+        <button class="sec" id="goMiss" style="min-height:36px;width:auto;padding:0 18px">今日任務</button><button class="sec" id="goSet" style="min-height:36px;width:auto;padding:0 18px">設定</button><button class="sec" id="goLog" style="min-height:36px;width:auto;padding:0 18px">更新紀錄</button>
       </div>
     </div>
   </div></div>
@@ -225,6 +229,13 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
     <textarea id="fbIn" rows="5" maxlength="500" aria-label="意見" placeholder="想說的話（最多 500 字）" style="width:100%;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:8px;font-size:16px;resize:vertical"></textarea>
     <p id="fbNote"></p>
     <div class="row"><button class="pri" id="fbGo">送出</button><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="logv"><div class="card">
+    <h2>更新紀錄</h2>
+    <p id="logSub">感謝大家的回饋，每次改了什麼都寫在這裡。</p>
+    <div class="log" id="loglist"></div>
+    <div class="row"><button class="pri" data-close>知道了</button></div>
   </div></div>
 
   <div class="ov" id="setv"><div class="card">
@@ -500,7 +511,7 @@ const ST={lobby:'等待中',play:'對戰中',done:'完成'};
 const pn=p=>p.me?'你':(p.n||'匿名');
 function vsRender(){if(!VS)return;$('vsList').innerHTML=VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span><b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>'}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
-function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex','skov','setv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.remove('on'));mode='count';
+function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
   VS.t=setTimeout(()=>{clearInterval(VS.ci);cd.textContent='颳！';setTimeout(()=>cd.classList.remove('on'),500);begin('vs')},Math.max(0,VS.go-sNow()))}
 function vsBar(){if(!VS||!S||!S.vs||mode!=='play'){$('vsbar').innerHTML='';return}
@@ -515,7 +526,7 @@ const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
 function skUI(){const n=Object.keys(ACT).filter(open).length;$('goSkill').innerHTML=`主動技能：<b>${ACT[act].n} ${lvName(act)}</b>　更換 ▸<small>已解鎖 ${n} / ${Object.keys(ACT).length} 個・${ACT[act].d}</small>`}
 function skList(){$('sklist').innerHTML=Object.keys(TIER).map(k=>[k,ACT[k]]).map(([k,v])=>{const o=open(k),L0=LOCK[k],lv=skLv(k),x=SKX[k]||0,lo=LVX[Math.min(lv,LVX.length)-1]??0,hi=lv<LVX.length?LVX[lv]:LVX[LVX.length-1]+(lv-LVX.length+1)*4000,base=lv<LVX.length?lo:LVX[LVX.length-1]+(lv-LVX.length)*4000,pct=Math.min(100,(x-base)/(hi-base)*100);
   return`<div class="${o?'':'lock'}"><span><b>${v.n}</b> <small class="tier t-${TIER[k]}" style="display:inline">${TIER[k]}</small>${o?` <small class="ok" style="display:inline;margin-right:6px">${lvName(k)}</small>`:''}<small>${v.d}${o?'':`<br>解鎖：${L0.t}${L0.prog?`（${L0.prog()}）`:''}`}</small>${o?`<div class="bar"><i style="width:${pct}%"></i></div><small>經驗 ${x}/${hi}・下一級：${lvText(k,lv+1)}</small>`:''}</span>${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
-function startMenu(){skUI();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['over','pick','board','achv','vs','codex','skov','setv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
+function startMenu(){skUI();if(typeof logBadge==='function')logBadge();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
   const b=store.get('vortex_d'+today(),0);$('dInfo').textContent=`${mmdd()} 全部玩家同一局`+(b?`　今日最佳 ${b}`:'');
   const first=!got.tut&&!store.get('vortex_tutseen',0);$('goTut').style.display=first?'':'none';$('goDaily').className=first?'sec':'pri';
   $('themeTag').textContent=THM.n;$('bl').textContent='最高';$('bs').textContent=store.get('vortex_best',0);$('sc').textContent=0;$('tm').textContent=60;$('wv').textContent='第 1 波'}
@@ -526,7 +537,7 @@ function begin(kind){
   parts=[];texts=[];V.heat=0;V.s=0;V.cool=0;slow=0;
   for(let i=0;i<9;i++)spawnL(true);
   if(S.tut){tutStep(0);store.set('vortex_tutseen',1);if(API_URL)api({a:'log',id:PID,kind:'tut_start'}).catch(()=>{})}else newWave();
-  mode='play';['start','over','pick','board','achv','vs','codex','skov','setv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.remove('on'));
+  mode='play';['start','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.remove('on'));
   $('bl').textContent=S.daily?'今日最佳':S.vs?'對戰':S.tut?'教學':'最高';
   $('bs').textContent=S.daily?store.get('vortex_d'+today(),0):S.vs?'':S.tut?'':store.get('vortex_best',0);
   ac();
@@ -994,7 +1005,7 @@ function loop(now){
 }
 
 /* ---------- menus ---------- */
-function show(id){['start','over','board','achv','vs','codex','skov','setv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.toggle('on',i===id))}
+function show(id){['start','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','fbv'].forEach(i=>$(i).classList.toggle('on',i===id))}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',startMenu));
 $('goDaily').addEventListener('click',()=>begin('daily'));$('goFree').addEventListener('click',()=>begin('free'));
 $('goTut').addEventListener('click',()=>begin('tut'));$('goTut2').addEventListener('click',()=>begin('tut'));
@@ -1006,6 +1017,23 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
   +(standalone()?'':`<div><span><b>加到主畫面</b><small>${instEv?'像 App 一樣全螢幕開啟':/iP(hone|ad|od)/.test(navigator.userAgent)?'iPhone：用 Safari 打開，按下方「分享」→「加入主畫面」':'用 Chrome 打開，選單裡按「安裝應用程式」或「加到主畫面」'}</small></span>${instEv?'<button data-x="inst">安裝</button>':''}</div>`)
   +`<div><span><b>意見回饋</b><small>直接告訴開發者你的想法</small></span><button data-x="fb">寫意見</button></div>`}
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
+/* ---------- changelog ---------- */
+const CL=[
+ {v:'1.9',d:'12/21 晚上',t:'玩家回饋修正',i:['燈籠王之後的關卡，天燈補充不再變慢；每一波開場會快速補滿天燈，新天燈升上來也更快','選「天燈補給」卡後，2 盞天燈會立刻出現','後期不會再「甩一下就全清」：每盞天燈最多點亮 3 盞燈籠（拿到「穿甲」卡可多 2 盞）','追蹤磁暴的天燈不會飛出畫面，也不會去追打不動的冰燈籠、開護盾的雷公燈','風暴等級 1 改成「燈籠晃得更快、熱度累積更快」']},
+ {v:'1.8',d:'12/21 傍晚',t:'打王更爽快、3 個新技能',i:['破甲：連續命中 4 次以上，打燈籠王傷害 ×2；8 次以上 ×3','福星時間：打倒燈籠王後 6 秒天燈大放送，甩出去全部算純色','新能力卡：分裂彈（點亮後分成 2 盞）、燃燒彈（燈籠王持續灼燒）','技能瞄準：能量滿時，第一下點擊會出現準星顯示範圍','鞭炮連發改成把「點的位置附近」的燈籠變成鞭炮','新技能：烈焰天燈、連鎖閃電、雷射光束（共 14 個技能）']},
+ {v:'1.7',d:'12/21 下午',t:'燈籠王全新造型',i:['6 隻燈籠王都有表情、會眨眼、眼睛會跟著龍捲風轉','各自的專屬配件：王冠和鬍子、兔耳、冰晶皇冠、繞圈的金幣、蝴蝶結、閃電角','受傷會閃白、打倒時有衝擊波，血條上標示名字']},
+ {v:'1.6',d:'12/21 下午',t:'技能等級、6 種燈籠王',i:['主動技能可以升級：Lv2、Lv4 減少能量需求，Lv3 強化，Lv5 覺醒；之後每級多一顆星','燈籠王改成每 5 波出現一次，共 6 種：燈籠王、月兔燈、冰燈后、金元寶、雙子燈、雷公燈，打法各不相同','第 31 波起進入風暴等級，每 10 波再加強一級']},
+ {v:'1.5',d:'12/21 下午',t:'暫停與介面修正',i:['遊戲中可以暫停：繼續、重新開始、結束這局、回主選單','切到別的 App 會自動暫停','修正收藏等視窗捲動不順、頂端被切掉的問題']},
+ {v:'1.4',d:'12/21 下午',t:'每日任務、賽季、戰績圖卡',i:['每日任務：每天 3 個，累積完成可解鎖星星、愛心、月亮造型','排行榜新增「本週賽季」，每週一重置','結算可以產生戰績圖卡，直接分享到 LINE、IG','設定新增背景音樂、色盲輔助、省電模式','可以把遊戲加到手機主畫面，像 App 一樣全螢幕開啟']},
+ {v:'1.3',d:'12/21 下午',t:'分數與時間平衡',i:['分數倍率改成加總，不再輕鬆破百萬','剩餘時間最多 60 秒；清場越快加越多秒（12 秒內 +10 秒）','甩空、失控改成扣 2 秒；打倒燈籠王 +15 秒','後期燈籠王更硬、厚燈籠和雷雲變多']},
+ {v:'1.2',d:'12/21 下午',t:'技能、組合大擴充',i:['主動技能擴充並改成解鎖制，依強度分入門、普通、強力、傳說','組合技增加到 15 個，沒湊過的會顯示「？？？」等你發現；三卡傳說組合要先解鎖','新增能力圖鑑，挑卡時會提示可以湊成的組合','新增存檔備份碼，換手機也能帶走進度']},
+ {v:'1.1',d:'12/21 中午',t:'第一波平衡調整',i:['雷雲變少，吃掉一盞天燈後會散開幾秒','新增 9 款造型：珍奶、小籠包、肉粽、雞排、鳳梨酥、柴犬、橘貓、石虎、台灣黑熊','新增主動技能，集滿風能量後連點兩下施放']},
+ {v:'1.0',d:'12/20',t:'正式上線',i:['畫圈颳起龍捲風、放手甩出天燈','每日挑戰、好友對戰、排行榜、成就、能力卡、新手教學']}];
+const CUR=CL[0].v;
+function logUI(){const seen=store.get('vortex_seenver','');$('loglist').innerHTML=CL.map((c,k)=>`<section class="${k===0&&seen!==CUR?'new':''}"><h3>v${c.v}　${c.t}<small>${c.d}</small>${k===0&&seen!==CUR?'<em>NEW</em>':''}</h3><ul>${c.i.map(x=>`<li>${x}</li>`).join('')}</ul></section>`).join('')}
+function logBadge(){$('goLog').innerHTML='更新紀錄'+(store.get('vortex_seenver','')!==CUR?'<span class="dot"></span>':'')}
+function openLog(){logUI();show('logv');store.set('vortex_seenver',CUR);logBadge()}
+$('goLog').addEventListener('click',openLog);
 $('fbGo').addEventListener('click',async()=>{const t=$('fbIn').value.trim();if(t.length<2){$('fbNote').textContent='寫多一點點吧';return}if(!API_URL){$('fbNote').textContent='還沒接上成績表，暫時送不出去';return}
   $('fbGo').disabled=true;$('fbNote').textContent='送出中…';try{const r=await api({a:'feedback',id:PID,name:NAME||'匿名',text:t});$('fbNote').textContent=r&&r.ok?'收到了，謝謝你！':r&&r.error==='too fast'?'剛剛才送過，等一下再送':'送出失敗，稍後再試';if(r&&r.ok)$('fbIn').value=''}catch(er){$('fbNote').textContent='送出失敗，稍後再試'}$('fbGo').disabled=false});
 $('goMiss').addEventListener('click',()=>{missUI();show('missv')});
@@ -1107,6 +1135,7 @@ $('vsNick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);
 $('nick').value=NAME;$('nick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME)});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 resize();startMenu();autoVs();requestAnimationFrame(loop);
+{const seen=store.get('vortex_seenver',''),played=store.get('vortex_best',0)>0||store.get('vortex_tutseen',0);if(!location.hash&&played&&seen!==CUR)setTimeout(()=>{if(mode==='start')openLog()},500);else if(!played){store.set('vortex_seenver',CUR);logBadge()}}
 }
 </script>
 </body>
