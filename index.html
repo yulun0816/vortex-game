@@ -1132,7 +1132,7 @@ function drawBoss(t){
 function drawLantern(x,y,rot,c,state,sk){
   sk=sk||skin;const K=SKIN[sk]||SKIN.def,sh=K.sh;g.save();g.translate(x,y);g.rotate(rot);const r=LR,cold=state==='cold',ink='#3a2418';
   if(!SET.lite){const gl=g.createRadialGradient(0,0,2,0,0,r*2.6);gl.addColorStop(0,cold?'rgba(150,210,255,.55)':c==='g'?'rgba(255,215,80,.45)':'rgba(255,130,70,.45)');gl.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,r*2.6,0,7);g.fill()}
-  if(sk==='def'){const im=IMG(cold?'sky_b':c==='g'?'sky_g':'sky_r');if(im){const z=r*(state==='in'?2.9:2.6);g.drawImage(im,-z/2,-z/2,z,z);g.restore();return}}
+  if(sk==='def'||SKART.has(sk)){const im=IMG(sk==='def'?(cold?'sky_b':c==='g'?'sky_g':'sky_r'):'skin_'+sk);if(im){const z=r*(state==='in'?2.9:2.6);g.drawImage(im,-z/2,-z/2,z,z);g.restore();return}}
   const bd=g.createLinearGradient(0,-r*1.2,0,r*1.1);bd.addColorStop(0,cold?'#eef8ff':'#fff6dc');bd.addColorStop(1,cold?'#6cb8ff':c==='g'?'#ffd24a':'#ff6a3a');g.fillStyle=bd;
   if(sh==='dog'||sh==='cat'){g.beginPath();g.moveTo(-r*.95,-r*.2);g.lineTo(-r*.72,-r*1.35);g.lineTo(-r*.12,-r*.78);g.closePath();g.moveTo(r*.95,-r*.2);g.lineTo(r*.72,-r*1.35);g.lineTo(r*.12,-r*.78);g.closePath();g.fill()}
   if(sh==='bear'){g.fillStyle=ink;g.beginPath();g.arc(-r*.72,-r*.74,r*.38,0,7);g.arc(r*.72,-r*.74,r*.38,0,7);g.fill();g.fillStyle=bd}
@@ -1278,7 +1278,7 @@ $('setlist').addEventListener('click',async e=>{const x=e.target.closest('button
 function tab(k){[['day','tbDay'],['week','tbWeek'],['all','tbAll']].forEach(([n,id])=>$(id).classList.toggle('on',n===k));loadBoard(k)}
 $('goBoard').addEventListener('click',()=>{show('board');tab('day')});
 $('tbDay').addEventListener('click',()=>tab('day'));$('tbWeek').addEventListener('click',()=>tab('week'));$('tbAll').addEventListener('click',()=>tab('all'));
-const SKP={};function skinPic(sk){if(SKP[sk])return SKP[sk];const c=document.createElement('canvas');c.width=c.height=112;const old=g;try{g=c.getContext('2d');g.translate(56,60);g.scale(2.2,2.2);drawLantern(0,0,0,sk==='ice'?'r':'r',sk==='ice'?'cold':'',sk)}catch(e){}finally{g=old}return SKP[sk]=c.toDataURL()}
+const SKART=new Set([]);const SKP={};function skinPic(sk){if(SKP[sk])return SKP[sk];const need=sk==='def'?'sky_r':SKART.has(sk)?'skin_'+sk:null;const c=document.createElement('canvas');c.width=c.height=112;const old=g;try{g=c.getContext('2d');g.translate(56,60);g.scale(2.2,2.2);drawLantern(0,0,0,'r',sk==='ice'?'cold':'',sk)}catch(e){}finally{g=old}const u=c.toDataURL();if(!need||IMG(need))SKP[sk]=u;else{const im=IMC[need];if(im)im.addEventListener('load',()=>{if($('achv').classList.contains('on'))achRender()},{once:true})}return u}
 function achRender(){$('alist').innerHTML=[{id:'',n:'經典款',d:'一開始就有',sk:'def'},...ACH].map(a=>{const own=!a.id||got[a.id];
   return`<div class="${own?'':'lock'}"><img class="skp" src="${skinPic(a.sk)}" alt=""><span><b>${a.id?a.n+'　':''}${SKIN[a.sk].n}</b><small>${a.d}</small></span>${own?`<button data-sk="${a.sk}" class="${skin===a.sk?'cur':''}">${skin===a.sk?'使用中':'換上'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
 const ic=id=>`<em class="ci" style="background:${CN[id].c}">${CN[id].i}</em>`;
