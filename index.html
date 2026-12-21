@@ -237,7 +237,10 @@ const SYN=[
  {id:'rain',a:'supply',b:'split',n:'天燈雨',d:'分燈機率大增'},
  {id:'cycle',a:'dual',b:'cool',n:'冰火循環',d:'暖風冷風一切換，熱度直接歸零'}];
 const ACT={eye:{n:'颱風眼',d:'時間變慢 4 秒，慢慢瞄準'},vac:{n:'吸塵龍捲',d:'在點的位置把全場天燈吸過來，再往上甩'},bolt:{n:'落雷',d:'點哪一直排，那排燈籠全亮'}};
-let act=store.get('vortex_act','eye');if(!ACT[act])act='eye';
+let total=store.get('vortex_total',0);
+const LOCK={eye:null,vac:{t:'打倒一次燈籠王',ok:()=>!!got.boss1},bolt:{t:'累積點亮 300 盞燈籠',ok:()=>total>=300,prog:()=>`${Math.min(total,300)}/300`}};
+const open=k=>!LOCK[k]||LOCK[k].ok();
+let act=store.get('vortex_act','eye');
 const SKIN={def:{n:'經典款'},boba:{n:'珍奶款',sh:'boba'},bao:{n:'小籠包款',sh:'bao'},zong:{n:'肉粽款',sh:'zong'},chick:{n:'雞排款',sh:'chick'},cake:{n:'鳳梨酥款',sh:'cake'},dog:{n:'柴犬款',sh:'dog'},cat:{n:'橘貓款',sh:'cat'},leo:{n:'石虎款',sh:'cat',spots:1},bear:{n:'台灣黑熊款',sh:'bear'},goat:{n:'羊年款',ch:'羊'},ice:{n:'冰晶款'},gold:{n:'金箔款'},yuan:{n:'湯圓款'},fire:{n:'煙火款'},fu:{n:'福字款',ch:'福'}};
 const ACH=[
  {id:'tut',n:'出師',d:'完成新手教學',sk:'fu'},
@@ -255,7 +258,7 @@ const ACH=[
  {id:'combo2',n:'雙重組合',d:'同一局湊出 2 個隱藏組合',sk:'cat'},
  {id:'ice15',n:'寒流來襲',d:'單局點亮 15 盞冰燈籠',sk:'leo'},
  {id:'s5000',n:'超級颱風王',d:'單局拿到 5000 分',sk:'bear'}];
-let got=store.get('vortex_ach',{}),skin=store.get('vortex_skin','def');if(!SKIN[skin])skin='def';
+let got=store.get('vortex_ach',{}),skin=store.get('vortex_skin','def');if(!SKIN[skin])skin='def';if(!ACT[act]||!open(act))act='eye';
 function ach(id){if(got[id]||S?.tut&&id!=='tut')return;const a=ACH.find(x=>x.id===id);if(!a)return;got[id]=1;store.set('vortex_ach',got);
   toast(`成就解鎖：${a.n}　獲得「${SKIN[a.sk].n}」天燈`);texts.push({x:W/2,y:250,s:'成就解鎖：'+a.n,l:1.8,c:'#ffe08a',big:1});tone(988,.3,'triangle',.12);setTimeout(()=>tone(1318,.4,'triangle',.12),130)}
 
@@ -328,7 +331,7 @@ function vsResult(){if(!VS)return;let ps=VS.players.map(p=>({p,s:p.me?S.score:nu
 
 /* ---------- game state ---------- */
 const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
-function skUI(){$('skills').innerHTML=Object.entries(ACT).map(([k,v])=>`<button data-a="${k}" class="${k===act?'on':''}">${v.n}</button>`).join('');$('skd').textContent='主動技能：'+ACT[act].d+'。打中燈籠集風能量，滿了在畫面上連點兩下施放。'}
+function skUI(msg){$('skills').innerHTML=Object.entries(ACT).map(([k,v])=>`<button data-a="${k}" class="${k===act?'on':''}" style="${open(k)?'':'opacity:.45'}">${open(k)?v.n:'未解鎖'}</button>`).join('');$('skd').textContent=msg||('主動技能：'+ACT[act].d+'。打中燈籠集風能量，滿了在畫面上連點兩下施放。')}
 function startMenu(){skUI();mode='start';S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['over','pick','board','achv','vs','codex'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
   const b=store.get('vortex_d'+today(),0);$('dInfo').textContent=`${mmdd()} 全部玩家同一局`+(b?`　今日最佳 ${b}`:'');
   const first=!got.tut&&!store.get('vortex_tutseen',0);$('goTut').style.display=first?'':'none';$('goDaily').className=first?'sec':'pri';
@@ -336,7 +339,7 @@ function startMenu(){skUI();mode='start';S=null;$('vsbar').innerHTML='';$('tip')
 function begin(kind){
   let seed=(Math.random()*1e9)|0;if(kind==='daily')seed=today();if(kind==='vs'&&VS)seed=(parseInt(VS.code,10)*1000003)^Math.floor(VS.go/1000);if(kind==='tut')seed=7;
   RW=mk(seed);RL=mk(seed*7+1);RC=mk(seed*13+2);
-  S={kind,daily:kind==='daily',vs:kind==='vs',tut:kind==='tut'?{i:0,t:0,wait:0,hold:0}:null,time:60,score:0,wave:0,lit:0,maxFling:0,L:[],F:[],tg:[],cl:[],drop:0,streak:0,bestStreak:0,up:{},syn:{},shield:0,en:0,eye:0,vac:0,castT:0,cast:0,ice:0,zap:null,taken:[],sp:0,bossT:0};
+  S={kind,daily:kind==='daily',vs:kind==='vs',tut:kind==='tut'?{i:0,t:0,wait:0,hold:0}:null,time:60,score:0,wave:0,lit:0,maxFling:0,L:[],F:[],tg:[],cl:[],drop:0,streak:0,bestStreak:0,up:{},syn:{},shield:0,en:kind==='tut'?0:.5,eye:0,vac:0,castT:0,cast:0,ice:0,zap:null,taken:[],sp:0,bossT:0};
   parts=[];texts=[];V.heat=0;V.s=0;V.cool=0;slow=0;
   for(let i=0;i<9;i++)spawnL(true);
   if(S.tut){tutStep(0);store.set('vortex_tutseen',1)}else newWave();
@@ -455,7 +458,7 @@ const sMul=()=>1+Math.min(S.streak,4)*.5;
 function hit(t,f){
   if(t.k==='ice'&&!f.cold&&!U('dual')){burst(f.x,f.y,'#cfe9ff',8);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-18,s:'要冷風',l:.6,c:'#cfe9ff'});return'block'}
   f.grp.hits++;if(S.tut&&f.grp.hot)S.tut.hot=1;
-  if(t.k==='boss'){t.hp--;t.glow=.5;if(!S.tut)S.en=Math.min(1,S.en+.02);const p=Math.round(5*f.m*sMul());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
+  if(t.k==='boss'){t.hp--;t.glow=.5;if(!S.tut)S.en=Math.min(1,S.en+.04);const p=Math.round(5*f.m*sMul());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
     if(t.hp<=0){t.lit=1;S.lit++;S.score+=300;S.time+=15;shake=16;slow=1.3;burst(t.x,t.y,'#ffd45a',60);burst(t.x,t.y,'#ff6a3a',40);noise(.8,900,80,.35);buzz([60,40,140]);
       texts.push({x:t.x,y:t.y,s:'打倒燈籠王！ +300  +15 秒',l:2.4,c:'#ffe066',big:1});S.cl=[];ach('boss1');if(f.cold)ach('coldboss')}return'block'}
   if(t.hp>1){t.hp--;t.glow=.6;burst(t.x,t.y,'#ffb37a',6);tone(220,.12,'square',.05);texts.push({x:t.x,y:t.y-18,s:'還要 '+t.hp+' 下',l:.6,c:'#ffd0b0'});return U('pierce')?null:'block'}
@@ -464,7 +467,8 @@ function hit(t,f){
 }
 function light(t,m,match,src){
   if(t.lit)return;t.lit=1;t.glow=1;S.lit++;
-  if(!S.tut){if(t.k==='ice'&&++S.ice>=15)ach('ice15');if(S.castT>0&&++S.cast>=10)ach('cast10');if(src!=='bolt')S.en=Math.min(1,S.en+.06)}
+  if(!S.tut){if(t.k==='ice'&&++S.ice>=15)ach('ice15');if(S.castT>0&&++S.cast>=10)ach('cast10');if(src!=='bolt')S.en=Math.min(1,S.en+.12)}
+  if(!S.tut)total++;
   const p=Math.round(10*m*sMul());S.score+=p;
   const col=t.k==='ice'?'#bfe8ff':t.c==='g'?'#ffe066':'#ff9a4a';burst(t.x,t.y,col,match?20:12);
   texts.push({x:t.x,y:t.y-18,s:(match?'同色 ':'')+'+'+p,l:.8,c:match?'#ffe066':'#fff3d0'});
@@ -541,6 +545,7 @@ async function end(){
   mode='over';down=false;V.s=0;humSet(0);$('again').textContent='再颳一次';
   let nb=false,old=0;
   if(!S.vs){const key=S.daily?'vortex_d'+today():'vortex_best';old=store.get(key,0);nb=S.score>old;if(nb)store.set(key,S.score);if(S.score>store.get('vortex_best',0))store.set('vortex_best',S.score);$('bs').textContent=Math.max(old,S.score)}
+  {const was=Object.keys(ACT).filter(open);store.set('vortex_total',total);S.newSk=Object.keys(ACT).filter(k=>open(k)&&!store.get('vortex_sk_'+k,0)&&LOCK[k]);S.newSk.forEach(k=>store.set('vortex_sk_'+k,1))}
   if(S.score>=3000)ach('s3000');if(S.score>=5000)ach('s5000');
   if(S.daily){const ds=store.get('vortex_days',[]);if(!ds.includes(today())){ds.push(today());store.set('vortex_days',ds.slice(-60))}if(ds.length>=3)ach('days3')}
   $('ot').textContent=S.vs?'時間到！':nb?(S.daily?'今日新紀錄！':'新紀錄！'):'時間到！';$('of').textContent=S.score;
@@ -549,6 +554,7 @@ async function end(){
   $('build').innerHTML=(S.taken.length?S.taken.map(id=>`<span>${CN[id].n}</span>`).join(''):'<span>這局沒拿到能力卡</span>')+SYN.filter(x=>S.syn[x.id]).map(x=>`<span class="syn">${x.n}</span>`).join('');
   $('vsres').innerHTML='';
   if(S.vs&&VS){VS.mine={st:'done',sc:S.score,w:S.wave};vsResult();$('vsbar').innerHTML=''}
+  if(S.newSk&&S.newSk.length)setTimeout(()=>toast('解鎖新技能：'+S.newSk.map(k=>ACT[k].n).join('、')+'，回主選單就能選'),600);
   $('over').classList.add('on');
   if(S.daily){if(!API_URL)return;$('om').textContent+='　上傳成績中…';const r=await submit();
     $('om').textContent=r&&r.rank?`今天排行第 ${num(r.rank)} 名（共 ${num(r.total)} 人）`+(nb?'　新紀錄！':''):'成績上傳失敗，稍後再試'}
@@ -687,7 +693,7 @@ function codex(tab){$('cxSyn').classList.toggle('on',tab==='syn');$('cxCard').cl
     :CARDS.map(c=>{const sy=SYN.filter(x=>x.a===c.id||x.b===c.id).map(x=>x.n).join('、');return`<div><span class="pair">${ic(c.id)}</span><span><b>${c.n}</b>${c.once?' <small class="ok">限拿一次</small>':' <small class="ok">可升級</small>'}<small>${c.d}${sy?'｜組合：'+sy:''}</small></span></div>`}).join('')}
 $('goCodex').addEventListener('click',()=>{codex('syn');show('codex')});
 $('cxSyn').addEventListener('click',()=>codex('syn'));$('cxCard').addEventListener('click',()=>codex('card'));
-$('skills').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;act=b.dataset.a;store.set('vortex_act',act);skUI()});
+$('skills').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const k=b.dataset.a;if(!open(k)){const L=LOCK[k];skUI(`「${ACT[k].n}」解鎖條件：${L.t}`+(L.prog?`（${L.prog()}）`:'')+`。效果：${ACT[k].d}`);return}act=k;store.set('vortex_act',act);skUI()});
 $('goAch').addEventListener('click',()=>{achRender();show('achv')});
 $('alist').addEventListener('click',e=>{const b=e.target.closest('button[data-sk]');if(!b)return;skin=b.dataset.sk;store.set('vortex_skin',skin);achRender()});
 $('goVs').addEventListener('click',()=>{show('vs');if(VS){$('vsIn').style.display='none';$('vsRoom').style.display='';vsRender()}});
