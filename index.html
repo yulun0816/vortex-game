@@ -122,18 +122,30 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 .stars{font-size:34px;letter-spacing:4px;color:var(--gold);text-shadow:0 2px 6px rgba(0,0,0,.25);margin:4px 0}
 .stars i{font-style:normal;color:rgba(120,100,120,.35)}
 #chlist>div{grid-template-columns:52px minmax(0,1fr) auto}
-.mapbox{position:relative;border-radius:20px;margin-top:8px;overflow:hidden;box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
-.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
-.node{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;min-height:0;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6dc,#ffb54a 60%,#d7343a);color:#3a1218;border:3px solid #fff3d0;box-shadow:0 4px 10px rgba(0,0,0,.4);display:grid;place-items:center}
-.node b{font:900 22px/1 "Noto Sans TC",sans-serif}
-.node.boss{width:76px;height:76px;background:radial-gradient(circle,#5a2a6a,#2a1238);border-color:#ffd45a}
-.node.boss img{width:64px;height:64px}
-.node.lk{background:#5a5068;border-color:#8a8098;filter:grayscale(1);opacity:.75}
+.mapbox{position:relative;border-radius:22px;margin-top:8px;overflow:hidden;background-size:100% 100%;box-shadow:inset 0 0 0 3px rgba(255,230,180,.25),0 6px 18px rgba(0,0,0,.25)}
+#mapP{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.mbar{display:inline-block;width:110px;height:8px;border-radius:4px;background:var(--chip);overflow:hidden}.mbar i{display:block;height:100%;background:linear-gradient(90deg,#ffc94a,#ff8a3a)}
+#mapP b{color:#e0a313}
+.node{position:absolute;transform:translate(-50%,-50%);width:58px;height:50px;min-height:0;padding:0;border:0;border-radius:50%;background:radial-gradient(ellipse at 38% 32%,#ffd9c0,#e8332f 55%,#8a1520);color:#fff;box-shadow:0 0 18px rgba(255,90,60,.55),0 5px 10px rgba(0,0,0,.45);display:grid;place-items:center;overflow:visible}
+.node::before,.node::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:30px;height:7px;border-radius:3px;background:#3a1418;box-shadow:inset 0 -2px 0 #ffd45a}
+.node::before{top:-5px}.node::after{bottom:-5px}
+.node b{font:900 21px/1 "Noto Sans TC",sans-serif;text-shadow:0 2px 3px rgba(80,0,10,.6)}
+.node.ok{background:radial-gradient(ellipse at 38% 32%,#fff8d8,#ffd24a 55%,#c98a00);color:#5a2a00;box-shadow:0 0 24px rgba(255,210,80,.8),0 5px 10px rgba(0,0,0,.45)}
+.node.ok b{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.node.boss{width:82px;height:82px;background:radial-gradient(circle,#6a2a7a,#2a1238 70%);box-shadow:0 0 0 4px #ffd45a,0 0 28px rgba(255,200,80,.7),0 6px 14px rgba(0,0,0,.5)}
+.node.boss::before,.node.boss::after{display:none}
+.node.boss img{width:72px;height:72px}
+.node.lk{background:radial-gradient(ellipse at 38% 32%,#8a8098,#4a4258 60%,#2a2438);box-shadow:0 4px 8px rgba(0,0,0,.4);color:rgba(255,255,255,.55)}
+.node.boss.lk img{filter:grayscale(1) brightness(.6)}
 .node.cur{animation:pulse 1.1s ease-in-out infinite}
-@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.12);box-shadow:0 0 0 8px rgba(255,230,150,.35)}}
-.node .ns{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:13px;color:#ffd45a;white-space:nowrap;text-shadow:0 1px 3px #000;margin-top:2px}
-.node .ns i{font-style:normal;color:rgba(255,255,255,.3)}
-.node .nn{position:absolute;top:calc(100% + 18px);left:50%;transform:translateX(-50%);font-size:11px;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000;opacity:.85}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.1)}}
+.node .me{position:absolute;width:46px;height:46px;left:-40px;top:-30px;animation:bob 1.4s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));pointer-events:none}
+.node.boss .me{left:-34px;top:-24px}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-6deg)}}
+.node .ns{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:1px;color:#ffd45a;white-space:nowrap;background:rgba(20,8,30,.6);border-radius:999px;padding:0 7px;line-height:18px}
+.node .ns i{font-style:normal;color:rgba(255,255,255,.28)}
+.node .nn{position:absolute;top:calc(100% + 27px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:900;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.6)}
+.node .nn em{font-style:normal;background:#8a5cc4;border-radius:6px;padding:0 5px;margin-right:4px;font-size:11px}
 .goals{display:grid;gap:5px;margin-top:10px;text-align:start}
 .goals div{background:var(--chip);border-radius:12px;padding:6px 12px;font-size:14px}
 .goals b{color:var(--red);font-weight:900}
@@ -799,9 +811,9 @@ function hit(t,f){
   if(t.k==='boss'&&t.sh){burst(f.x,f.y,'#d9c2ff',10);tone(900,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:t.bt==='horse'?'等縫隙露出來':t.bt==='mother'?'先清掉小天燈':'護盾中',l:.6,c:'#d9c2ff'});return'block'}
   f.grp.hits++;if(S.tut&&f.grp.hot)S.tut.hot=1;
   if(t.k==='boss'){const brk=1+(S.streak>=4?1:0)+(S.streak>=8?1:0),dmg=(t.bt==='ingot'&&f.c==='g'?2:1)*brk;t.hp-=dmg;t.glow=.5;if(brk>1&&Math.random()<.35)texts.push({x:t.x,y:t.y-t.r-30,s:`破甲 ×${brk}`,l:.6,c:'#ffb3b3'});if(U('burn'))t.burn=3;if(!S.tut)S.en=Math.min(1,S.en+.04*gm());const p=Math.round(5*f.m*sMul()*gM());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
-    if(t.hp<=0){const B=BOSS.find(b=>b.id===t.bt)||BOSS[0],ps=t.ps||300,ts=t.ts||15;t.lit=1;S.lit++;S.score+=ps;S.time+=ts;shake=16;slow=1.3;burst(t.x,t.y,B.c[0],60);burst(t.x,t.y,B.c[1],40);noise(.8,900,80,.35);buzz([60,40,140]);
+    if(t.hp<=0){const B=BOSS.find(b=>b.id===t.bt)||BOSS[0],ps=t.ps||300,ts=t.ts||15;t.lit=1;S.lit++;S.score+=ps;if(!S.story)S.time+=ts;shake=16;slow=1.3;burst(t.x,t.y,B.c[0],60);burst(t.x,t.y,B.c[1],40);noise(.8,900,80,.35);buzz([60,40,140]);
       parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.8,c:B.c[0],r0:t.r},{ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.6,c:B.c[1],r0:t.r*.5});
-      texts.push({x:t.x,y:t.y,s:`打倒${B.n}！ +${ps}  +${ts} 秒`,l:2.4,c:'#ffe066',big:1});if(!S.tg.some(o=>o.k==='boss'&&!o.lit)){S.cl=[];S.fever=6;if(!S.tut){const bs=BST[t.bt]||(BST[t.bt]={k:0}),w=Math.round((S.waveT||0)*10)/10;bs.s=1;bs.k++;if(!bs.f||w<bs.f){if(bs.f)setTimeout(()=>texts.push({x:W/2,y:410,s:`最快擊殺紀錄 ${w} 秒！`,l:2,c:'#bfe8ff',big:1}),900);bs.f=w}store.set('vortex_bst',BST)}setTimeout(()=>texts.push({x:W/2,y:380,s:'福星時間！天燈大放送',l:2,c:'#ffe066',big:1}),500)}ach('boss1');if(!S.tut){bossK++;store.set('vortex_bossk',bossK);dm('boss',1)}if(f.cold)ach('coldboss')}return'block'}
+      texts.push({x:t.x,y:t.y,s:S.story?`打倒${B.n}！`:`打倒${B.n}！ +${ps}  +${ts} 秒`,l:2.4,c:'#ffe066',big:1});if(!S.tg.some(o=>o.k==='boss'&&!o.lit)){S.cl=[];S.fever=S.story?0:6;if(!S.tut){const bs=BST[t.bt]||(BST[t.bt]={k:0}),w=Math.round((S.waveT||0)*10)/10;bs.s=1;bs.k++;if(!bs.f||w<bs.f){if(bs.f)setTimeout(()=>texts.push({x:W/2,y:410,s:`最快擊殺紀錄 ${w} 秒！`,l:2,c:'#bfe8ff',big:1}),900);bs.f=w}store.set('vortex_bst',BST)}if(!S.story)setTimeout(()=>texts.push({x:W/2,y:380,s:'福星時間！天燈大放送',l:2,c:'#ffe066',big:1}),500)}ach('boss1');if(!S.tut){bossK++;store.set('vortex_bossk',bossK);dm('boss',1)}if(f.cold)ach('coldboss')}return'block'}
   if(t.hp>1){t.hp--;t.glow=.6;if(Y('warhead')&&U('pierce')){burst(t.x,t.y,'#ffd2a0',24);noise(.3,900,150,.2);for(const o of S.tg)if(o!==t&&!o.lit&&o.k!=='boss'&&Math.hypot(o.x-t.x,o.y-t.y)<75)setTimeout(()=>{if(mode==='play'&&!o.lit){o.hp=1;light(o,f.m)}},80)}burst(t.x,t.y,'#ffb37a',6);tone(220,.12,'square',.05);texts.push({x:t.x,y:t.y-18,s:'還要 '+t.hp+' 下',l:.6,c:'#ffd0b0'});return U('pierce')||(S.homing>0&&act==='magnet'&&L()>=5)?null:'block'}
   const match=(t.k==='n'||t.k==='elite')&&(S.midas>0||f.c===t.c&&(!f.cold||U('dual'))||(f.cold&&Y('aurora')));if(match&&S.tut)S.tut.match=1;
   light(t,f.m,match,null,f.pure);
@@ -821,7 +833,7 @@ function light(t,m,match,src,pure){
   {const PS=[0,2,4,7,9,12,14,16,19,21,24,26,28];tone(392*Math.pow(2,(Math.min(m,8)/2+PS[Math.min(S.ch-1,12)])/12)*(1+Math.random()*.02),.25,'triangle',.08)}
   if(S.ch>=5)shake=Math.max(shake,3);
   if(!S.tut&&(S.ch===8||S.ch===15||S.ch===25||S.ch===40)){const bg=S.ch>=15;texts.push({x:W/2,y:228,s:`${S.ch} 連爆！`,l:1.2,c:bg?'#ff9a4a':'#ffe066',big:1});shake=Math.max(shake,bg?14:9);slow=Math.max(slow,bg?.3:.18);buzz(bg?[30,20,60]:30);parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.5,c:bg?'#ff9a4a':'#ffe066',r0:10})}
-  if(t.k==='elite'&&!S.tut){S.score+=80;S.time+=3;S.en=Math.min(1,S.en+.3);texts.push({x:t.x,y:t.y-40,s:'精英燈籠！ +80  +3 秒',l:1.4,c:'#e9c8ff',big:1});parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.6,c:'#c79bff',r0:16});shake=Math.max(shake,8);burst(t.x,t.y,'#d9b0ff',24)}
+  if(t.k==='elite'&&!S.tut){S.score+=80;if(!S.story)S.time+=3;S.en=Math.min(1,S.en+.3);texts.push({x:t.x,y:t.y-40,s:S.story?'精英燈籠！ +80':'精英燈籠！ +80  +3 秒',l:1.4,c:'#e9c8ff',big:1});parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.6,c:'#c79bff',r0:16});shake=Math.max(shake,8);burst(t.x,t.y,'#d9b0ff',24)}
   if(!S.tut&&EV('lucky'))S.time+=.3;
   const capL=9+2*U('supply')+(Y('galaxy')?3:0)+3;if(!S.tut&&S.L.length<capL&&t.k!=='bad'&&RW()<Math.min(.3,U('split')*.12)+Y('rain')*.12){spawnL(false,t.x,t.y+20);if(Y('twin')){S.time+=.5;texts.push({x:t.x,y:t.y+30,s:'+0.5 秒',l:.6,c:'#bfe8ff'})}if(U('dual')&&S.L.length<capL)spawnL(false,t.x+10,t.y+24,'g')}
   if(t.k==='boom'){shake=8;buzz(40);noise(.4,800,120,.25);burst(t.x,t.y,'#ffd2a0',30);const rr=85+U('firework')*40;
@@ -1193,6 +1205,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'2.8',d:'12/21 晚上',t:'地圖變漂亮、故事模式不再送時間',i:['故事模式打倒燈籠王、精英燈籠不再加時間，星星只看你自己打多快','選關地圖重新設計：每章有自己的插畫背景（廟口屋簷和燈籠串、月球與坑洞），路線變成一條小路','關卡按鈕變成燈籠造型，過關的會變金色發亮，小風會站在你下一關的旁邊','地圖上方顯示本章星星進度條']},
  {v:'2.7',d:'12/21 晚上',t:'故事模式擴充：選關地圖',i:['每章從 3 關增加到 10 關，第 10 關打燈籠王','新增選關地圖：像走地圖一樣一路往上，過一關開下一關，已過的關卡可以隨時重玩','新增「限甩」關卡：只能甩固定次數，剩越多次星星越多','關卡加入跳舞燈籠、黑燈籠小弟、偷關燈、側風、鐵甲等變化，中途還有新對話','每章有自己的場景：第 1 章廟口夜市、第 2 章月球表面','舊的故事進度只保留通關紀錄，星星要重新拿']},
  {v:'2.6',d:'12/21 晚上',t:'故事模式登場',i:['新增故事模式：元宵節前夕燈籠集體罷工，跟小風和天燈仔一起把燈籠點回來','先推出第 1～2 章（燈籠王、月兔燈），每章 3 關，有對話劇情，可以跳過','故事關卡沒有 60 秒總時限，每關有自己的時間，剩越多時間星星越多','通關第 1、2 章可以拿到新天燈外觀：風神款、麻糬款','第 3～10 章製作中']},
  {v:'2.5',d:'12/21 晚上',t:'事件、精英燈籠、每日規則、技能專精',i:['新增局內事件：第 3 關起有機會出現流星雨、燈籠大集合、停電、福袋、黃金時刻，各持續 10 秒','新增精英燈籠：紫色戴皇冠、會左右跑、要打 3 下，打掉給 +80 分、+3 秒和風能量','新增 3 張「有代價」的能力卡：孤注一擲、玻璃大砲、貪心，變強但要付出代價','每日挑戰每天有不同規則：王者日、黃金日、狂歡日、精英日、寒流日、急速日','技能練到 Lv5 可以選專精路線：充能（能量 +20%）或爆發（放完 4 秒分數 ×1.5）','新增燈籠王圖鑑：記錄每隻王打倒幾次、最快幾秒','連續點亮會越來越高音，8、15、25 連爆有震動和慢動作','結算畫面會告訴你離破紀錄、下一個技能還差多少','修正上一版讓技能、任務、設定清單排版跑掉的問題']},
@@ -1315,14 +1328,32 @@ function storyOpen(){S=null;mode='start';$('dlgw').classList.remove('on');
     return`<div class="${o?'':'lock'}"><img class="skp" src="${bossPic(ch.boss)}" alt=""><span><b>第 ${c+1} 章　${o?ch.t:'？？？'}</b><small>${SCN[ch.sc].n}・${ch.st.length} 關・過了 ${cl} 關</small><small>★ ${n} / ${ch.st.length*3}${chDone(c)?'　✓ 已通關，獎勵：'+SKIN[ACH.find(a=>a.id===ch.rw).sk].n:''}</small></span>${o?`<button data-ch="${c}">選關</button>`:'<small>先通關上一章</small>'}</div>`}).join('')+
     CHN.map((n,i)=>`<div class="lock"><img class="skp" src="${bossPic(BORD[i+2])}" alt=""><span><b>第 ${i+3} 章　？？？</b><small>製作中，敬請期待</small></span><small>即將推出</small></div>`).join('');
   show('storyv')}
-function mapOpen(c){S=null;mode='start';MAPC=c;const ch=STORY[c],n=ch.st.length,cur=ch.st.findIndex((_,i)=>stOpen(c,i)&&!stStar(c,i));
-  $('mapT').textContent=`第 ${c+1} 章　${ch.t}`;$('mapP').textContent=`${SCN[ch.sc].n}・★ ${chStars(c)} / ${n*3}`;$('mapbox').style.background=SCN[ch.sc].css;
-  const pos=Array.from({length:n},(_,i)=>{const k=n-1-i;return[50+Math.sin(k*1.25)*28,70+i*100]}),h=60+n*100;
-  $('mapbox').style.height=h+'px';
-  $('mapbox').innerHTML=`<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none"><polyline points="${pos.map(p=>p.join(',')).join(' ')}" fill="none" stroke="rgba(255,230,180,.45)" stroke-width="1.6" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg>`+
-    pos.map((p,j)=>{const i=n-1-j,st=ch.st[i],o=stOpen(c,i),s=stStar(c,i),bs=!!st.boss;
-      return`<button class="node${bs?' boss':''}${o?'':' lk'}${i===cur?' cur':''}" data-st="${i}" style="left:${p[0]}%;top:${p[1]}px" ${o?'':'disabled'} aria-label="第 ${i+1} 關 ${st.n}">${bs?`<img src="${bossPic(st.boss)}" alt="">`:`<b>${i+1}</b>`}<span class="ns">${o?'★'.repeat(s)+'<i>'+'★'.repeat(3-s)+'</i>':'🔒'}</span><span class="nn">${st.fl?'限 '+st.fl+' 甩・':''}${st.n}</span></button>`}).join('');
-  show('mapv');setTimeout(()=>{const el=$('mapbox').querySelector('.cur')||$('mapbox').querySelector('.node:not(.lk)');const ov=$('mapv');if(el)ov.scrollTop=Math.max(0,el.offsetTop+$('mapbox').offsetTop-ov.clientHeight/2)},30)}
+function mapArt(c,w,h,pos,done){const ch=STORY[c],sc=ch.sc,cv2=document.createElement('canvas'),dp=Math.min(2,devicePixelRatio||1);cv2.width=w*dp;cv2.height=h*dp;const x=cv2.getContext('2d');x.scale(dp,dp);
+  const R=mk(77+c),gr=x.createLinearGradient(0,0,0,h),sk=SCN[sc].sky;gr.addColorStop(0,sk[0]);gr.addColorStop(.55,sk[1]);gr.addColorStop(1,sk[2]);x.fillStyle=gr;x.fillRect(0,0,w,h);
+  for(let i=0;i<90;i++){x.globalAlpha=.25+R()*.6;x.fillStyle='#fff';const r=R()*1.6+.4;x.beginPath();x.arc(R()*w,R()*h,r,0,7);x.fill()}x.globalAlpha=1;
+  if(sc==='temple'){
+    for(let i=0;i<7;i++){const y=140+i*h/7,side=i%2,bw=90+R()*40,bx=side?w-bw+20:-20;x.fillStyle='rgba(40,8,24,.55)';x.fillRect(bx+12,y,bw-24,70);x.beginPath();x.moveTo(bx-6,y+4);x.quadraticCurveTo(bx+bw/2,y-26,bx+bw+6,y+4);x.lineTo(bx+bw-8,y+12);x.lineTo(bx+8,y+12);x.closePath();x.fill();
+      x.fillStyle='rgba(255,190,90,.55)';for(let k=0;k<3;k++){x.fillRect(bx+22+k*(bw-44)/2.4,y+28,10,14)}}
+    for(let i=0;i<5;i++){const y=60+i*h/5+R()*40,a=R()*w*.3,b=w-R()*w*.3;x.strokeStyle='rgba(255,220,170,.35)';x.lineWidth=1;x.beginPath();x.moveTo(a,y);x.quadraticCurveTo(w/2,y+40,b,y);x.stroke();
+      for(let k=0;k<=8;k++){const t=k/8,px=a+(b-a)*t,py=y+40*2*t*(1-t)*1;x.fillStyle=k%2?'rgba(255,200,80,.85)':'rgba(255,90,70,.85)';x.beginPath();x.ellipse(px,py+6,5,4.5,0,0,7);x.fill();x.fillStyle='rgba(255,180,90,.18)';x.beginPath();x.arc(px,py+6,12,0,7);x.fill()}}}
+  else{
+    x.fillStyle='rgba(255,246,214,.9)';x.beginPath();x.arc(w*.78,80,46,0,7);x.fill();x.fillStyle='rgba(255,246,214,.12)';x.beginPath();x.arc(w*.78,80,80,0,7);x.fill();x.fillStyle='rgba(215,200,165,.6)';for(const[a,b,r]of[[-14,-10,9],[12,14,7],[16,-14,5]]){x.beginPath();x.arc(w*.78+a,80+b,r,0,7);x.fill()}
+    x.fillStyle='rgba(170,150,255,.5)';x.beginPath();x.arc(w*.16,h*.42,16,0,7);x.fill();x.strokeStyle='rgba(220,200,255,.6)';x.lineWidth=2;x.beginPath();x.ellipse(w*.16,h*.42,28,7,-.3,0,7);x.stroke();
+    for(let i=0;i<16;i++){const cx=R()*w,cy=200+R()*(h-220),r=8+R()*22;x.fillStyle='rgba(20,30,70,.35)';x.beginPath();x.ellipse(cx,cy,r,r*.4,0,0,7);x.fill();x.strokeStyle='rgba(200,210,255,.18)';x.lineWidth=1.5;x.beginPath();x.ellipse(cx,cy-1,r,r*.4,0,Math.PI,0);x.stroke()}}
+  const P=pos.map(p=>[p[0]/100*w,p[1]]),path=()=>{x.beginPath();x.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],my=(a[1]+b[1])/2;x.bezierCurveTo(a[0],my,b[0],my,b[0],b[1])}};
+  x.lineCap='round';x.lineJoin='round';path();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=26;x.stroke();path();x.strokeStyle=sc==='temple'?'#e8c9a0':'#b9c2e0';x.lineWidth=20;x.stroke();path();x.strokeStyle=sc==='temple'?'#c9a27a':'#8f9ac0';x.lineWidth=14;x.stroke();
+  if(done>0){x.save();x.beginPath();x.rect(0,P[P.length-1-done][1]-4,w,h);x.clip();path();x.strokeStyle='#ffd45a';x.lineWidth=6;x.setLineDash([2,10]);x.stroke();x.restore()}
+  path();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.setLineDash([6,9]);x.stroke();x.setLineDash([]);
+  return cv2.toDataURL('image/jpeg',.88)}
+function mapOpen(c){S=null;mode='start';MAPC=c;const ch=STORY[c],n=ch.st.length,cur=ch.st.findIndex((_,i)=>stOpen(c,i)&&!stStar(c,i)),cs=chStars(c);
+  $('mapT').textContent=`第 ${c+1} 章　${ch.t}`;$('mapP').innerHTML=`<span>${SCN[ch.sc].n}</span><span class="mbar"><i style="width:${cs/(n*3)*100}%"></i></span><b>★ ${cs} / ${n*3}</b>`;
+  show('mapv');const box=$('mapbox'),w=box.clientWidth||340,h=110+n*104;
+  const pos=Array.from({length:n},(_,j)=>{const i=n-1-j;return[50+Math.sin(i*1.15+.4)*30,70+j*104]});
+  let done=0;for(let i=0;i<n;i++)if(stStar(c,i))done=i+1;
+  box.style.height=h+'px';box.style.backgroundImage=`url(${mapArt(c,w,h,pos,Math.max(0,done-0))})`;
+  box.innerHTML=pos.map((p,j)=>{const i=n-1-j,st=ch.st[i],o=stOpen(c,i),s=stStar(c,i),bs=!!st.boss;
+      return`<button class="node${bs?' boss':''}${o?'':' lk'}${s?' ok':''}${i===cur?' cur':''}" data-st="${i}" style="left:${p[0]}%;top:${p[1]}px" ${o?'':'disabled'} aria-label="第 ${i+1} 關 ${st.n}">${bs?`<img src="${bossPic(st.boss)}" alt="">`:`<b>${i+1}</b>`}${o?`<span class="ns">${'★'.repeat(s)}<i>${'★'.repeat(3-s)}</i></span><span class="nn">${st.fl?'<em>限'+st.fl+'甩</em>':''}${st.n}</span>`:''}${i===cur?`<img class="me" src="${windPic()}" alt="">`:''}</button>`}).join('');
+  setTimeout(()=>{const el=box.querySelector('.cur')||box.querySelector('.node:not(.lk)');const ov=$('mapv');if(el)ov.scrollTop=Math.max(0,el.offsetTop+box.offsetTop-ov.clientHeight/2)},30)}
 $('chlist').addEventListener('click',e=>{const b=e.target.closest('button[data-ch]');if(!b)return;mapOpen(+b.dataset.ch)});
 $('mapbox').addEventListener('click',e=>{const b=e.target.closest('button[data-st]');if(!b||b.disabled)return;storyGo(MAPC,+b.dataset.st)});
 $('mapBack').addEventListener('click',storyOpen);
