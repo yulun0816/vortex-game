@@ -404,7 +404,7 @@ const CARDS=[
  {id:'time',n:'加時',d:'立刻多 8 秒',c:'#3aa8a0',i:'時'},
  {id:'frag',n:'分裂彈',d:'天燈點亮燈籠後分裂成 2 盞（每盞只分一次）',c:'#e0a313',i:'裂',once:1},
  {id:'burn',n:'燃燒彈',d:'打中燈籠王會灼燒 3 秒，每 0.5 秒扣 1 血（不會直接燒死）',c:'#d7343a',i:'燃',once:1},
- {id:'gamble',n:'孤注一擲',d:'所有分數 ×1.4。代價：落空、失控、黑燈籠改扣 4 秒',c:'#4a2a5a',i:'賭',once:1,risk:1},
+ {id:'gamble',n:'孤注一擲',d:'所有分數 ×1.4。代價：落空、失控扣 4 秒，黑燈籠扣 2 秒',c:'#4a2a5a',i:'賭',once:1,risk:1},
  {id:'glass',n:'玻璃大砲',d:'每盞天燈多穿 2 盞燈籠。代價：龍捲風吸入範圍變小',c:'#4a2a5a',i:'砲',once:1,risk:1},
  {id:'greed',n:'貪心',d:'每清完一組多 +3 秒。代價：熱度累積快 40%，更容易失控',c:'#4a2a5a',i:'貪',once:1,risk:1}];
 const gM=()=>(U('gamble')?1.4:1)*(EV('meteor')?2:1)*(S&&S.surge>0?1.5:1),PEN=()=>U('gamble')?4:2;
@@ -685,7 +685,7 @@ function nextSet(){S.sub++;for(const f of S.F)burst(f.x,f.y,'#ffe6b0',4);S.F=[];
 const MODS=[
  {id:'swift',n:'疾風列',d:'燈籠左右晃得又快又遠'},
  {id:'iron',n:'鐵甲',d:'所有燈籠多一層外框'},
- {id:'bad',n:'黑燈籠',d:'出現 3 盞黑燈籠，打到扣 2 秒、連中歸零'},
+ {id:'bad',n:'黑燈籠',d:'出現 3 盞黑燈籠，打到會碎掉並扣 1 秒、連中歸零'},
  {id:'fade',n:'熄燈',d:'點亮的燈籠 8 秒後會熄掉，要快點清完'},
  {id:'gust',n:'側風',d:'下方的天燈會被風吹著跑，比較難吸'}];
 const MD=k=>S.mods&&S.mods.includes(k);
@@ -816,7 +816,7 @@ function fling(auto){
 const sMul=()=>1+Math.min(S.streak,4)*.25;
 function dSeg(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1;let k=((px-x1)*dx+(py-y1)*dy)/l;k=Math.max(0,Math.min(1,k));return Math.hypot(px-x1-k*dx,py-y1-k*dy)}
 function hit(t,f){
-  if(t.k==='bad'){burst(f.x,f.y,'#7a2a9a',16);tone(120,.35,'sawtooth',.1);buzz(60);S.time=Math.max(0,S.time-PEN());S.streak=0;t.glow=1;texts.push({x:t.x,y:t.y-20,s:'黑燈籠！ -'+PEN()+' 秒',l:1,c:'#e0a0ff',big:1});return'block'}
+  if(t.k==='bad'){burst(t.x,t.y,'#7a2a9a',22);tone(120,.35,'sawtooth',.1);buzz(60);t.k='badgone';t.lit=1;t.hp=0;parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.4,c:'#c080ff',r0:10});if(!f.grp.bad){f.grp.bad=1;const pn=PEN()/2;S.time=Math.max(0,S.time-pn);S.streak=0;texts.push({x:t.x,y:t.y-20,s:'黑燈籠！ -'+pn+' 秒',l:1,c:'#e0a0ff',big:1})}else texts.push({x:t.x,y:t.y-20,s:'破！',l:.6,c:'#e0a0ff'});return'block'}
   if(t.k==='ice'&&!f.cold&&!U('dual')&&!(S.frost>0&&act==='frost'&&L()>=5)){burst(f.x,f.y,'#cfe9ff',8);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-18,s:'要冷風',l:.6,c:'#cfe9ff'});return'block'}
   if(t.k==='boss'&&t.bt==='ice'&&!f.cold){burst(f.x,f.y,'#cfe9ff',10);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:'冰燈后只怕冷風',l:.7,c:'#cfe9ff'});return'block'}
   if(t.k==='boss'&&t.sh){burst(f.x,f.y,'#d9c2ff',10);tone(900,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:t.bt==='horse'?'等縫隙露出來':t.bt==='mother'?'先清掉小天燈':'護盾中',l:.6,c:'#d9c2ff'});return'block'}
@@ -977,6 +977,7 @@ function bg(){
 function drawTarget(t){
   g.save();g.translate(t.x,t.y);
   if(t.k==='boss'){if(!t.lit)drawBoss(t);g.restore();return}
+  if(t.k==='badgone'){g.restore();return}
   if(EV('dark')&&!t.lit)g.globalAlpha=.16;
   if(t.k==='elite'&&!IMG(t.lit?'lan_g1':'obj_elite')){const rr=20;if(!SET.lite&&!t.lit){const gl=g.createRadialGradient(0,0,4,0,0,44);gl.addColorStop(0,'rgba(200,120,255,.5)');gl.addColorStop(1,'rgba(160,80,255,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,44,0,7);g.fill()}
     g.strokeStyle='rgba(30,10,30,.6)';g.lineWidth=1;g.beginPath();g.moveTo(0,-20);g.lineTo(0,-t.y);g.stroke();g.scale(1+t.glow*.15,1+t.glow*.15);
@@ -1241,6 +1242,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'3.3',d:'12/22',t:'黑燈籠不再一次扣到死',i:['黑燈籠打到後會直接碎掉，不會一直留在原地被重複打到','一次甩出去不管撞到幾盞黑燈籠，只扣一次時間','扣的時間從 2 秒減為 1 秒（孤注一擲從 4 秒減為 2 秒）']},
  {v:'3.2',d:'12/21 深夜',t:'故事模式完結：第 3～10 章',i:['故事模式新增第 3～10 章，每章 10 關，共 100 關','新場景：廟會遊行、合歡山雪景、九份老街、迪化街年貨大街、陽明山花季、平溪天燈、雷雨雲端、元宵燈會','每章都有新對話和新外觀獎勵，全破可以拿到醒獅款','最終章：所有燈籠王都來元宵燈會幫忙']},
  {v:'3.1',d:'12/21 晚上',t:'燈籠王會生氣、會被打暈',i:['燈籠王血量剩一半會換成生氣的臉，打倒時會變成頭暈眼冒金星的樣子掉下去','舞龍燈換成龍頭加一節節龍身、最後是龍尾巴；雙子燈兩隻各有自己的表情','天燈、燈籠、冰燈籠、精英燈籠、黑燈籠、鞭炮、雷雲全部換上手繪版','選關地圖換成手繪插畫，關卡燈籠沿著畫裡的小路排','新的 App 圖示','故事對話裡燈籠王也會生氣、被打敗時換表情']},
  {v:'3.0',d:'12/21 晚上',t:'全新手繪美術',i:['10 隻燈籠王全部換上手繪新造型：打王、圖鑑、章節列表、對話都看得到','遊戲背景換成手繪場景：一般模式是平溪夜景，故事第 1 章廟口夜市、第 2 章月球表面','天燈仔在對話裡也會換表情了','雙子燈分成左右兩隻，各自有自己的圖']},
