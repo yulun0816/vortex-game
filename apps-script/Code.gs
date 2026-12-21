@@ -5,6 +5,8 @@
  *
  * 1. 成績存在這份 Google Sheet 的「scores」工作表，一人一天一列，只留當天最高分。
  * 2. 好友對戰的房間狀態放在 CacheService（不寫進表單），10 分鐘沒動靜自動消失。
+ * 3.「games」工作表記錄每一局的數據（波數、失控次數、技能等），用來調整平衡。
+ * 4.「feedback」工作表收玩家的意見回饋。
  *
  * 安全設計：
  * - @OnlyCurrentDoc：這支程式只能碰「這一份」試算表，碰不到你雲端硬碟裡的其他檔案。
@@ -61,6 +63,8 @@ function doPost(e) {
   try {
     if (b.a === 'submit') return out_(submit_(b));
     if (b.a === 'room') return out_(room_(b));
+    if (b.a === 'log') return out_(log_(b));
+    if (b.a === 'feedback') return out_(feedback_(b));
     return out_({ error: 'unknown action' });
   } catch (err) {
     return out_({ error: String(err) });
@@ -98,10 +102,34 @@ function submit_(b) {
   return { ok: true, rank: i + 1, total: bd.total };
 }
 
+function ymd_(dt) { return dt.getFullYear() * 10000 + (dt.getMonth() + 1) * 100 + dt.getDate(); }
+function weekStart_(n) {
+  const dt = new Date(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100);
+  dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+  return dt;
+}
+function bestIn_(vals, lo, hi) {
+  const m = {};
+  for (const v of vals) {
+    const dd = Number(v[0]);
+    if (dd < lo || dd > hi) continue;
+    const id = String(v[1]).replace(/^'/, ''), s = Number(v[3]) || 0;
+    if (!m[id] || s > m[id].s) m[id] = { id, name: v[2], s, w: v[4], c: String(v[7] || '') };
+  }
+  return Object.keys(m).map(k => m[k]);
+}
+
 function board_(kind, d, me) {
   const vals = sheet_().getDataRange().getValues().slice(1);
-  let rows;
-  if (kind === 'all') {
+  let rows, champ = '';
+  if (kind === 'week') {
+    const ws = weekStart_(d), we = new Date(ws); we.setDate(we.getDate() + 6);
+    rows = bestIn_(vals, ymd_(ws), ymd_(we));
+    const ls = new Date(ws); ls.setDate(ls.getDate() - 7);
+    const le = new Date(ws); le.setDate(le.getDate() - 1);
+    const last = bestIn_(vals, ymd_(ls), ymd_(le)).sort((a, b) => b.s - a.s)[0];
+    if (last && last.s > 0) champ = clean_(String(last.name).replace(/^'/, ''), 16);
+  } else if (kind === 'all') {
     const m = {};
     for (const v of vals) {
       const id = String(v[1]).replace(/^'/, ''), s = Number(v[3]) || 0;
@@ -117,6 +145,7 @@ function board_(kind, d, me) {
   // 不把別人的 player_id 傳出去，只標出「是不是你」
   return {
     total,
+    champ,
     rows: rows.slice(0, 50).map(r => ({ name: clean_(String(r.name).replace(/^'/, ''), 16), s: r.s, w: r.w, c: r.c, me: !!me && r.id === me }))
   };
 }
@@ -150,4 +179,38 @@ function room_(b) {
     now: Date.now(),
     players: Object.keys(r).map(k => ({ me: k === id, n: r[k].n, st: r[k].st, sc: r[k].sc, w: r[k].w, go: r[k].go }))
   };
+}
+
+/* ---------- 每局數據 ---------- */
+function sheetOf_(name, head) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); }
+  return sh;
+}
+function log_(b) {
+  const id = clean_(b.id, 40);
+  if (!id) return { error: 'missing id' };
+  const cache = CacheService.getScriptCache();
+  if (cache.get('log_' + id)) return { error: 'too fast' };
+  cache.put('log_' + id, '1', 3);
+  const sh = sheetOf_('games', ['time', 'player_id', 'kind', 'score', 'wave', 'max_fling', 'best_streak', 'overloads', 'misses', 'seconds', 'skill', 'cards', 'combos', 'lite']);
+  if (sh.getLastRow() > 200000) return { error: 'sheet full' };
+  const list = a => Array.isArray(a) ? a.slice(0, 20).map(x => clean_(x, 12).replace(/[^a-z]/g, '')).join(',') : '';
+  sh.appendRow([new Date(), safe_(id, 40), safe_(b.kind, 12), int_(b.s, 10000000), int_(b.w, 999), int_(b.f, 99), int_(b.k, 999),
+    int_(b.ov, 999), int_(b.miss, 999), int_(b.dur, 100000), safe_(String(b.act || '').replace(/[^a-z]/g, ''), 12), list(b.c), list(b.y), int_(b.lite, 1)]);
+  return { ok: true };
+}
+
+/* ---------- 意見回饋 ---------- */
+function feedback_(b) {
+  const id = clean_(b.id, 40), text = safe_(String(b.text || '').replace(/\s+/g, ' '), 500);
+  if (!id || text.length < 2) return { error: 'empty' };
+  const cache = CacheService.getScriptCache();
+  if (cache.get('fb_' + id)) return { error: 'too fast' };
+  cache.put('fb_' + id, '1', 30);
+  const sh = sheetOf_('feedback', ['time', 'player_id', 'name', 'text']);
+  if (sh.getLastRow() > 20000) return { error: 'sheet full' };
+  sh.appendRow([new Date(), safe_(id, 40), safe_(b.name, 16) || '匿名', text]);
+  return { ok: true };
 }
