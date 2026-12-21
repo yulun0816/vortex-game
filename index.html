@@ -165,6 +165,12 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
     <h2>成就與天燈外觀</h2>
     <p>達成成就解鎖新外觀，只改樣子，不影響分數。</p>
     <div class="ach" id="alist"></div>
+    <h2 style="font-size:19px;margin-top:16px">存檔備份</h2>
+    <p>成就、技能、組合、最高分都存在這台裝置的瀏覽器。換手機或清除資料前，先複製備份碼存起來。</p>
+    <div class="row"><button class="sec" id="bkCopy">複製備份碼</button><button class="sec" id="bkShow">從備份碼還原</button></div>
+    <div id="bkBox" style="display:none;margin-top:8px"><textarea id="bkIn" rows="3" placeholder="貼上備份碼（VTX1: 開頭）" aria-label="備份碼" style="width:100%;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:8px;font-size:14px;resize:vertical"></textarea>
+      <div class="row"><button class="pri" id="bkGo">還原</button></div></div>
+    <p id="bkNote" style="color:var(--red)"></p>
     <div class="row"><button class="sec" data-close>返回</button></div>
   </div></div>
 
@@ -766,6 +772,18 @@ $('goCodex').addEventListener('click',()=>{codex('syn');show('codex')});
 $('cxSyn').addEventListener('click',()=>codex('syn'));$('cxCard').addEventListener('click',()=>codex('card'));
 $('goSkill').addEventListener('click',()=>{skList();show('skov')});
 $('sklist').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;act=b.dataset.a;store.set('vortex_act',act);skList();skUI()});
+/* ---------- save backup ---------- */
+function bkMake(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))d[k]=localStorage.getItem(k)}}catch(e){}
+  const j=JSON.stringify({v:1,t:Date.now(),d}),b=btoa(unescape(encodeURIComponent(j)));let c=0;for(const ch of b)c=(c*31+ch.charCodeAt(0))%46656;return'VTX1:'+b+':'+c.toString(36)}
+function bkRead(code){const m=String(code).trim().match(/^VTX1:([A-Za-z0-9+/=]+):([a-z0-9]+)$/);if(!m)return null;let c=0;for(const ch of m[1])c=(c*31+ch.charCodeAt(0))%46656;if(c.toString(36)!==m[2])return null;
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!o||o.v!==1||typeof o.d!=='object')return null;const out={};let n=0;for(const k in o.d){const v=o.d[k];if(!/^vortex_[a-z0-9_]{1,40}$/.test(k)||typeof v!=='string'||v.length>50000)continue;try{JSON.parse(v)}catch(e){continue}out[k]=v;n+=v.length}return n<300000?out:null}catch(e){return null}}
+$('bkCopy').addEventListener('click',async()=>{const code=bkMake();$('bkBox').style.display='';$('bkIn').value=code;$('bkNote').textContent='';
+  try{await navigator.clipboard.writeText(code);toast('備份碼已複製，貼到記事本或傳給自己保存')}catch(e){$('bkIn').select();$('bkNote').textContent='自動複製失敗，請手動複製上面那串文字'}});
+$('bkShow').addEventListener('click',()=>{$('bkBox').style.display='';$('bkIn').value='';$('bkIn').focus();$('bkNote').textContent='';$('bkGo').textContent='還原';$('bkGo').dataset.arm=''});
+$('bkGo').addEventListener('click',()=>{const d=bkRead($('bkIn').value);if(!d){$('bkNote').textContent='備份碼不正確，請確認有完整貼上';return}
+  if(!$('bkGo').dataset.arm){$('bkGo').dataset.arm='1';$('bkGo').textContent='確定覆蓋目前進度';$('bkNote').textContent='這台裝置目前的進度會被備份碼取代，再按一次確認。';return}
+  try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))del.push(k)}del.forEach(k=>localStorage.removeItem(k));for(const k in d)localStorage.setItem(k,d[k])}catch(e){$('bkNote').textContent='這個瀏覽器不允許存檔，無法還原';return}
+  $('bkNote').textContent='還原完成，重新載入中…';setTimeout(()=>{try{location.reload()}catch(e){$('bkNote').textContent='還原完成，請重新整理頁面'}},600)});
 $('goAch').addEventListener('click',()=>{achRender();show('achv')});
 $('alist').addEventListener('click',e=>{const b=e.target.closest('button[data-sk]');if(!b)return;skin=b.dataset.sk;store.set('vortex_skin',skin);achRender()});
 $('goVs').addEventListener('click',()=>{show('vs');if(VS){$('vsIn').style.display='none';$('vsRoom').style.display='';vsRender()}});
