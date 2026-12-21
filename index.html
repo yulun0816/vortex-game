@@ -91,6 +91,8 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 .cd{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;font:900 120px/1 "Noto Sans TC",sans-serif;color:#fff;text-shadow:0 6px 20px rgba(0,0,0,.5)}
 .cd.on{display:grid}
 .cx div{grid-template-columns:auto minmax(0,1fr);align-items:start}
+.cx div.lock{opacity:.55}
+.cx p{margin:8px 0 2px;font-weight:900;color:var(--ink)}
 .cx span{white-space:normal}
 .cx small.ok{display:inline;color:#3aa8a0;font-weight:900;font-size:12px}
 .pair{display:flex;gap:4px;align-items:center}
@@ -175,7 +177,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 
   <div class="ov" id="codex"><div class="card">
     <h2>能力圖鑑</h2>
-    <p>兩張指定的卡同時拿到，就會觸發隱藏組合。</p>
+    <p>指定的卡同時拿到就會觸發組合。沒湊過的會顯示成「？？？」。</p>
     <div class="tabs"><button id="cxSyn" class="on">隱藏組合</button><button id="cxCard">全部能力卡</button></div>
     <div class="list cx" id="cxList"></div>
     <div class="row"><button class="sec" data-close>返回</button></div>
@@ -246,7 +248,18 @@ const SYN=[
  {id:'arrow',a:'pierce',b:'wind',n:'穿雲箭',d:'甩出去的天燈直接穿過雷雲，還順便把雲打散'},
  {id:'chrono',a:'shield',b:'time',n:'時光護符',d:'護符擋下落空時，再送 2 秒'},
  {id:'rain',a:'supply',b:'split',n:'天燈雨',d:'分燈機率大增'},
- {id:'cycle',a:'dual',b:'cool',n:'冰火循環',d:'暖風冷風一切換，熱度直接歸零'}];
+ {id:'cycle',a:'dual',b:'cool',n:'冰火循環',d:'暖風冷風一切換，熱度直接歸零'},
+ {id:'swirl',a:'big',b:'supply',n:'天燈漩渦',d:'一次吸到 8 盞以上，甩出去全部算純色'},
+ {id:'warhead',a:'pierce',b:'firework',n:'爆破彈頭',d:'打中厚燈籠時直接爆開，炸亮周圍的燈籠'},
+ {id:'gale',a:'wind',b:'shield',n:'疾風護盾',d:'連中 5 次以上時，每點亮一盞 +0.5 秒'},
+ {id:'aurora',a:'mag',b:'dual',n:'極光',d:'冷風打紅、金燈籠也算同色'},
+ {id:'coolblast',a:'cool',b:'blast',n:'冷卻爆破',d:'失控時放出衝擊波，點亮最近的 3 盞燈籠，而且很快就能再轉'},
+ {id:'twin',a:'time',b:'split',n:'時光分身',d:'每次分燈掉下天燈就 +1 秒'},
+ {id:'galaxy',a:'big',b:'mag',c:'supply',leg:1,need:4,n:'天燈銀河',d:'畫面天燈上限 +6，龍捲風範圍再大一圈'},
+ {id:'meteor',a:'pierce',b:'wind',c:'firework',leg:1,need:8,n:'流星雨',d:'每次甩出 6 盞以上，天上落下 3 顆流星隨機點亮燈籠'},
+ {id:'eternal',a:'shield',b:'time',c:'cool',leg:1,need:12,n:'永恆之風',d:'剩不到 10 秒時，落空和失控都不扣時間，每次命中再 +1 秒'}];
+const NORM=SYN.filter(x=>!x.leg),P3=x=>[x.a,x.b,x.c].filter(Boolean);
+let found=store.get('vortex_syn',{});const fc=()=>NORM.filter(x=>found[x.id]).length,legOk=x=>!x.leg||fc()>=x.need;
 const ACT={
  eye:{n:'颱風眼',d:'時間變慢 4 秒，慢慢瞄準'},
  vac:{n:'吸塵龍捲',d:'在點的位置把全場天燈吸過來，再往上甩'},
@@ -457,16 +470,17 @@ function updVortex(dt){
   if(V.s>.12&&S.storm>0)V.heat=0;else if(V.s>.12){V.heat+=dt*(.22+V.s*.2)*Math.pow(.7,U('cool'))*(Y('super')?.8:1);if(V.heat>=1)overload()}else V.heat=Math.max(0,V.heat-dt);
   humSet(V.s);
 }
-const capR=()=>V.R+40+U('big')*25+Y('super')*30+(S&&S.storm>0?60:0);
+const capR=()=>V.R+40+U('big')*25+Y('super')*30+(S&&S.storm>0?60:0)+(S&&Y('galaxy')?30:0);
 function caught(l){return V.s>.12&&Math.hypot(l.x-V.x,l.y-V.y)<capR()}
 function overload(){
   const C=S.L.filter(caught);buzz(200);
+  if(Y('coolblast')){S.tg.filter(t=>!t.lit&&t.k!=='boss').sort((a,b)=>Math.hypot(a.x-V.x,a.y-V.y)-Math.hypot(b.x-V.x,b.y-V.y)).slice(0,3).forEach(t=>{t.hp=1;light(t,2)});texts.push({x:W/2,y:220,s:'冷卻爆破！',l:1.1,c:'#bfe8ff',big:1})}
   if(U('blast')&&C.length){const grp={hits:0,alive:C.length};C.forEach(l=>{const dx=l.x-V.x,dy=l.y-V.y,d=Math.hypot(dx,dy)||1;S.F.push({x:l.x,y:l.y,vx:dx/d*750,vy:dy/d*750,m:Math.min(C.length,10),c:l.c,cold:V.dir<0,pure:0,life:2,rot:0,tr:[],grp})});S.L=S.L.filter(l=>!C.includes(l));
     texts.push({x:V.x,y:V.y,s:'失控爆破！',l:1.2,c:'#ffd45a',big:1});
     if(Y('chain')){for(const t of S.tg)if(t.k==='boom'&&!t.lit)light(t,3);texts.push({x:W/2,y:200,s:'連環爆！',l:1.3,c:'#ff9a4a',big:1})}}
   else{for(const l of C){const dx=l.x-V.x,dy=l.y-V.y,d=Math.hypot(dx,dy)||1;l.vx=dx/d*500;l.vy=dy/d*500}
-    if(!S.tut){S.time=Math.max(0,S.time-2);S.streak=0}texts.push({x:V.x,y:V.y,s:S.tut?'失控了！早一點放手':'颱風失控！ -2 秒',l:1.3,c:'#ff9a9a',big:1})}
-  V.s=0;V.heat=0;V.cool=.9;pts=[];shake=10;noise(.5,1500,100,.3);
+    if(!S.tut&&!(Y('eternal')&&S.time<10)){S.time=Math.max(0,S.time-2);S.streak=0}texts.push({x:V.x,y:V.y,s:S.tut?'失控了！早一點放手':'颱風失控！ -2 秒',l:1.3,c:'#ff9a9a',big:1})}
+  V.s=0;V.heat=0;V.cool=Y('coolblast')?.25:.9;pts=[];shake=10;noise(.5,1500,100,.3);
 }
 function cast(x,y){
   if(mode!=='play'||!S||S.tut)return;if(S.en<1){texts.push({x,y:y-20,s:'風能量還沒滿',l:.7,c:'#cfd4ff'});return}
@@ -488,7 +502,7 @@ function cast(x,y){
 function fling(auto){
   if(mode!=='play'||(S.vac>0&&!auto))return;const C=S.L.filter(caught);if(!C.length){V.s=0;V.heat=0;return}
   const n=C.length,sp=(650+V.s*450)*(1+.2*U('wind')),spread=.11*Math.pow(.7,U('wind'));S.maxFling=Math.max(S.maxFling,n);
-  const pure=n>=2&&C.every(l=>l.c===C[0].c),cold=V.dir<0,grp={hits:0,alive:n,hot:V.heat>.5};
+  const pure=n>=2&&(C.every(l=>l.c===C[0].c)||(Y('swirl')&&n>=8)),cold=V.dir<0,grp={hits:0,alive:n,hot:V.heat>.5};
   C.forEach((l,i)=>{const a=(i-(n-1)/2)*spread,c=Math.cos(a),s=Math.sin(a),dx=vx0.x*c-vx0.y*s,dy=vx0.x*s+vx0.y*c,k=.9+Math.random()*.2;
     S.F.push({x:l.x,y:l.y,vx:dx*sp*k,vy:dy*sp*k,m:Math.min(n,10),c:l.c,cold,pure,life:2.2,rot:0,tr:[],grp})});
   if(S.mirror){S.mirror=0;S.castT=4;const add=S.F.slice(-n).map(f=>({...f,x:W-f.x,vx:-f.vx,tr:[],grp}));grp.alive+=add.length;S.F.push(...add);texts.push({x:W/2,y:V.y-V.R-40,s:'鏡像！',l:.9,c:'#d9c2ff'})}
@@ -496,7 +510,7 @@ function fling(auto){
   noise(.35,cold?600:300,cold?4000:2500,.12+n*.02);buzz(Math.min(60,10+n*5));
   const lab=(cold?'冷風 ':'')+(pure?(C[0].c==='g'?'純金 ':'純紅 '):'');
   if(n>=3||pure)texts.push({x:V.x,y:V.y-V.R-14,s:`${lab}${n} 盞 x${Math.min(n,10)}`,l:1.1,c:cold?'#bfe8ff':'#fff3b0',big:n>=6});
-  if(n>=6)shake=6;if(n>=10)ach('fling10');if(pure&&n>=8)ach('pure8');V.s=0;V.heat=0;
+  if(n>=6)shake=6;if(n>=6&&Y('meteor'))for(let i=0;i<3;i++)setTimeout(()=>{if(mode!=='play')return;const c=S.tg.filter(t=>!t.lit&&t.k!=='boss');if(!c.length)return;const t=c[(Math.random()*c.length)|0];for(let j=0;j<14;j++)parts.push({x:t.x-60+j*4,y:t.y-90+j*6,vx:0,vy:0,l:.35,c:'#fff3b0',r:2.5});t.hp=1;light(t,2);texts.push({x:t.x,y:t.y-24,s:'流星！',l:.7,c:'#fff3b0'})},350+i*280);if(n>=10)ach('fling10');if(pure&&n>=8)ach('pure8');V.s=0;V.heat=0;
 }
 
 /* ---------- hits ---------- */
@@ -507,19 +521,21 @@ function hit(t,f){
   if(t.k==='boss'){t.hp--;t.glow=.5;if(!S.tut)S.en=Math.min(1,S.en+.04);const p=Math.round(5*f.m*sMul());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
     if(t.hp<=0){t.lit=1;S.lit++;S.score+=300;S.time+=15;shake=16;slow=1.3;burst(t.x,t.y,'#ffd45a',60);burst(t.x,t.y,'#ff6a3a',40);noise(.8,900,80,.35);buzz([60,40,140]);
       texts.push({x:t.x,y:t.y,s:'打倒燈籠王！ +300  +15 秒',l:2.4,c:'#ffe066',big:1});S.cl=[];ach('boss1');if(!S.tut){bossK++;store.set('vortex_bossk',bossK)}if(f.cold)ach('coldboss')}return'block'}
-  if(t.hp>1){t.hp--;t.glow=.6;burst(t.x,t.y,'#ffb37a',6);tone(220,.12,'square',.05);texts.push({x:t.x,y:t.y-18,s:'還要 '+t.hp+' 下',l:.6,c:'#ffd0b0'});return U('pierce')?null:'block'}
-  const match=t.k==='n'&&(S.midas>0||f.c===t.c&&(!f.cold||U('dual')));if(match&&S.tut)S.tut.match=1;
+  if(t.hp>1){t.hp--;t.glow=.6;if(Y('warhead')&&U('pierce')){burst(t.x,t.y,'#ffd2a0',24);noise(.3,900,150,.2);for(const o of S.tg)if(o!==t&&!o.lit&&o.k!=='boss'&&Math.hypot(o.x-t.x,o.y-t.y)<75)setTimeout(()=>{if(mode==='play'&&!o.lit){o.hp=1;light(o,f.m)}},80)}burst(t.x,t.y,'#ffb37a',6);tone(220,.12,'square',.05);texts.push({x:t.x,y:t.y-18,s:'還要 '+t.hp+' 下',l:.6,c:'#ffd0b0'});return U('pierce')?null:'block'}
+  const match=t.k==='n'&&(S.midas>0||f.c===t.c&&(!f.cold||U('dual'))||(f.cold&&Y('aurora')));if(match&&S.tut)S.tut.match=1;
   light(t,f.m*(match?2:1)*(f.pure?1.5:1),match);
 }
 function light(t,m,match,src){
   if(t.lit)return;t.lit=1;t.glow=1;S.lit++;
   if(!S.tut){if(t.k==='ice'&&++S.ice>=15)ach('ice15');if(S.castT>0&&++S.cast>=10)ach('cast10');if(src!=='bolt')S.en=Math.min(1,S.en+.12)}
+  if(!S.tut&&Y('gale')&&S.streak>=5)S.time+=.5;
+  if(!S.tut&&Y('eternal')&&S.time<10)S.time+=1;
   if(!S.tut){total++;if(t.k==='boom')boomT++;if(t.k==='ice')iceT++}
   const p=Math.round(10*m*sMul());S.score+=p;
   const col=t.k==='ice'?'#bfe8ff':t.c==='g'?'#ffe066':'#ff9a4a';burst(t.x,t.y,col,match?20:12);
   texts.push({x:t.x,y:t.y-18,s:(match?'同色 ':'')+'+'+p,l:.8,c:match?'#ffe066':'#fff3d0'});
   tone(440*Math.pow(2,Math.min(m,14)/12)*(1+Math.random()*.05),.25,'triangle',.08);
-  if(!S.tut&&RW()<U('split')*.2+Y('rain')*.3){spawnL(false,t.x,t.y+20);if(U('dual'))spawnL(false,t.x+10,t.y+24,'g')}
+  if(!S.tut&&RW()<U('split')*.2+Y('rain')*.3){spawnL(false,t.x,t.y+20);if(Y('twin')){S.time+=1;texts.push({x:t.x,y:t.y+30,s:'+1 秒',l:.6,c:'#bfe8ff'})}if(U('dual'))spawnL(false,t.x+10,t.y+24,'g')}
   if(t.k==='boom'){shake=8;buzz(40);noise(.4,800,120,.25);burst(t.x,t.y,'#ffd2a0',30);const rr=85+U('firework')*40;
     for(const o of S.tg)if(!o.lit&&o.k!=='boss'&&Math.hypot(o.x-t.x,o.y-t.y)<rr)setTimeout(()=>{if(mode==='play'&&!o.lit){o.hp=1;light(o,m)}},90)}
 }
@@ -543,7 +559,7 @@ function step(dt){
     if(l.x<LR){l.x=LR;l.vx=Math.abs(l.vx)*.5}if(l.x>W-LR){l.x=W-LR;l.vx=-Math.abs(l.vx)*.5}
     if(l.y>H-LR&&l.vy>0)l.vy*=-.5;
   }
-  s.sp-=dt;if(s.L.length<9+2*U('supply')&&s.sp<=0){spawnL(false);s.sp=.45}
+  s.sp-=dt;if(s.L.length<9+2*U('supply')+(Y('galaxy')?6:0)&&s.sp<=0){spawnL(false);s.sp=.45}
   for(const f of s.F){
     if(s.homing>0){let best=null,bd=1e9;for(const t of s.tg){if(t.lit)continue;const d=Math.hypot(t.x-f.x,t.y-f.y);if(d<bd){bd=d;best=t}}
       if(best&&bd<320){const sp=Math.hypot(f.vx,f.vy)||1,tx=(best.x-f.x)/bd,ty=(best.y-f.y)/bd,k=Math.min(1,dt*6);let nx=f.vx/sp*(1-k)+tx*k,ny=f.vy/sp*(1-k)+ty*k;const m=Math.hypot(nx,ny)||1;f.vx=nx/m*Math.max(sp,380);f.vy=ny/m*Math.max(sp,380)}}
@@ -559,6 +575,7 @@ function step(dt){
   for(const f of s.F)if(f.life<=0||f.y<=-40){const gp=f.grp;if(--gp.alive===0&&!s.tut){
     if(gp.hits){s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak);if(s.streak>=8)ach('streak8');if(s.streak>=2)texts.push({x:W/2,y:340,s:`連續命中 ${s.streak}`,l:1,c:'#bfe8ff'})}
     else if(s.shield>0){s.shield--;if(Y('chrono'))s.time+=2;texts.push({x:W/2,y:340,s:`護符擋下（剩 ${s.shield}）`+(Y('chrono')?' +2 秒':''),l:1.1,c:'#d9c2ff'})}
+    else if(Y('eternal')&&s.time<10)texts.push({x:W/2,y:340,s:'永恆之風擋下',l:1,c:'#ffe08a'});
     else{s.streak=0;s.time=Math.max(0,s.time-2);texts.push({x:W/2,y:340,s:'落空 -2 秒',l:1.1,c:'#ff9a9a',big:1});tone(150,.3,'sawtooth',.08);buzz(30)}}}
   s.F=s.F.filter(f=>f.life>0&&f.y>-40);
   for(const c of s.cl){if(c.off>0)c.off-=dt;c.x+=c.s*dt;if(c.x<-40)c.x=W+40;if(c.x>W+40)c.x=-40}
@@ -578,14 +595,15 @@ function offer(){
   const pool=CARDS.filter(c=>!(c.once&&U(c.id))),ch=[];
   while(ch.length<3&&pool.length){ch.push(pool.splice(Math.floor(RC()*pool.length),1)[0])}
   $('pt').textContent=`第 ${S.wave} 波清空！挑一張能力`;$('pp').textContent='+100 分　+7 秒　計時暫停中';
-  $('picks').innerHTML=ch.map(c=>{const now=SYN.filter(x=>!S.syn[x.id]&&((x.a===c.id&&U(x.b))||(x.b===c.id&&U(x.a)))),may=SYN.filter(x=>!S.syn[x.id]&&!now.includes(x)&&(x.a===c.id||x.b===c.id)).map(x=>CN[x.a===c.id?x.b:x.a].n);
-    return`<button data-id="${c.id}"><em style="background:${c.c}">${c.i}</em><span><b>${c.n}${U(c.id)&&!c.once?' Lv'+(U(c.id)+1):''}</b><small>${c.d}</small>${now.map(x=>`<small class="hint">★ 選這張立刻湊成「${x.n}」</small>`).join('')}${may.length?`<small class="may">可搭配：${may.join('、')}</small>`:''}</span></button>`}).join('');
+  $('picks').innerHTML=ch.map(c=>{const mine=SYN.filter(x=>!S.syn[x.id]&&legOk(x)&&P3(x).includes(c.id)),now=mine.filter(x=>P3(x).every(id=>id===c.id||U(id))),later=mine.filter(x=>!now.includes(x));
+    const may=[...new Set(later.filter(x=>found[x.id]||x.leg).flatMap(x=>P3(x).filter(id=>id!==c.id&&!U(id)).map(id=>CN[id].n)))],hid=later.filter(x=>!found[x.id]&&!x.leg).length;
+    return`<button data-id="${c.id}"><em style="background:${c.c}">${c.i}</em><span><b>${c.n}${U(c.id)&&!c.once?' Lv'+(U(c.id)+1):''}</b><small>${c.d}</small>${now.map(x=>`<small class="hint">★ 選這張立刻湊成${found[x.id]||x.leg?'「'+x.n+'」':'一個未發現的組合！'}</small>`).join('')}${may.length?`<small class="may">可搭配：${may.join('、')}</small>`:''}${hid?`<small class="may">這張還藏著 ${hid} 個未發現的組合</small>`:''}</span></button>`}).join('');
   $('owned').innerHTML=S.taken.map(id=>`<span>${CN[id].n}</span>`).join('')+SYN.filter(x=>S.syn[x.id]).map(x=>`<span class="syn">${x.n}</span>`).join('');
   $('pick').classList.add('on');
 }
 $('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||mode!=='pick')return;const c=CN[b.dataset.id];
   S.up[c.id]=(S.up[c.id]||0)+1;S.taken.push(c.id);if(c.id==='time')S.time+=8;if(c.id==='shield')S.shield+=2;
-  for(const x of SYN)if(!S.syn[x.id]&&U(x.a)&&U(x.b)){S.syn[x.id]=1;found[x.id]=1;store.set('vortex_syn',found);ach('combo');if(Object.keys(S.syn).length>=2)ach('combo2');setTimeout(()=>{texts.push({x:W/2,y:260,s:'隱藏組合：'+x.n,l:2.2,c:'#ffe08a',big:1});toast(`隱藏組合「${x.n}」：${x.d}`);tone(660,.3,'triangle',.12);setTimeout(()=>tone(990,.4,'triangle',.12),150)},200)}
+  for(const x of SYN)if(!S.syn[x.id]&&legOk(x)&&P3(x).every(U)){const isNew=!found[x.id];S.syn[x.id]=1;found[x.id]=1;store.set('vortex_syn',found);ach('combo');if(Object.keys(S.syn).length>=2)ach('combo2');setTimeout(()=>{texts.push({x:W/2,y:260,s:(x.leg?'傳說組合：':isNew?'發現新組合：':'隱藏組合：')+x.n,l:2.2,c:'#ffe08a',big:1});toast(`${x.leg?'傳說組合':isNew?'發現新組合':'隱藏組合'}「${x.n}」：${x.d}`+(isNew&&!x.leg?`（已發現 ${fc()}/${NORM.length}）`:''));tone(660,.3,'triangle',.12);setTimeout(()=>tone(990,.4,'triangle',.12),150)},200)}
   $('pick').classList.remove('on');newWave();mode='play';tone(660,.2,'triangle',.1)});
 
 /* ---------- end ---------- */
@@ -734,12 +752,16 @@ $('tbDay').addEventListener('click',()=>{$('tbDay').classList.add('on');$('tbAll
 $('tbAll').addEventListener('click',()=>{$('tbAll').classList.add('on');$('tbDay').classList.remove('on');loadBoard('all')});
 function achRender(){$('alist').innerHTML=[{id:'',n:'經典款',d:'一開始就有',sk:'def'},...ACH].map(a=>{const own=!a.id||got[a.id];
   return`<div class="${own?'':'lock'}"><span><b>${a.id?a.n+'　':''}${SKIN[a.sk].n}</b><small>${a.d}</small></span>${own?`<button data-sk="${a.sk}" class="${skin===a.sk?'cur':''}">${skin===a.sk?'使用中':'換上'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
-let found=store.get('vortex_syn',{});
 const ic=id=>`<em class="ci" style="background:${CN[id].c}">${CN[id].i}</em>`;
+function synRow(x){const ps=P3(x),f=found[x.id],ok=legOk(x),show=f||(x.leg&&ok);
+  const icons=ps.map((id,i)=>show||i===0?ic(id):'<em class="ci" style="background:#9a8f99">？</em>').join('<b>+</b>');
+  const desc=show?`${ps.map(id=>CN[id].n).join(' ＋ ')}：${x.d}`:x.leg?`發現 ${x.need} 個一般組合後解鎖（${fc()}/${x.need}）`:`需要：${CN[ps[0]].n} ＋ ？　湊出來就會記錄在這裡`;
+  return`<div class="${x.leg&&!ok?'lock':''}"><span class="pair">${icons}</span><span><b>${show?x.n:'？？？'}</b>${x.leg?' <small class="tier t-傳說" style="display:inline">傳說</small>':''}${f?' <small class="ok">已發現</small>':''}<small>${desc}</small></span></div>`}
 function codex(tab){$('cxSyn').classList.toggle('on',tab==='syn');$('cxCard').classList.toggle('on',tab!=='syn');
   $('cxList').innerHTML=tab==='syn'
-    ?SYN.map(x=>`<div><span class="pair">${ic(x.a)}<b>+</b>${ic(x.b)}</span><span><b>${x.n}</b>${found[x.id]?' <small class="ok">已發現</small>':''}<small>${CN[x.a].n} ＋ ${CN[x.b].n}：${x.d}</small></span></div>`).join('')
-    :CARDS.map(c=>{const sy=SYN.filter(x=>x.a===c.id||x.b===c.id).map(x=>x.n).join('、');return`<div><span class="pair">${ic(c.id)}</span><span><b>${c.n}</b>${c.once?' <small class="ok">限拿一次</small>':' <small class="ok">可升級</small>'}<small>${c.d}${sy?'｜組合：'+sy:''}</small></span></div>`}).join('')}
+    ?`<p>一般組合：已發現 ${fc()} / ${NORM.length}</p>`+NORM.map(synRow).join('')+`<p>傳說組合（三張卡，要先解鎖）</p>`+SYN.filter(x=>x.leg).map(synRow).join('')
+    :CARDS.map(c=>{const all=SYN.filter(x=>P3(x).includes(c.id)),kn=all.filter(x=>found[x.id]||(x.leg&&legOk(x))).map(x=>x.n),un=all.length-kn.length;
+      return`<div><span class="pair">${ic(c.id)}</span><span><b>${c.n}</b>${c.once?' <small class="ok">限拿一次</small>':' <small class="ok">可升級</small>'}<small>${c.d}${kn.length?'｜組合：'+kn.join('、'):''}${un?`｜還有 ${un} 個未發現`:''}</small></span></div>`}).join('')}
 $('goCodex').addEventListener('click',()=>{codex('syn');show('codex')});
 $('cxSyn').addEventListener('click',()=>codex('syn'));$('cxCard').addEventListener('click',()=>codex('card'));
 $('goSkill').addEventListener('click',()=>{skList();show('skov')});
