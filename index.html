@@ -72,6 +72,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 .list span small{display:block;font-size:11px;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
 .list b{font:900 17px/1 "Noto Sans TC",sans-serif}
 .ach{display:grid;gap:6px;text-align:start;margin-top:10px;max-height:52svh;overflow:auto}
+.tier{font-size:11px!important;border-radius:6px;padding:0 6px;margin-right:6px;color:#fff!important;font-weight:900}.t-入門{background:#8a8a8a}.t-普通{background:#3aa8a0}.t-強力{background:#5b8def}.t-傳說{background:#c9861a}
 .skbtn{width:100%;margin-top:10px;border-radius:14px;line-height:1.25;padding:6px 14px}
 .skbtn small{display:block;font-size:12px;color:var(--soft)}
 .skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
@@ -191,6 +192,8 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
       <p>把代碼傳給朋友，叫他打開這個頁面輸入：</p>
       <div class="code" id="vsShow"></div>
       <div class="list" id="vsList"></div>
+      <div class="row"><button class="pri" id="vsShare">分享邀請連結</button></div>
+      <div class="codein"><input id="vsNick" maxlength="16" placeholder="你的暱稱" aria-label="暱稱" style="width:12em;letter-spacing:0;font-size:16px"></div>
       <div class="row"><button class="pri" id="vsGo">大家到齊，開始！</button><button class="sec" id="vsLeave">離開房間</button></div>
     </div>
     <p id="vsNote"></p>
@@ -257,10 +260,21 @@ const ACT={
  magnet:{n:'追蹤磁暴',d:'5 秒內甩出去的天燈會自己轉彎追燈籠'},
  storm:{n:'超級颶風',d:'5 秒內龍捲風不會失控，吸入範圍變大'}};
 let total=store.get('vortex_total',0),boomT=store.get('vortex_boomt',0),iceT=store.get('vortex_icet',0);
-const A=id=>({get t(){const a=ACH.find(a=>a.id===id);return'達成成就「'+a.n+'」：'+a.d},ok:()=>!!got[id]});
-const LOCK={eye:null,vac:{t:'打倒一次燈籠王',ok:()=>!!got.boss1},bolt:{t:'累積點亮 300 盞燈籠',ok:()=>total>=300,prog:()=>`${Math.min(total,300)}/300`},
- fire:{t:'累積引爆 30 個鞭炮',ok:()=>boomT>=30,prog:()=>`${Math.min(boomT,30)}/30`},frost:{t:'累積點亮 50 盞冰燈籠',ok:()=>iceT>=50,prog:()=>`${Math.min(iceT,50)}/50`},
- rain:A('wave6'),mirror:A('fling10'),midas:A('streak8'),rewind:A('days3'),magnet:A('s5000'),storm:A('combo')};
+let rec=store.get('vortex_rec',{}),bossK=store.get('vortex_bossk',0);
+const RQ=(k,n,t)=>({t,ok:()=>(rec[k]||0)>=n,prog:()=>`最佳 ${rec[k]||0}/${n}`});
+const CT=(get,n,t)=>({t,ok:()=>get()>=n,prog:()=>`${Math.min(get(),n)}/${n}`});
+const LOCK={eye:null,
+ rewind:{t:'完成 3 天的每日挑戰',ok:()=>store.get('vortex_days',[]).length>=3,prog:()=>`${Math.min(store.get('vortex_days',[]).length,3)}/3 天`},
+ rain:RQ('wave',8,'單局打到第 8 波'),
+ frost:CT(()=>iceT,150,'累積點亮 150 盞冰燈籠'),
+ bolt:CT(()=>total,1500,'累積點亮 1500 盞燈籠'),
+ fire:CT(()=>boomT,150,'累積引爆 150 個鞭炮'),
+ vac:CT(()=>bossK,5,'累積打倒 5 隻燈籠王'),
+ midas:RQ('streak',15,'單局連續命中 15 次'),
+ mirror:RQ('fling',12,'一次甩出 12 盞天燈'),
+ storm:RQ('syn',3,'單局湊出 3 個隱藏組合'),
+ magnet:RQ('score',25000,'單局拿到 25000 分')};
+const TIER={eye:'入門',rewind:'普通',rain:'普通',frost:'普通',bolt:'強力',fire:'強力',vac:'強力',midas:'傳說',mirror:'傳說',storm:'傳說',magnet:'傳說'};
 const open=k=>!LOCK[k]||LOCK[k].ok();
 let act=store.get('vortex_act','eye');
 const SKIN={def:{n:'經典款'},boba:{n:'珍奶款',sh:'boba'},bao:{n:'小籠包款',sh:'bao'},zong:{n:'肉粽款',sh:'zong'},chick:{n:'雞排款',sh:'chick'},cake:{n:'鳳梨酥款',sh:'cake'},dog:{n:'柴犬款',sh:'dog'},cat:{n:'橘貓款',sh:'cat'},leo:{n:'石虎款',sh:'cat',spots:1},bear:{n:'台灣黑熊款',sh:'bear'},goat:{n:'羊年款',ch:'羊'},ice:{n:'冰晶款'},gold:{n:'金箔款'},yuan:{n:'湯圓款'},fire:{n:'煙火款'},fu:{n:'福字款',ch:'福'}};
@@ -325,7 +339,7 @@ async function vsJoin(code){
   $('vsNote').textContent='';
   if(!API_URL){$('vsNote').textContent='對戰需要先接上 Apps Script（見 README）。';return}
   await vsLeave();VS={code,players:[],go:0,myGo:0,off:0,mine:{st:'lobby',sc:0,w:0},t:0,poll:0};
-  $('vsIn').style.display='none';$('vsRoom').style.display='';$('vsShow').textContent=code;vsRender();vsPoll();
+  $('vsIn').style.display='none';$('vsRoom').style.display='';$('vsShow').textContent=code;$('vsNick').value=NAME;try{history.replaceState(null,'','#vs-'+code)}catch(e){}vsRender();vsPoll();
 }
 async function vsPoll(){
   if(!VS)return;const me=VS;
@@ -335,7 +349,7 @@ async function vsPoll(){
     vsWatch();vsRender();vsBar();if(mode==='over'&&S&&S.vs)vsResult()}catch(e){}
   if(VS===me)me.poll=setTimeout(vsPoll,1000);
 }
-async function vsLeave(){if(!VS)return;const me=VS;VS=null;clearTimeout(me.poll);clearTimeout(me.t);clearInterval(me.ci);try{await api({a:'room',code:me.code,id:PID,leave:1})}catch(e){}
+async function vsLeave(){if(!VS)return;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}const me=VS;VS=null;clearTimeout(me.poll);clearTimeout(me.t);clearInterval(me.ci);try{await api({a:'room',code:me.code,id:PID,leave:1})}catch(e){}
   $('vsIn').style.display='';$('vsRoom').style.display='none';$('vsbar').innerHTML=''}
 const ST={lobby:'等待中',play:'對戰中',done:'完成'};
 const pn=p=>p.me?'你':(p.n||'匿名');
@@ -354,7 +368,7 @@ function vsResult(){if(!VS)return;let ps=VS.players.map(p=>({p,s:p.me?S.score:nu
 /* ---------- game state ---------- */
 const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
 function skUI(){const n=Object.keys(ACT).filter(open).length;$('goSkill').innerHTML=`主動技能：<b>${ACT[act].n}</b>　更換 ▸<small>已解鎖 ${n} / ${Object.keys(ACT).length} 個・${ACT[act].d}</small>`}
-function skList(){$('sklist').innerHTML=Object.entries(ACT).map(([k,v])=>{const o=open(k),L=LOCK[k];return`<div class="${o?'':'lock'}"><span><b>${v.n}</b><small>${v.d}${o?'':`<br>解鎖：${L.t}${L.prog?`（${L.prog()}）`:''}`}</small></span>${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
+function skList(){$('sklist').innerHTML=Object.keys(TIER).map(k=>[k,ACT[k]]).map(([k,v])=>{const o=open(k),L=LOCK[k];return`<div class="${o?'':'lock'}"><span><b>${v.n}</b> <small class="tier t-${TIER[k]}" style="display:inline">${TIER[k]}</small><small>${v.d}${o?'':`<br>解鎖：${L.t}${L.prog?`（${L.prog()}）`:''}`}</small></span>${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
 function startMenu(){skUI();mode='start';S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['over','pick','board','achv','vs','codex','skov'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
   const b=store.get('vortex_d'+today(),0);$('dInfo').textContent=`${mmdd()} 全部玩家同一局`+(b?`　今日最佳 ${b}`:'');
   const first=!got.tut&&!store.get('vortex_tutseen',0);$('goTut').style.display=first?'':'none';$('goDaily').className=first?'sec':'pri';
@@ -492,7 +506,7 @@ function hit(t,f){
   f.grp.hits++;if(S.tut&&f.grp.hot)S.tut.hot=1;
   if(t.k==='boss'){t.hp--;t.glow=.5;if(!S.tut)S.en=Math.min(1,S.en+.04);const p=Math.round(5*f.m*sMul());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
     if(t.hp<=0){t.lit=1;S.lit++;S.score+=300;S.time+=15;shake=16;slow=1.3;burst(t.x,t.y,'#ffd45a',60);burst(t.x,t.y,'#ff6a3a',40);noise(.8,900,80,.35);buzz([60,40,140]);
-      texts.push({x:t.x,y:t.y,s:'打倒燈籠王！ +300  +15 秒',l:2.4,c:'#ffe066',big:1});S.cl=[];ach('boss1');if(f.cold)ach('coldboss')}return'block'}
+      texts.push({x:t.x,y:t.y,s:'打倒燈籠王！ +300  +15 秒',l:2.4,c:'#ffe066',big:1});S.cl=[];ach('boss1');if(!S.tut){bossK++;store.set('vortex_bossk',bossK)}if(f.cold)ach('coldboss')}return'block'}
   if(t.hp>1){t.hp--;t.glow=.6;burst(t.x,t.y,'#ffb37a',6);tone(220,.12,'square',.05);texts.push({x:t.x,y:t.y-18,s:'還要 '+t.hp+' 下',l:.6,c:'#ffd0b0'});return U('pierce')?null:'block'}
   const match=t.k==='n'&&(S.midas>0||f.c===t.c&&(!f.cold||U('dual')));if(match&&S.tut)S.tut.match=1;
   light(t,f.m*(match?2:1)*(f.pure?1.5:1),match);
@@ -579,7 +593,7 @@ async function end(){
   mode='over';down=false;V.s=0;humSet(0);$('again').textContent='再颳一次';
   let nb=false,old=0;
   if(!S.vs){const key=S.daily?'vortex_d'+today():'vortex_best';old=store.get(key,0);nb=S.score>old;if(nb)store.set(key,S.score);if(S.score>store.get('vortex_best',0))store.set('vortex_best',S.score);$('bs').textContent=Math.max(old,S.score)}
-  {const was=Object.keys(ACT).filter(open);store.set('vortex_total',total);store.set('vortex_boomt',boomT);store.set('vortex_icet',iceT);S.newSk=Object.keys(ACT).filter(k=>open(k)&&!store.get('vortex_sk_'+k,0)&&LOCK[k]);S.newSk.forEach(k=>store.set('vortex_sk_'+k,1))}
+  {const was=Object.keys(ACT).filter(open);store.set('vortex_total',total);const R0={wave:S.wave,streak:S.bestStreak,fling:S.maxFling,syn:Object.keys(S.syn).length,score:S.score};if(!S.tut){for(const k in R0)rec[k]=Math.max(rec[k]||0,R0[k]);store.set('vortex_rec',rec)}store.set('vortex_boomt',boomT);store.set('vortex_icet',iceT);S.newSk=Object.keys(ACT).filter(k=>open(k)&&!store.get('vortex_sk_'+k,0)&&LOCK[k]);S.newSk.forEach(k=>store.set('vortex_sk_'+k,1))}
   if(S.score>=3000)ach('s3000');if(S.score>=5000)ach('s5000');
   if(S.daily){const ds=store.get('vortex_days',[]);if(!ds.includes(today())){ds.push(today());store.set('vortex_days',ds.slice(-60))}if(ds.length>=3)ach('days3')}
   $('ot').textContent=S.vs?'時間到！':nb?(S.daily?'今日新紀錄！':'新紀錄！'):'時間到！';$('of').textContent=S.score;
@@ -736,6 +750,12 @@ $('goVs').addEventListener('click',()=>{show('vs');if(VS){$('vsIn').style.displa
 $('vsNew').addEventListener('click',()=>vsJoin(String(1000+Math.floor(Math.random()*9000))));
 $('vsJoin').addEventListener('click',()=>{const c=$('vsCode').value.replace(/\D/g,'');if(c.length!==4){$('vsNote').textContent='代碼是 4 位數字';return}vsJoin(c)});
 $('vsLeave').addEventListener('click',vsLeave);
+$('vsShare').addEventListener('click',async()=>{if(!VS)return;const url=location.origin+location.pathname+'#vs-'+VS.code,txt=`來跟我比「畫圈颳颱風」！房間代碼 ${VS.code}，點連結直接進房：`;
+  try{if(navigator.share){await navigator.share({title:'畫圈颳颱風 好友對戰',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt+'\n'+url);toast('邀請連結已複製，貼給朋友就能直接進房')}catch(e){toast('房間代碼：'+VS.code)}});
+function autoVs(){const m=location.hash.match(/^#vs-(\d{4})$/);if(!m)return;show('vs');let n=0;
+  const go=()=>{const ok=(typeof API_URL!=='undefined'&&API_URL)||(typeof ROOM!=='undefined'&&ROOM);if(ok||n++>20)vsJoin(m[1]);else setTimeout(go,400)};go()}
+
 $('vsGo').addEventListener('click',()=>{if(!VS)return;const go=sNow()+4000;VS.go=go;VS.myGo=go;VS.mine={st:'lobby',sc:0,w:0};vsSchedule()});
 $('again').addEventListener('click',()=>{if(S&&S.tut)begin('daily');else if(S&&S.vs){show('vs');if(VS){VS.mine={st:'lobby',sc:0,w:0};vsRender()}}else begin(S?S.kind:'daily')});
 $('home').addEventListener('click',startMenu);
@@ -743,8 +763,9 @@ $('share').addEventListener('click',async()=>{if(!S)return;
   const cards=S.taken.map(id=>CN[id].n).join('、')||'無',syn=SYN.filter(x=>S.syn[x.id]).map(x=>x.n).join('、');
   const t=S.tut?'我剛學會「畫圈颳颱風」，來比一場？':`畫圈颳颱風 ${S.daily?mmdd()+' 每日挑戰':S.vs?'好友對戰':'自由練習'}：${S.score} 分\n打到第 ${S.wave} 波｜一次甩 ${S.maxFling} 盞｜最長連中 ${S.bestStreak}\n技能：${ACT[act].n}｜能力：${cards}${syn?'\n隱藏組合：'+syn:''}\n${S.daily?'同一天大家都是同一局，換你來颳！':''}`;
   try{await navigator.clipboard.writeText(t);toast('戰績已複製，貼給朋友挑戰！')}catch(e){toast('複製失敗，可以直接截圖分享')}});
+$('vsNick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME);$('nick').value=NAME});
 $('nick').value=NAME;$('nick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME)});
-resize();startMenu();requestAnimationFrame(loop);
+resize();startMenu();autoVs();requestAnimationFrame(loop);
 }
 </script>
 </body>
