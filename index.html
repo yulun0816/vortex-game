@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>畫圈颳颱風</title>
 <meta name="description" content="手指畫圈颳起龍捲風，把天燈甩上去點亮燈籠。60 秒，你能拿幾分？">
 <meta property="og:type" content="website">
@@ -35,6 +35,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <body>
 <style>
 .stage{position:relative;margin:0 auto;width:min(100%,calc(100svh*.625),520px)}
+@media (max-aspect-ratio:5/8){.stage{width:100%}}
 canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crosshair}
 .hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:10px 14px;color:#fff;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 .hud b{display:block;font:900 32px/1 "Noto Sans TC",sans-serif}
@@ -286,7 +287,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 </div>
 <script>
 {
-const W=400,H=640,LR=13,BAND=480;
+const W=400,LR=13,BAND=480;let H=640;
 const $=i=>document.getElementById(i);
 const cv=$('cv');let g=cv.getContext('2d');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -297,7 +298,8 @@ function mk(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=
 const SET=Object.assign({sfx:1,bgm:1,cb:0,lite:0},(()=>{try{return JSON.parse(localStorage.getItem('vortex_set'))||{}}catch(e){return{}}})());
 let dpr=1,sc=1,T=0,last=0,S=null,parts=[],texts=[],mode='start',shake=0,actx=null,muted=!SET.sfx,slow=0,RW=Math.random,RL=Math.random,RC=Math.random;
 let pts=[],down=false,vx0={x:0,y:-1},V={x:W/2,y:400,R:70,s:0,w:0,dir:1,heat:0,cool:0};
-function resize(){dpr=SET.lite?1:Math.min(devicePixelRatio||1,2.5);const w=cv.clientWidth;sc=w/W;cv.width=Math.round(w*dpr);cv.height=Math.round(w*1.6*dpr)}
+function resize(){dpr=SET.lite?1:Math.min(devicePixelRatio||1,2.5);const w=cv.clientWidth||1,vh=(window.visualViewport&&visualViewport.height)||innerHeight;H=Math.round(Math.max(640,Math.min(900,vh/w*W)));const ar=W+'/'+H;if(cv.style.aspectRatio!==ar)cv.style.aspectRatio=ar;sc=w/W;cv.width=Math.round(w*dpr);cv.height=Math.round(w*H/W*dpr)}
+addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 new ResizeObserver(resize).observe(cv);
 
 /* ---------- weekly theme ---------- */
@@ -551,7 +553,7 @@ function begin(kind){
   $('bs').textContent=S.daily?store.get('vortex_d'+today(),0):S.vs?'':S.tut?'':store.get('vortex_best',0);
   ac();
 }
-function spawnL(init,x,y,c){if(S.L.length>=26)return;S.L.push({x:x??30+RL()*340,y:y??(init?BAND-60+RL()*160:H+20),vx:(RL()-.5)*20,vy:init||y!=null?0:-240,ph:RL()*6,rot:0,c:c||(S.tut&&S.tut.i===3?(RL()<.7?'g':'r'):RL()<.5?'r':'g')})}
+function spawnL(init,x,y,c){if(S.L.length>=26)return;S.L.push({x:x??30+RL()*340,y:y??(init?BAND-60+RL()*160:H+20),vx:(RL()-.5)*20,vy:init||y!=null?0:-240-(H-640)*1.3,ph:RL()*6,rot:0,c:c||(S.tut&&S.tut.i===3?(RL()<.7?'g':'r'):RL()<.5?'r':'g')})}
 function newWave(){
   const n=S.wave++;S.tg=[];S.cl=[];S.drop=1;S.waveT=0;S.refill=1.2;S.mods=[];S.sway={a:Math.min(45,12+n*8),sp:(.6+n*.08)*(1+.3*(S.tier||0)),ph:RW()*6};
   $('wv').textContent=`第 ${n+1} 關`;{const tr=Math.max(0,Math.floor((n+1-21)/10));if(tr>(S.tier||0)){S.tier=tr;const TT=['','燈籠晃得更快、熱度累積更快','雷雲變多又變快','燈籠變得更硬'];texts.push({x:W/2,y:260,s:`風暴等級 ${tr}`,l:2.4,c:'#ff9a9a',big:1});texts.push({x:W/2,y:290,s:TT[tr]||'全部再加強一級',l:2.4,c:'#ffd0d0'});noise(1,80,600,.3);shake=10}}if(n>=5)ach('wave6');dm('wave',n+1,1);
@@ -1089,6 +1091,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'2.4',d:'12/21 晚上',t:'iPhone 畫面填滿',i:['手機比較長的螢幕（像 iPhone）畫面會往下延伸填滿，底下不會再有一大塊空白','燈籠漂浮的高度不變，玩法和分數跟其他裝置一樣公平']},
  {v:'2.3',d:'12/21 晚上',t:'收藏加上圖片',i:['成就與天燈外觀的每一款都有預覽圖，一眼看出長什麼樣子','還沒解鎖的款式會顯示成灰色剪影']},
  {v:'2.2',d:'12/21 晚上',t:'玩家回饋修正',i:['修正換下一組燈籠時，上一組甩出去的天燈會直接打掉新燈籠的問題','更新紀錄、收藏等視窗的標題和關閉按鈕會固定在畫面上，不用滑到最底','關卡沒有上限，越後面越多：第 15 關起每關 4 組、第 30 關起 5 組，第 16 關起燈籠多一排','走馬燈變好打：縫隙露出的時間變長、血量降低，露出時會提示「快打」']},
  {v:'2.1',d:'12/21 晚上',t:'每關變成好幾組燈籠',i:['一般關卡改成一關 2～3 組燈籠（第 1～4 關 2 組，之後 3 組），全部清完才挑能力卡；每清一組 +50 分、+3～5 秒','修正後期燈籠幾乎全變鞭炮：「鞭炮大師」疊再多張，鞭炮比例最多 16%','鏡像風削弱：只有一半的天燈會出分身，分身分數減半、只能點亮 1 盞；Lv3 分身可點亮 2 盞，Lv5 分身分數不再減半']},
