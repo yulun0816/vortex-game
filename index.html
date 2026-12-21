@@ -103,8 +103,10 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 .skills button{min-height:38px;border-radius:12px;font-size:14px;background:var(--chip);color:var(--ink);padding:0 4px}
 .skills button.on{background:#3aa8a0;color:#fff;font-weight:900}
 .skd{font-size:13px!important;margin:4px 0 0!important}
-.ach div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--chip);border-radius:14px;padding:8px 12px;font-size:14px}
-.ach div.lock{opacity:.5}
+.ach div{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--chip);border-radius:14px;padding:8px 12px;font-size:14px}
+.ach div.lock{opacity:.6}
+.ach .skp{width:52px;height:52px;border-radius:12px;background:radial-gradient(circle at 50% 45%,#3b2a5c,#1d1533);display:block}
+.ach div.lock .skp{filter:grayscale(1) brightness(.55)}
 .ach b{display:block;font-weight:900}
 .ach small{font-size:12px;color:var(--soft)}
 .ach button{min-height:36px;padding:0 12px;font-size:13px;background:var(--red);color:#fff}
@@ -1087,6 +1089,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'2.3',d:'12/21 晚上',t:'收藏加上圖片',i:['成就與天燈外觀的每一款都有預覽圖，一眼看出長什麼樣子','還沒解鎖的款式會顯示成灰色剪影']},
  {v:'2.2',d:'12/21 晚上',t:'玩家回饋修正',i:['修正換下一組燈籠時，上一組甩出去的天燈會直接打掉新燈籠的問題','更新紀錄、收藏等視窗的標題和關閉按鈕會固定在畫面上，不用滑到最底','關卡沒有上限，越後面越多：第 15 關起每關 4 組、第 30 關起 5 組，第 16 關起燈籠多一排','走馬燈變好打：縫隙露出的時間變長、血量降低，露出時會提示「快打」']},
  {v:'2.1',d:'12/21 晚上',t:'每關變成好幾組燈籠',i:['一般關卡改成一關 2～3 組燈籠（第 1～4 關 2 組，之後 3 組），全部清完才挑能力卡；每清一組 +50 分、+3～5 秒','修正後期燈籠幾乎全變鞭炮：「鞭炮大師」疊再多張，鞭炮比例最多 16%','鏡像風削弱：只有一半的天燈會出分身，分身分數減半、只能點亮 1 盞；Lv3 分身可點亮 2 盞，Lv5 分身分數不再減半']},
  {v:'2.0',d:'12/21 晚上',t:'一般關卡變難、4 隻新燈籠王',i:['修正「分燈」讓畫面塞滿天燈的問題：畫面天燈太多時不會再掉，機率也調低','第 6 波起，一般關卡會隨機出現關卡詞綴，越後面越多：疾風列、鐵甲、黑燈籠（打到扣 2 秒）、熄燈（點亮 8 秒後會熄掉）、側風','新燈籠王：舞龍燈（6 節都要打掉）、走馬燈（露出縫隙才打得到）、天燈母（會放小天燈保護自己）、舞獅燈（會大吼把天燈吹散）','燈籠王出場順序重新安排，新燈籠王在前 50 波內都會遇到']},
@@ -1114,8 +1117,9 @@ $('setlist').addEventListener('click',async e=>{const x=e.target.closest('button
 function tab(k){[['day','tbDay'],['week','tbWeek'],['all','tbAll']].forEach(([n,id])=>$(id).classList.toggle('on',n===k));loadBoard(k)}
 $('goBoard').addEventListener('click',()=>{show('board');tab('day')});
 $('tbDay').addEventListener('click',()=>tab('day'));$('tbWeek').addEventListener('click',()=>tab('week'));$('tbAll').addEventListener('click',()=>tab('all'));
+const SKP={};function skinPic(sk){if(SKP[sk])return SKP[sk];const c=document.createElement('canvas');c.width=c.height=112;const old=g;try{g=c.getContext('2d');g.translate(56,60);g.scale(2.2,2.2);drawLantern(0,0,0,sk==='ice'?'r':'r',sk==='ice'?'cold':'',sk)}catch(e){}finally{g=old}return SKP[sk]=c.toDataURL()}
 function achRender(){$('alist').innerHTML=[{id:'',n:'經典款',d:'一開始就有',sk:'def'},...ACH].map(a=>{const own=!a.id||got[a.id];
-  return`<div class="${own?'':'lock'}"><span><b>${a.id?a.n+'　':''}${SKIN[a.sk].n}</b><small>${a.d}</small></span>${own?`<button data-sk="${a.sk}" class="${skin===a.sk?'cur':''}">${skin===a.sk?'使用中':'換上'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
+  return`<div class="${own?'':'lock'}"><img class="skp" src="${skinPic(a.sk)}" alt=""><span><b>${a.id?a.n+'　':''}${SKIN[a.sk].n}</b><small>${a.d}</small></span>${own?`<button data-sk="${a.sk}" class="${skin===a.sk?'cur':''}">${skin===a.sk?'使用中':'換上'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
 const ic=id=>`<em class="ci" style="background:${CN[id].c}">${CN[id].i}</em>`;
 function synRow(x){const ps=P3(x),f=found[x.id],ok=legOk(x),show=f||(x.leg&&ok);
   const icons=ps.map((id,i)=>show||i===0?ic(id):'<em class="ci" style="background:#9a8f99">？</em>').join('<b>+</b>');
