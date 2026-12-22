@@ -37,17 +37,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .stage{position:relative;margin:0 auto;width:min(100%,calc(100svh*.625),520px)}
 @media (max-aspect-ratio:5/8){.stage{width:100%}}
 canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crosshair}
-.hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:10px 14px;color:#fff;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-.hud b{display:block;font:900 32px/1 "Noto Sans TC",sans-serif}
-.hud small{font-size:13px;opacity:.85}
-.hud .t{text-align:center}.hud .t b{font-size:40px}
+.hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:6px 12px 0 60px;color:#fff;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.hud b{display:block;font:900 24px/1.05 "Noto Sans TC",sans-serif}
+.hud small{display:block;font-size:12px;line-height:1.35;opacity:.85;white-space:nowrap}
+.hud .t{text-align:center}.hud .t b{font-size:32px;line-height:1}
 .hud .t b.low{color:#ff8a8a}
-.hud .r{text-align:right}.hud .r b{font-size:22px}
-.vsbar{position:absolute;right:10px;top:74px;display:grid;gap:4px;pointer-events:none}
+.hud .r{text-align:right}.hud .r b{font-size:19px;line-height:1.3}
+.vsbar{position:absolute;left:8px;right:8px;top:54px;display:flex;justify-content:center;flex-wrap:wrap;gap:4px;pointer-events:none}
 .vsbar div{background:rgba(20,10,40,.6);color:#fff;border-radius:10px;padding:3px 10px;font-size:13px;text-align:right}
 .vsbar b{font-weight:900;margin-left:6px}
-.pbtn{position:absolute;left:12px;top:70px;min-height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;backdrop-filter:blur(4px);z-index:2}
-.tip{position:absolute;left:12px;right:12px;top:114px;background:rgba(255,247,234,.95);color:#2d1a33;border-radius:16px;padding:10px 14px;font-size:15px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;display:none}
+.pbtn{position:absolute;left:8px;top:6px;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:14px;backdrop-filter:blur(4px);z-index:2}
+.tip{position:absolute;left:12px;right:12px;top:66px;background:rgba(255,247,234,.95);color:#2d1a33;border-radius:16px;padding:10px 14px;font-size:15px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none;display:none}
 .tip.on{display:block}
 .tip b{color:var(--red)}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;background:rgba(25,12,45,.55);backdrop-filter:blur(3px);padding:14px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -174,7 +174,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 .ci{font-style:normal;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px}
 .picks small.hint{color:#b07a00;font-weight:900}
 .picks small.may{color:var(--soft);font-size:12px}
-.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#2d1a33;color:#fff;padding:6px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:92%;text-align:center}
+.toast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:#2d1a33;color:#fff;padding:6px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:92%;text-align:center}
 .toast.on{opacity:1}
 </style>
 <div class="stage">
@@ -182,7 +182,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
   <canvas id="cv" aria-label="遊戲畫面：手指畫圈颳起龍捲風，放開把天燈甩出去"></canvas>
   <div class="hud"><div><small>分數</small><b id="sc">0</b></div><div class="t"><small id="wv">第 1 關</small><b id="tm">60</b></div><div class="r"><small id="bl">最高</small><b id="bs">0</b></div></div>
   <div class="vsbar" id="vsbar"></div>
-  <button class="pbtn" id="pauseBtn" aria-label="暫停" style="display:none">暫停</button>
+  <button class="pbtn" id="pauseBtn" aria-label="暫停" style="display:none"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1h4v16H2zM10 1h4v16h-4z" fill="currentColor"/></svg></button>
   <div class="tip" id="tip"></div>
   <div class="cd" id="cd"></div>
 
@@ -365,7 +365,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 </div>
 <script>
 {
-const W=400,LR=13,BAND=480;let H=640;
+const W=400,LR=13,BAND=480,TOP=26;let H=640;
 const $=i=>document.getElementById(i);
 const cv=$('cv');let g=cv.getContext('2d');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -547,7 +547,7 @@ function missUI(){if(DM.d!==today())DM=dmLoad();const ms=missions();
 let got=store.get('vortex_ach',{}),skin=store.get('vortex_skin','def');if(!SKIN[skin])skin='def';if(!ACT[act]||!open(act))act='eye';
 function vsWin(){if(!S||S.vsW)return;S.vsW=1;const n=store.get('vortex_vsw',0)+1;store.set('vortex_vsw',n);if(n>=3)ach('vswin')}
 function ach(id){if(got[id]||S?.tut&&id!=='tut')return;const a=ACH.find(x=>x.id===id);if(!a)return;got[id]=1;store.set('vortex_ach',got);
-  toast(`成就解鎖：${a.n}　獲得「${SKIN[a.sk].n}」天燈`);texts.push({x:W/2,y:250,s:'成就解鎖：'+a.n,l:1.8,c:'#ffe08a',big:1});tone(988,.3,'triangle',.12);setTimeout(()=>tone(1318,.4,'triangle',.12),130)}
+  toast(`成就解鎖：${a.n}　獲得「${SKIN[a.sk].n}」天燈`);tone(988,.3,'triangle',.12);setTimeout(()=>tone(1318,.4,'triangle',.12),130)}
 
 /* ---------- sound & haptics ---------- */
 function ac(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}if(SET.bgm)bgmStart();return muted?null:actx}
@@ -655,6 +655,7 @@ function begin(kind){
   $('bs').textContent=S.story?(S.flLeft!=null?S.flLeft:`${S.story.ch+1}-${S.story.st+1}`):S.daily?store.get('vortex_d'+today(),0):S.vs?'':S.tut?'':store.get('vortex_best',0);
   ac();
 }
+const LN=()=>11+U('supply')+(Y('galaxy')?3:0); // 場上天燈基本數量
 function spawnL(init,x,y,c){if(S.L.length>=26)return;S.L.push({x:x??30+RL()*340,y:y??(init?BAND-60+RL()*160:H+20),vx:(RL()-.5)*20,vy:init||y!=null?0:-240-(H-640)*1.3,ph:RL()*6,rot:0,c:c||(S.tut&&S.tut.i===3?(RL()<.7?'g':'r'):RL()<.5&&!RU('gold')?'r':'g')})}
 function newWave(){
   const n=S.wave++;S.tg=[];S.cl=[];S.ev=null;S.drop=1;S.waveT=0;S.refill=1.2;S.mods=[];S.sway={a:Math.min(45,12+n*8),sp:(.6+n*.08)*(1+.3*(S.tier||0)),ph:RW()*6};
@@ -685,8 +686,8 @@ function applyMods(){const n=S.wave-1;
   if(MD('bad')){const c=S.tg.filter(t=>t.k==='n');for(let i=0;i<3&&c.length;i++){const t=c.splice(Math.floor(RW()*c.length),1)[0];t.k='bad';t.hp=1;t.mhp=1}}
   addGuards(n>=3?Math.min(2+Math.floor((n-3)/4),6):0,n>=6?Math.min(1+Math.floor((n-6)/5),4):0)}
 function wvLabel(){const ms=(S.mods||[]).map(m=>MODS.find(x=>x.id===m).n);$('wv').textContent=`第 ${S.wave} 關`+(S.subN?` ${S.sub}/${S.subN}`:'')+(ms.length?`・${ms.join('＋')}`:'')}
-const LT=()=>S.wave>25?3:S.wave>20?2:S.wave>15?1:0; // 越後面清場加的時間越少
-function nextSet(){S.sub++;for(const f of S.F)burst(f.x,f.y,'#ffe6b0',4);S.F=[];S.tg=[];S.drop=1;S.refill=.8;const w=S.waveT||0,b=Math.max(2,Math.round((w<8?6:w<14?6:5)*(RU('rush')?1.5:1))-LT())+(U('greed')?3:0);S.waveT=0;S.score+=50;S.time+=b;buildSet(S.wave-1);applyMods();wvLabel();
+const LT=()=>S.wave>18?3:S.wave>12?2:S.wave>9?1:0; // 越後面清場加的時間越少
+function nextSet(){S.sub++;for(const f of S.F)burst(f.x,f.y,'#ffe6b0',4);S.F=[];S.tg=[];S.drop=1;S.refill=.8;const w=S.waveT||0,b=Math.max(2,Math.round(4*(RU('rush')?1.5:1))-LT())+(U('greed')?3:0);S.waveT=0;S.score+=50;S.time+=b;buildSet(S.wave-1);applyMods();wvLabel();
   texts.push({x:W/2,y:330,s:`第 ${S.sub}/${S.subN} 組！ +50  +${b} 秒`,l:1.4,c:'#fff3b0',big:1});tone(659,.3,'triangle',.12);
 }
 const MODS=[
@@ -703,7 +704,7 @@ function mkT(n,bx,by,simple){
   const hp=!simple&&n>=1&&RW()<Math.min(n>=7?.6:.45,.12+n*.07)?(n>=3&&RW()<.4?3:2)+((S.tier||0)>=3?1:0):1;
   return{k:'n',c:RW()<.5&&!RU('gold')?'r':'g',bx,by,hp,mhp:hp,lit:0,glow:0};
 }
-function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}:s0,off=S.drop*-260;{const nl=S.tg.filter(t=>!t.lit&&t.k!=='bad').length;S.calm=(S.calm??1)+((nl<=3?.25:1)-(S.calm??1))*.02}for(const t of S.tg){
+function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}:s0,off=S.drop*-260+TOP+(S.vs?24:0);{const nl=S.tg.filter(t=>!t.lit&&t.k!=='bad').length;S.calm=(S.calm??1)+((nl<=3?.25:1)-(S.calm??1))*.02}for(const t of S.tg){
   if(t.k==='boss'){t.sh=t.bt==='thunder'&&(T%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
     if(t.bt==='rabbit'){const k=Math.floor(T/2.6);if(t.tk!==k){t.tk=k;if(t.tx!=null)burst(t.x,t.y,'#ffffff',10);t.tx=70+Math.random()*260;t.ty=110+Math.random()*90}t.x+=(t.tx-t.x)*.25;t.y=t.ty+off}
     else if(t.bt==='ingot'){t.x=W/2+Math.sin(T*1.3)*140;t.y=t.by+off+Math.sin(T*2.6)*45}
@@ -838,7 +839,7 @@ function pop(x,y){if(!S||S.drop>.2)return false;let b=null,bd=36;for(const t of 
 function gHint(k,s1){const key='vortex_hint_'+k,n=store.get(key,0);if(n>=4||S.tut)return;store.set(key,n+1);texts.push({x:W/2,y:400,s:s1,l:3.4,c:'#ffe9b8',big:1})}
 function addGuards(ro,bu){const c=S.tg.filter(t=>t.k==='n'&&!t.rope&&!t.bub);
   for(let i=0;i<ro&&c.length;i++)c.splice(Math.floor(RW()*c.length),1)[0].rope=1;
-  const cb=c.filter(t=>t.bx>120||t.by>130);for(let i=0;i<bu&&cb.length;i++)cb.splice(Math.floor(RW()*cb.length),1)[0].bub=1; // 左上角有暫停鍵，泡泡不放那裡
+  for(let i=0;i<bu&&c.length;i++)c.splice(Math.floor(RW()*c.length),1)[0].bub=1;
   if(ro)gHint('rope','繩子：手指劃過去砍斷');if(bu)setTimeout(()=>{if(S&&mode==='play')gHint('bub','風泡泡：用手指點一下')},ro?1800:0)}
 /* 技能、爆炸造成的傷害：一次扣 n 層；繩子只會被技能震斷，泡泡會被震破 */
 function dmgT(t,m,n,src,dep){if(t.lit||t.k==='bad'||t.k==='boss')return;if(t.rope||t.bub){if(src==='bolt'||src==='sk'){t.rope=0;t.bub=0;unG(t,'cut')}return}
@@ -883,7 +884,7 @@ function light(t,m,match,src,pure,dep=0){
   if(!S.tut&&(S.ch===8||S.ch===15||S.ch===25||S.ch===40)){const bg=S.ch>=15;texts.push({x:W/2,y:228,s:`${S.ch} 連爆！`,l:1.2,c:bg?'#ff9a4a':'#ffe066',big:1});shake=Math.max(shake,bg?14:9);slow=Math.max(slow,bg?.3:.18);buzz(bg?[30,20,60]:30);parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.5,c:bg?'#ff9a4a':'#ffe066',r0:10})}
   if(t.k==='elite'&&!S.tut){S.score+=80;if(!S.story)S.time+=3;S.en=Math.min(1,S.en+.15);texts.push({x:t.x,y:t.y-40,s:S.story?'精英燈籠！ +80':'精英燈籠！ +80  +3 秒',l:1.4,c:'#e9c8ff',big:1});parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.6,c:'#c79bff',r0:16});shake=Math.max(shake,8);burst(t.x,t.y,'#d9b0ff',24)}
   if(!S.tut&&EV('lucky'))S.time+=.3;
-  const capL=9+U('supply')+(Y('galaxy')?3:0)+3;if(!S.tut&&S.L.length<capL&&t.k!=='bad'&&RW()<Math.min(.2,U('split')*.07)+Y('rain')*.06){spawnL(false,t.x,t.y+20);if(Y('twin')){S.time+=.2;texts.push({x:t.x,y:t.y+30,s:'+0.2 秒',l:.6,c:'#bfe8ff'})}if(U('dual')&&S.L.length<capL)spawnL(false,t.x+10,t.y+24,'g')}
+  const capL=LN()+3;if(!S.tut&&S.L.length<capL&&t.k!=='bad'&&RW()<Math.min(.2,U('split')*.07)+Y('rain')*.06){spawnL(false,t.x,t.y+20);if(Y('twin')){S.time+=.2;texts.push({x:t.x,y:t.y+30,s:'+0.2 秒',l:.6,c:'#bfe8ff'})}if(U('dual')&&S.L.length<capL)spawnL(false,t.x+10,t.y+24,'g')}
   if(t.k==='boom'&&dep<2){shake=8;buzz(40);noise(.4,800,120,.25);burst(t.x,t.y,'#ffd2a0',30);const rr=70+Math.min(3,U('firework'))*14;
     for(const o of S.tg)if(!o.lit&&o.k!=='boss'&&Math.hypot(o.x-t.x,o.y-t.y)<rr)setTimeout(()=>{if(mode==='play'&&!o.lit)dmgT(o,m,1,src,dep+1)},90)}
 }
@@ -908,7 +909,7 @@ function step(dt){
     if(l.x<LR){l.x=LR;l.vx=Math.abs(l.vx)*.5}if(l.x>W-LR){l.x=W-LR;l.vx=-Math.abs(l.vx)*.5}
     if(l.y>H-LR&&l.vy>0)l.vy*=-.5;
   }
-  s.sp-=dt;if(s.L.length<9+U('supply')+(Y('galaxy')?3:0)+(s.fever>0?7:0)&&s.sp<=0){spawnL(false);s.sp=s.fever>0||s.refill>0?.08:.35}
+  s.sp-=dt;if(s.L.length<LN()+(s.fever>0?7:0)&&s.sp<=0){spawnL(false);s.sp=s.fever>0||s.refill>0?.08:.2}
   if(s.refill>0)s.refill-=dt;
   for(const f of s.F){
     if(s.homing>0){if(!(f.pen<=2))f.pen=Math.min(f.pen??2,2);let best=null,bd=1e9;for(const t of s.tg){if(t.lit||t.rope||t.bub||t.k==='bad'||f.hitT===t||(t.k==='ice'&&!f.cold&&!U('dual'))||(t.k==='boss'&&(t.sh||(t.bt==='ice'&&!f.cold))))continue;const d=Math.hypot(t.x-f.x,t.y-f.y);if(d<bd){bd=d;best=t}}
@@ -943,7 +944,7 @@ function step(dt){
   for(const t of s.tg){t.glow=Math.max(0,t.glow-dt*1.5);if(t.k==='boss'&&!t.lit&&t.burn>0){t.burn-=dt;t.bt0=(t.bt0||0)+dt;if(t.bt0>=.5){t.bt0=0;if(t.hp>1){t.hp--;texts.push({x:t.x+(Math.random()-.5)*30,y:t.y-t.r,s:'灼燒 -1',l:.5,c:'#ff9a4a'})}}if(Math.random()<.3)parts.push({x:t.x+(Math.random()-.5)*t.r,y:t.y+t.r*.3,vx:0,vy:-60,l:.4,c:'#ff8a3a',r:2.5})}}
   if(s.tut){tutTick(dt);$('sc').textContent=s.score;return}
   if(s.subN&&s.sub<s.subN&&s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0)nextSet();
-  else if(s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0){const w=s.waveT||0;s.clearB=Math.max(2,Math.round((w<12?10:w<20?7:w<30?5:3)*(RU('rush')?1.5:1))-LT()*2)+(U('greed')?3:0);s.clearW=w;if(s.story){storyClear();return}s.score+=100;s.time+=s.clearB;tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);offer()}
+  else if(s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0){const w=s.waveT||0;s.clearB=Math.max(2,Math.round((w<12?8:w<20?5:w<30?4:3)*(RU('rush')?1.5:1))-LT()*2)+(U('greed')?3:0);s.clearW=w;if(s.story){storyClear();return}s.score+=100;s.time+=s.clearB;tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);offer()}
   if(s.story&&s.flLeft!=null){$('bs').textContent=s.flLeft;if(s.flLeft<=0&&!s.F.length&&slow<=0&&s.drop===0&&mode==='play'&&!s.tg.every(t=>t.lit||t.k==='bad')){storyFail('甩的次數用完了');return}}
   $('sc').textContent=s.score;const tm=$('tm');tm.textContent=Math.ceil(s.time);tm.className=s.time<10?'low':'';
   if(s.vs&&VS&&T-(s.pT||0)>.4){s.pT=T;vsBar()}
@@ -1254,6 +1255,10 @@ function render(){
     const on=(S.ev&&S.ev.w<=0&&S.ev.t>0?EVS.find(e=>e.id===S.ev.id).n+' '+Math.ceil(S.ev.t)+'　':'')+[['surge','爆發'],['fever','福星'],['blaze','烈焰'],['frost','冰封'],['midas','金手指'],['homing','追蹤'],['storm','颶風'],['eye','颱風眼']].filter(([k])=>S[k]>0).map(([k,n])=>n+' '+Math.ceil(S[k]))+(S.mirror?'鏡像待發':'')+(S.laser?'雷射待發':'');if(on.length){g.fillStyle='#ffe08a';g.fillText(String(on),W/2,y0-24)}}
   if(slow>0){g.fillStyle=`rgba(255,240,200,${Math.min(.18,slow*.15)})`;g.fillRect(0,0,W,H)}
 }
+/* 畫面中央的公告：放在燈籠下面，而且彼此不重疊 */
+function annPlace(){for(const t of texts){if(t.an!=null)continue;t.an=0;if(Math.abs(t.x-W/2)>.01||t.y<190||t.y>420)continue;t.an=1;
+  let y=0;for(const q of S.tg)if(!q.lit)y=Math.max(y,(q.k==='boss'?q.by+q.r+46:q.by+24)+TOP);t.y=Math.max(300,Math.min(H-250,y+36));
+  for(let i=0;i<6&&texts.some(o=>o!==t&&o.an&&Math.abs(o.y-t.y)<30);i++)t.y+=30}}
 let perf=[];
 function loop(now){
   let dt=Math.min(.05,(now-(last||now))/1000);last=now;
@@ -1265,7 +1270,7 @@ function loop(now){
   shake=Math.max(0,shake-real*30);
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95;p.l-=dt}parts=parts.filter(p=>p.l>0);const pc=SET.lite?120:600;if(parts.length>pc)parts.splice(0,parts.length-pc);
   if(mode==='play'&&!SET.lite&&!SET.liteAsked){perf.push(real);if(perf.length>120){const avg=perf.reduce((a,b)=>a+b)/perf.length;perf=[];if(avg>.03){SET.lite=1;SET.liteAsked=1;saveSet();resize();toast('偵測到畫面卡頓，已自動開啟省電模式（可在設定關閉）')}}}
-  for(const t of texts){t.y-=28*dt;t.l-=dt*.9}texts=texts.filter(t=>t.l>0);
+  if(S)annPlace();for(const t of texts){t.y-=(t.an?4:28)*dt;t.l-=dt*.9}texts=texts.filter(t=>t.l>0);
   {const pb=$('pauseBtn'),want=S&&mode==='play'&&!S.vs?'':'none';if(pb.style.display!==want)pb.style.display=want}
   render();requestAnimationFrame(loop);
 }
@@ -1285,6 +1290,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'3.5.1',d:'12/22',t:'看得更清楚、天燈更多',i:['分數、時間和暫停鍵縮成最上面一條，不會再蓋住燈籠','畫面中央的提示改放在燈籠下面，彼此也不會疊在一起','場上的天燈變多、補得更快，不用一直等']},
  {v:'3.5',d:'12/22',t:'難度大調整、新手勢',i:['新手勢「劃」：第 4 關起有燈籠被繩子綁住，手指像刀一樣劃過去砍斷才打得動，也能劃散雷雲','新手勢「點」：第 7 關起有燈籠包在風泡泡裡，點一下戳破','部分燈籠王剩一半血時會纏上繩子，要劃 3 刀','能力組合改成要有「組合格」才會啟動，每打倒一隻燈籠王多一格','可升級的能力卡最多 Lv3；穿甲、分裂彈、分燈、天燈補給、鞭炮都減弱','落雷、雷射、連鎖閃電和爆炸不再直接點亮厚燈籠，改成扣層數；風能量累積變慢','收藏和技能的取得條件提高，已經拿到的都會保留','故事模式外觀改成「通關而且本章拿到 20 顆星」']},
  {v:'3.4',d:'12/22',t:'故事場景與天燈外觀全面手繪',i:['故事第 3～10 章換上手繪背景和選關地圖，關卡燈籠沿著畫裡的路排','收藏裡 28 款天燈外觀全部換成手繪版，換上後遊戲裡甩出去的天燈也會變']},
  {v:'3.3',d:'12/22',t:'黑燈籠不再一次扣到死',i:['黑燈籠打到後會直接碎掉，不會一直留在原地被重複打到','一次甩出去不管撞到幾盞黑燈籠，只扣一次時間','扣的時間從 2 秒減為 1 秒（孤注一擲從 4 秒減為 2 秒）']},
