@@ -26,7 +26,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .stage{position:relative;margin:0 auto;width:min(100%,calc(100svh*.625),520px)}
 @media (max-aspect-ratio:5/8){.stage{width:100%}}
 canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crosshair}
-.hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:6px 12px 6px 60px;color:#fff;pointer-events:none;background:rgba(18,10,40,.82);border-bottom:1px solid rgba(255,214,140,.35)}
+.hud{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:6px 12px 6px 60px;color:#fff;pointer-events:none;background:#120a28;border-bottom:1px solid rgba(255,214,140,.35)}
 .fuq{position:absolute;left:8px;top:64px;display:none;align-items:center;gap:6px;background:rgba(18,10,40,.82);color:#fff;border:1px solid rgba(255,214,140,.5);border-radius:999px;padding:2px 10px 2px 3px;font-size:13px;line-height:1.5;pointer-events:none}
 .fuq i{font:900 12px/20px "Noto Sans TC",sans-serif;width:20px;border-radius:50%;background:#f0b93a;color:#4a2a08;text-align:center}.fuq b{font-weight:900}.fuq em{font-style:normal;font-weight:900;color:#ffe08a}
 .hud b{display:block;font:900 24px/1.05 "Noto Sans TC",sans-serif}
@@ -1428,6 +1428,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'4.3.1',d:'12/23',t:'主畫面 App 上方模糊修正',i:['修正把遊戲加到 iPhone 主畫面後，最上方會蓋一層模糊的問題','上方資訊列改成完全不透明，數字更清楚']},
  {v:'4.3',d:'12/23',t:'技能重做、遊戲中看得到福氣',i:['主動技能 Lv6 以後每級都真的變強，最高 Lv26；升級需要的經驗也變多，你現在的等級不變','新技能改成打倒指定的燈籠王才能解鎖，已經解鎖的都保留','每日挑戰和對戰，技能效果最多算到 Lv5，大家公平比','遊戲中左上角看得到福氣，過關時也會顯示拿到多少','修行越後面升級需要越多福氣，已經升的等級不變','上方改成清楚的深色資訊列，不再有模糊效果']},
  {v:'4.2',d:'12/23',t:'小風修行：越玩越強',i:['每玩一局都會拿到「福氣」，走越遠、打倒越多燈籠王拿越多，輸了也有','用福氣升級六種能力：長氣、剛風、鎮王、廣袖、聚氣、回風，每種 20 級','升級後會提升境界，從微風一路修到超級颱風','自由玩和故事模式都有效；每日挑戰和對戰不套用，大家公平比，但一樣拿得到福氣','第 25 關以後補的時間會慢慢變少，要靠修行才走得更遠','依你以前的紀錄先送一筆福氣，在首頁「小風修行」就能用','修正拿了「冰火同源」還是打不動冰燈后、一直被扣秒的問題']},
  {v:'4.1',d:'12/23',t:'時間變夠了、自由玩有存檔點',i:['每日挑戰、自由玩、對戰：第 6 關起每清一組補的時間變多，有機關的關卡再多補一點','「隱現」關：天燈穿過看不見的燈籠，不再算落空扣秒','打倒燈籠王後，剩不到 40 秒會直接補回 40 秒','自由玩：打倒燈籠王就有存檔點，下次可以從下一關開始，開局會補好能力卡和組合格','以前打到過的關卡也算，直接幫你開好存檔點','從存檔點開始的分數不計入最高分，也不算技能解鎖','每日挑戰沒有存檔點，大家一樣從第 1 關開始']},
