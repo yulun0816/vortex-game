@@ -663,7 +663,7 @@ function newWave(){
     if(n>=5){const pool=MODS.slice(),k=n>=24?2:1;for(let i=0;i<k;i++)S.mods.push(pool.splice(Math.floor(RW()*pool.length),1)[0].id)}
     if(MD('swift')){S.sway.a=Math.min(95,S.sway.a*1.9);S.sway.sp*=1.8}
     applyMods();if(n===0||n===1)gHint('pf','熱度轉到綠色區再放手：完美放手');
-    if(S.mx.length){const m=MX[S.mx[0]];texts.push({x:W/2,y:300,s:'機關：'+m.n,l:2.4,c:'#ffd45a',big:1},{x:W/2,y:322,s:m.d,l:2.6,c:'#fff3d0'})}
+    if(S.mx.length){const m=MX[S.mx[0]];texts.push({x:W/2,y:300,s:'機關：'+m.n,l:2.4,c:'#ffd45a',big:1},{x:W/2,y:322,s:m.f||m.d,l:2.6,c:'#fff3d0'})}
     if(S.mods.length){const ms=S.mods.map(m=>MODS.find(x=>x.id===m));texts.push({x:W/2,y:330,s:ms.map(m=>m.n).join('＋'),l:2.4,c:'#ff9a9a',big:1});ms.forEach((m,i)=>texts.push({x:W/2,y:358+i*22,s:m.d,l:2.4,c:'#ffd0d0'}))}
     wvLabel();
     if(n>=2&&(RU('party')||RW()<.35)){const e=EVS[Math.floor(RW()*EVS.length)];S.ev={id:e.id,t:10,w:2.5}}
@@ -695,7 +695,7 @@ const MX={
  sink:{n:'下沉',d:'碰到紅線就失敗，先打低的'},
  door:{n:'冰牆',d:'冰牆會擋住天燈，等空隙再甩'},
  spin:{n:'轉盾',d:'瞄準缺口甩進去'},
- lock:{n:'鑰匙',d:'先點亮拿鑰匙的燈籠'},
+ lock:{n:'鑰匙',d:'先點亮拿鑰匙的燈籠',f:'先點亮拿鑰匙的，天燈會穿過鎖'},
  twin:{n:'情侶',d:'紅線兩端要在 3 秒內都點亮'},
  strike:{n:'落雷',d:'紅光柱出現就快移開或放手'}};
 const HM=k=>!!(S&&S.mx&&S.mx.includes(k));
@@ -703,7 +703,9 @@ const hid=t=>HM('ghost')&&t.gh!=null&&!t.lit&&!(S.frost>0)&&((S.mT||0)+t.gh*1.8)
 const DOORY=374,SINKY=424,doorX=k=>200+Math.sin((S.mT||0)*(S.story?.9+S.story.ch*.05:1)+k*Math.PI)*132;
 function applyMx(){S.mT=0;S.sk=0;S.bo=null;S.boT=2.5;if(!S.mx||!S.mx.length)return;const c=S.tg.filter(t=>t.k==='n');
   if(HM('ghost'))S.tg.forEach((t,i)=>{if(t.k==='n'||t.k==='ice'||t.k==='boom')t.gh=i%2});
-  if(HM('lock')&&c.length>5){const q=c.slice(),ks=[0,1].map(k=>{const t=q.splice(Math.floor(RW()*q.length),1)[0];t.key=k+1;t.hp=t.mhp=1;return t});q.forEach((t,i)=>{if(i%5<4)t.lk=1+i%2})}
+  if(HM('lock')&&c.length>5){const q=c.slice(),fr=!S.story;let lo=q;if(fr){placeTargets();lo=q.slice().sort((a,b)=>b.y-a.y).slice(0,Math.max(4,Math.ceil(q.length/3)))}/* 自由玩：鑰匙放在靠下面的燈籠、鎖最多占四成 */
+    for(const k of[0,1]){const t=lo[Math.floor(RW()*lo.length)];lo.splice(lo.indexOf(t),1);if(lo!==q)q.splice(q.indexOf(t),1);t.key=k+1;t.hp=t.mhp=1}
+    if(fr){const m=Math.min(q.length,Math.floor(S.tg.length*.4));for(let i=0;i<m;i++)q.splice(Math.floor(RW()*q.length),1)[0].lk=1+i%2}else q.forEach((t,i)=>{if(i%5<4)t.lk=1+i%2})}
   if(HM('twin')){const q=c.filter(t=>!t.key&&!t.lk);for(let i=0;i<5&&q.length>1;i++){const a=q.splice(Math.floor(RW()*q.length),1)[0],b=q.splice(Math.floor(RW()*q.length),1)[0];a.tw=b;b.tw=a;a.hp=b.hp=a.mhp=b.mhp=1}}}
 function mxLit(t){if(t.key){let n=0;for(const o of S.tg)if(o.lk===t.key){o.lk=0;o.glow=1;n++;burst(o.x,o.y,'#ffe08a',5)}if(n){tone(880,.15,'square',.05);setTimeout(()=>tone(1320,.25,'square',.05),90);texts.push({x:t.x,y:t.y-40,s:`開鎖！${n} 盞`,l:1.1,c:'#ffe08a',big:1})}}
   if(t.tw&&t.tw.lit){texts.push({x:t.x,y:t.y-36,s:'牽手成功',l:.8,c:'#ffb3cf'});t.tw.tw=null;t.tw=null}else if(t.tw)t.twT=2.8}
@@ -735,8 +737,8 @@ function buildSet(n){const rows=Math.min(2+Math.floor(n/2),n>=15?6:5);let fm=nul
   const ne=RU('elite')?2:n>=2&&RW()<.5?1:0,cand=S.tg.filter(t=>t.k==='n');for(let i=0;i<ne&&cand.length;i++){const t=cand.splice(Math.floor(RW()*cand.length),1)[0];t.k='elite';t.hp=t.mhp=3+(n>=15?1:0);t.c='g'}
   setForm(fm);applyMx()}
 function applyMods(){const n=S.wave-1;
-  if(MD('iron'))for(const t of S.tg)if(t.k==='n'){t.hp++;t.mhp++}
-  if(MD('bad')){const c=S.tg.filter(t=>t.k==='n');for(let i=0;i<3&&c.length;i++){const t=c.splice(Math.floor(RW()*c.length),1)[0];t.k='bad';t.hp=1;t.mhp=1}}
+  if(MD('iron'))for(const t of S.tg)if(t.k==='n'&&!t.key){t.hp++;t.mhp++}
+  if(MD('bad')){const c=S.tg.filter(t=>t.k==='n'&&!t.key&&!t.lk);for(let i=0;i<3&&c.length;i++){const t=c.splice(Math.floor(RW()*c.length),1)[0];t.k='bad';t.hp=1;t.mhp=1}}
   addGuards(n>=3&&KN('rope')?Math.min(3+Math.floor((n-3)/3),8):0,n>=6&&KN('bub')?Math.min(3+Math.floor((n-6)/4),6):0)}
 function wvLabel(){const ms=(S.mods||[]).map(m=>MODS.find(x=>x.id===m).n);$('wv').textContent=`第 ${S.wave} 關`+(S.subN?` ${S.sub}/${S.subN}`:'')+(ms.length?`・${ms.join('＋')}`:'')}
 const LT=()=>S.wave>18?3:S.wave>12?2:S.wave>9?1:0; // 越後面清場加的時間越少
@@ -978,7 +980,7 @@ function step(dt){
     f.tr.push([f.x,f.y]);if(f.tr.length>7)f.tr.shift();
     if(skin==='fire'&&Math.random()<.5)parts.push({x:f.x,y:f.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,l:.4,c:['#ff6a6a','#ffe066','#8fe3ff','#c79bff'][(Math.random()*4)|0],r:1.5+Math.random()*1.5});
     if(f.pen==null)f.pen=f.child?1:3+U('pierce')+U('glass')+(f.pf?1:0);
-    if(s.drop<.2&&f.pen>0)for(const t of s.tg){if(t.lit||f.hitT===t||hid(t))continue;if(Math.hypot(t.x-f.x,t.y-f.y)<(t.r?t.r+10:24)){f.hitT=t;if(hit(t,f)==='block'){f.life=0;break}if(--f.pen<=0){f.life=Math.min(f.life,.12);burst(f.x,f.y,'#ffe6b0',6);break}}}
+    if(s.drop<.2&&f.pen>0)for(const t of s.tg){if(t.lit||f.hitT===t||hid(t))continue;if(Math.hypot(t.x-f.x,t.y-f.y)<(t.r?t.r+10:24)){if(t.lk&&!s.story){/* 自由玩：天燈會穿過鎖，鑰匙才不會被擋死 */f.grp.grd=1;if(T-(t.gT??-9)>.6){t.gT=T;burst(t.x,t.y,'#f0c14a',4);tone(420,.05,'square',.02)}continue}f.hitT=t;if(hit(t,f)==='block'){f.life=0;break}if(--f.pen<=0){f.life=Math.min(f.life,.12);burst(f.x,f.y,'#ffe6b0',6);break}}}
     for(const c of s.cl){if(s.frost>0||c.off>0||f.life<=0||Math.hypot(c.x-f.x,c.y-f.y)>=30)continue;c.off=4;burst(c.x,c.y,'#9aa0c0',18);noise(.2,3000,600,.15);
       if(Y('arrow'))texts.push({x:c.x,y:c.y-22,s:'穿雲！',l:.8,c:'#ffe08a'});else{f.life=0;texts.push({x:c.x,y:c.y-22,s:'雷雲吃掉一盞，散了',l:.9,c:'#cfd4ff'})}}
   }
@@ -1345,6 +1347,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'4.0.1',d:'12/22',t:'自由玩的鑰匙關修正',i:['上鎖的燈籠變少了，最多四成，不會再整個畫面都是鎖','鑰匙改放在靠下面、比較好瞄準的燈籠上','天燈會直接穿過上鎖的燈籠，鑰匙不會再被鎖擋住','修正拿鑰匙的燈籠變成黑燈籠後，鎖永遠打不開的問題']},
  {v:'4.0',d:'12/22',t:'故事模式大改版',i:['七種新機關：隱現、下沉、冰牆、轉盾、鑰匙、情侶、落雷，每章有自己的招牌，後面章節會混在一起，同一關每一波也不一樣','同一關失敗 4 次，可以請天燈仔幫忙（最多 1 顆星）','多數關卡改成 2～3 波，每波換隊形','燈籠王血更多，剩一半血會召喚護衛，後面章節還會打雷','時間和甩數全部收緊，越後面越難','地圖上的星星重新收集，已經解鎖的章節和造型都保留','無限模式第 6 關起也會出現機關（除了下沉）']},
  {v:'3.7.1',d:'12/22',t:'護送關修正',i:['修正被劃散的雷雲會在原地冒出來、直接打到小天燈的問題，現在一定從畫面兩邊飄進來','雷雲變快了：越後面的章節越快，同一關裡越往上也越快']},
  {v:'3.7',d:'12/22',t:'故事模式：25 個特殊目標關',i:['一甩過關：一次甩出點亮很多盞，要做到好幾次','完美過關：完美放手指定次數','連爆過關：打鞭炮讓它一路炸過去','防熄過關：燈籠會一直熄掉，要讓整片同時亮著','護送過關：用手指劃散雷雲，送迷路的小天燈回天上，剩幾顆心就拿幾顆星','地圖上有標出是哪一種目標，已經拿到的星星都保留']},

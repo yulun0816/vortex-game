@@ -12,7 +12,7 @@ async def main():
         if GOD:
             await pg.evaluate("localStorage.setItem('vortex_syn',JSON.stringify(Object.fromEntries(['chain','super','arrow','chrono','rain','cycle','swirl','warhead','gale','aurora','coolblast','twin'].map(k=>[k,1]))));localStorage.setItem('vortex_rec',JSON.stringify({score:99999,fling:20,streak:20,syn:9,wave:20}));localStorage.setItem('vortex_act','\"bolt\"');localStorage.setItem('vortex_skx',JSON.stringify({bolt:2000}));localStorage.setItem('vortex_total','2000')")
             await pg.reload()
-        await pg.wait_for_timeout(300);await pg.click('#goFree');await pg.wait_for_timeout(700)
+        await pg.wait_for_timeout(300);await pg.evaluate("__x(\"begin('free')\")");await pg.wait_for_timeout(700)
         if GOD: await pg.evaluate("__give(['big','mag','supply','pierce','wind','firework','shield','time','cool','blast','split','dual'])")
         bb=await pg.locator('#cv').bounding_box();sc=bb['width']/400
         P=lambda x,y:(bb['x']+x*sc,bb['y']+y*sc)
