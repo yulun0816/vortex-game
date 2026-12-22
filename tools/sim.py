@@ -21,12 +21,14 @@ window.__sim=(o)=>{
   const now=__adv(1000/60),dt=1/60;
   if(mode==='pick'){const bs=[...document.querySelectorAll('#picks button')];let b=bs[Math.floor(R()*bs.length)];if(o.good)b=bs.slice().sort((p,q)=>{const s=e=>{const i=PREF.indexOf(e.dataset.id);return i<0?99:i};return s(p)-s(q)})[0];b.click();st='think';tm=think;down=false;continue}
   if(mode!=='play')break;
-  if(o.measure){S.time=59;S.flLeft=null}
+  if(o.measure){if(!S.es)S.time=59;S.flLeft=null}
   playN++;const boss=S.tg.some(t=>t.k==='boss'),k=S.wave+'-'+(S.sub||0);
   if(k!==key){if(key&&!wasB)sets.push([fl,flT]);key=k;fl=0;flT=0}
   var wasB=boss;flT+=dt;
   if(S.wave>=o.cap)break;
   tm-=dt;const un=S.tg.filter(t=>!t.lit&&t.k!=='bad'&&!t.sh);
+  if(S.es){if(S.drop===0&&tm<=0){const e=S.es,c=S.cl.filter(c=>!(c.off>.3)&&Math.hypot(c.x-e.x,c.y-(e.y-20))<(o.good?105:85)).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
+      if(c){if(R()<(o.good?.92:.7)){strokeN=0;blade(c.x-45,c.y+gs()*8,c.x+45,c.y)}tm=o.good?.35:.6}}loop(now);continue}
   if(st==='think'&&tm<=0&&S.drop<.1){
     const g=S.tg.filter(t=>!t.lit&&(t.rope||(t.k==='bad'&&(o.good||R()<.5)))),b=un.filter(t=>t.bub);
     if(b.length&&typeof pop==='function'){const t=b[0];pop(t.x,t.y);tm=.28;loop(now);continue}
@@ -38,7 +40,7 @@ window.__sim=(o)=>{
     else tm=.1}
   if(st==='spin'){a+=dir*13*dt;pts.push({x:cx+62*Math.cos(a),y:cy+62*Math.sin(a),t:now});
     const c=S.L.filter(caught).length;
-    if(want<0)want=R()<(o.pf??(o.good?.65:.2))?PZ()[0]+R()*(PZ()[1]-PZ()[0])+(R()-.5)*(o.good?.06:.16):0;
+    if(want<0)want=R()<(S.goal&&S.goal.t==='pf'?(o.good?1:.8):o.pf??(o.good?.65:.2))?PZ()[0]+R()*(PZ()[1]-PZ()[0])+(R()-.5)*(o.good?.06:.16):0;
     if(want?V.heat>=want||V.cool>0||tm<=-.5:V.heat>(o.good?.75:.6+R()*.42)||(V.s>.6&&c>=(o.good?.75:.5)*S.L.length)||tm<=(o.good?.9:.7)){
       const ok=un.filter(t=>!t.rope&&!t.bub&&((t.k==='ice'||t.bt==='ice')?dir<0||U('dual'):1));let tg=null,b=-1;
       for(const t of ok){const A=Math.atan2(t.y-V.y,t.x-V.x);let s=0;for(const u of ok){let d=Math.abs(Math.atan2(u.y-V.y,u.x-V.x)-A);if(d<.45)s+=u.k==='boom'?2:1}if(t.k==='boss')s+=6;s+=R()*1.5;if(s>b){b=s;tg=t}}
@@ -47,7 +49,7 @@ window.__sim=(o)=>{
     if(V.cool>0){down=false;pts=[];st='think';tm=.6}}
   loop(now)}
  const f=sets.map(s=>s[0]),z=f.filter(x=>x<=1).length;
- return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完/)&&S.tg.every(t=>t.lit||t.k==='bad'):0,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
+ return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完|打下來/)&&(!!S.goal||S.tg.every(t=>t.lit||t.k==='bad')):0,best:S?S.gK||0:0,hp:S&&S.es?S.es.hp:-1,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
 """
 PAGE = next((a for a in sys.argv if a.endswith('.html')), '/tmp/vortex-test/claude.html')
 async def page(b):

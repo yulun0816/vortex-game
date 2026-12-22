@@ -55,6 +55,7 @@
 | 畫面 | `bg()`、`drawBoss()`、`drawTarget()`、`drawLantern()` |
 
 故事關卡的 `rows`：`r` 紅、`g` 金、`R`/`G` 要打 2 下、`3` 紅色打 3 下、`i` 冰、`b` 鞭炮、`e` 精英、`x` 黑燈籠、`.` 空位。
+特殊目標關集中在 `GOALS`（`一甩 one／完美 pf／連爆 chain／防熄 keep／護送 escort`），會蓋掉該關原本的限制；判定在 `goalTick()`。調整後用 `sim.py story` 確認過得了。
 `time` 是計時關，`fl` 是限甩關，`cl` 是雷雲數，`mods` 是詞綴。
 
 ## 設計原則（使用者和玩家回饋定下來的）

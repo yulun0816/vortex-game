@@ -14,6 +14,7 @@ async def main():
             for i in range(10):
                 await pg.evaluate(f"__x(\"DSEEN['{c}-{i}']=1;storyGo({c},{i})\")");await pg.wait_for_timeout(900)
                 n=await pg.evaluate("__x(\"S.tg.length\")")
+                await pg.evaluate("__x(\"if(S.goal&&S.goal.t!=='keep')goalWin()\")")
                 await pg.evaluate("__x(\"for(const t of S.tg){if(t.k==='boss'){t.hp=1;hit(t,{grp:{hits:0},m:1,c:'g',cold:true})}else t.lit=1}\")")
                 await pg.wait_for_timeout(700)
                 for _ in range(10):
