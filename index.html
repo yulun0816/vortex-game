@@ -677,7 +677,7 @@ function newWave(){
     if(n>=5){const pool=MODS.slice(),k=n>=24?2:1;for(let i=0;i<k;i++)S.mods.push(pool.splice(Math.floor(RW()*pool.length),1)[0].id)}
     if(MD('swift')){S.sway.a=Math.min(95,S.sway.a*1.9);S.sway.sp*=1.8}
     applyMods();if(n===0||n===1)gHint('pf','熱度轉到綠色區再放手：完美放手');
-    if(S.mx.length){const m=MX[S.mx[0]];texts.push({x:W/2,y:300,s:'機關：'+m.n,l:2.4,c:'#ffd45a',big:1},{x:W/2,y:322,s:m.f||m.d,l:2.6,c:'#fff3d0'})}
+    if(S.mx.length){const m=MX[S.mx[0]];texts.push({x:W/2,y:300,s:'機關：'+m.n,l:2.4,c:'#ffd45a',big:1},{x:W/2,y:322,s:m.d,l:2.6,c:'#fff3d0'})}
     if(S.mods.length){const ms=S.mods.map(m=>MODS.find(x=>x.id===m));texts.push({x:W/2,y:330,s:ms.map(m=>m.n).join('＋'),l:2.4,c:'#ff9a9a',big:1});ms.forEach((m,i)=>texts.push({x:W/2,y:358+i*22,s:m.d,l:2.4,c:'#ffd0d0'}))}
     wvLabel();
     if(n>=2&&(RU('party')||RW()<.35)){const e=EVS[Math.floor(RW()*EVS.length)];S.ev={id:e.id,t:10,w:2.5}}
@@ -709,7 +709,7 @@ const MX={
  sink:{n:'下沉',d:'碰到紅線就失敗，先打低的'},
  door:{n:'冰牆',d:'冰牆會擋住天燈，等空隙再甩'},
  spin:{n:'轉盾',d:'瞄準缺口甩進去'},
- lock:{n:'鑰匙',d:'先點亮拿鑰匙的燈籠',f:'先點亮拿鑰匙的，天燈會穿過鎖'},
+ lock:{n:'鑰匙',d:'先點亮拿鑰匙的，天燈會穿過鎖'},
  twin:{n:'情侶',d:'紅線兩端要在 3 秒內都點亮'},
  strike:{n:'落雷',d:'紅光柱出現就快移開或放手'}};
 const HM=k=>!!(S&&S.mx&&S.mx.includes(k));
@@ -717,9 +717,9 @@ const hid=t=>HM('ghost')&&t.gh!=null&&!t.lit&&!(S.frost>0)&&((S.mT||0)+t.gh*1.8)
 const DOORY=374,SINKY=424,doorX=k=>200+Math.sin((S.mT||0)*(S.story?.9+S.story.ch*.05:1)+k*Math.PI)*132;
 function applyMx(){S.mT=0;S.sk=0;S.bo=null;S.boT=2.5;if(!S.mx||!S.mx.length)return;const c=S.tg.filter(t=>t.k==='n');
   if(HM('ghost'))S.tg.forEach((t,i)=>{if(t.k==='n'||t.k==='ice'||t.k==='boom')t.gh=i%2});
-  if(HM('lock')&&c.length>5){const q=c.slice(),fr=!S.story;let lo=q;if(fr){placeTargets();lo=q.slice().sort((a,b)=>b.y-a.y).slice(0,Math.max(4,Math.ceil(q.length/3)))}/* 自由玩：鑰匙放在靠下面的燈籠、鎖最多占四成 */
-    for(const k of[0,1]){const t=lo[Math.floor(RW()*lo.length)];lo.splice(lo.indexOf(t),1);if(lo!==q)q.splice(q.indexOf(t),1);t.key=k+1;t.hp=t.mhp=1}
-    if(fr){const m=Math.min(q.length,Math.floor(S.tg.length*.4));for(let i=0;i<m;i++)q.splice(Math.floor(RW()*q.length),1)[0].lk=1+i%2}else q.forEach((t,i)=>{if(i%5<4)t.lk=1+i%2})}
+  if(HM('lock')&&c.length>5){const q=c.slice();placeTargets();const lo=q.slice().sort((a,b)=>b.y-a.y).slice(0,Math.max(4,Math.ceil(q.length/3)));/* 鑰匙放在靠下面的燈籠、鎖最多占四成 */
+    for(const k of[0,1]){const t=lo[Math.floor(RW()*lo.length)];lo.splice(lo.indexOf(t),1);q.splice(q.indexOf(t),1);t.key=k+1;t.hp=t.mhp=1}
+    const m=Math.min(q.length,Math.floor(S.tg.length*.4));for(let i=0;i<m;i++)q.splice(Math.floor(RW()*q.length),1)[0].lk=1+i%2}
   if(HM('twin')){const q=c.filter(t=>!t.key&&!t.lk);for(let i=0;i<5&&q.length>1;i++){const a=q.splice(Math.floor(RW()*q.length),1)[0],b=q.splice(Math.floor(RW()*q.length),1)[0];a.tw=b;b.tw=a;a.hp=b.hp=a.mhp=b.mhp=1}}}
 function mxLit(t){if(t.key){let n=0;for(const o of S.tg)if(o.lk===t.key){o.lk=0;o.glow=1;n++;burst(o.x,o.y,'#ffe08a',5)}if(n){tone(880,.15,'square',.05);setTimeout(()=>tone(1320,.25,'square',.05),90);texts.push({x:t.x,y:t.y-40,s:`開鎖！${n} 盞`,l:1.1,c:'#ffe08a',big:1})}}
   if(t.tw&&t.tw.lit){texts.push({x:t.x,y:t.y-36,s:'牽手成功',l:.8,c:'#ffb3cf'});t.tw.tw=null;t.tw=null}else if(t.tw)t.twT=2.8}
@@ -994,7 +994,7 @@ function step(dt){
     f.tr.push([f.x,f.y]);if(f.tr.length>7)f.tr.shift();
     if(skin==='fire'&&Math.random()<.5)parts.push({x:f.x,y:f.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,l:.4,c:['#ff6a6a','#ffe066','#8fe3ff','#c79bff'][(Math.random()*4)|0],r:1.5+Math.random()*1.5});
     if(f.pen==null)f.pen=f.child?1:3+U('pierce')+U('glass')+(f.pf?1:0);
-    if(s.drop<.2&&f.pen>0)for(const t of s.tg){if(t.lit||f.hitT===t||hid(t))continue;if(Math.hypot(t.x-f.x,t.y-f.y)<(t.r?t.r+10:24)){if(t.lk&&!s.story){/* 自由玩：天燈會穿過鎖，鑰匙才不會被擋死 */f.grp.grd=1;if(T-(t.gT??-9)>.6){t.gT=T;burst(t.x,t.y,'#f0c14a',4);tone(420,.05,'square',.02)}continue}f.hitT=t;if(hit(t,f)==='block'){f.life=0;break}if(--f.pen<=0){f.life=Math.min(f.life,.12);burst(f.x,f.y,'#ffe6b0',6);break}}}
+    if(s.drop<.2&&f.pen>0)for(const t of s.tg){if(t.lit||f.hitT===t||hid(t))continue;if(Math.hypot(t.x-f.x,t.y-f.y)<(t.r?t.r+10:24)){if(t.lk){/* 天燈會穿過鎖，鑰匙才不會被擋死 */f.grp.grd=1;if(T-(t.gT??-9)>.6){t.gT=T;burst(t.x,t.y,'#f0c14a',4);tone(420,.05,'square',.02)}continue}f.hitT=t;if(hit(t,f)==='block'){f.life=0;break}if(--f.pen<=0){f.life=Math.min(f.life,.12);burst(f.x,f.y,'#ffe6b0',6);break}}}
     for(const c of s.cl){if(s.frost>0||c.off>0||f.life<=0||Math.hypot(c.x-f.x,c.y-f.y)>=30)continue;c.off=4;burst(c.x,c.y,'#9aa0c0',18);noise(.2,3000,600,.15);
       if(Y('arrow'))texts.push({x:c.x,y:c.y-22,s:'穿雲！',l:.8,c:'#ffe08a'});else{f.life=0;texts.push({x:c.x,y:c.y-22,s:'雷雲吃掉一盞，散了',l:.9,c:'#cfd4ff'})}}
   }
@@ -1366,6 +1366,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'4.0.2',d:'12/22',t:'故事模式的鑰匙關也修正',i:['故事模式的鑰匙關改成和自由玩一樣：上鎖的燈籠變少、鑰匙比較好瞄準、天燈會穿過鎖','因為變好打了，有鑰匙的關卡時間和甩數也跟著收緊一點','已經拿到的星星都保留']},
  {v:'4.0.1',d:'12/22',t:'自由玩的鑰匙關修正',i:['上鎖的燈籠變少了，最多四成，不會再整個畫面都是鎖','鑰匙改放在靠下面、比較好瞄準的燈籠上','天燈會直接穿過上鎖的燈籠，鑰匙不會再被鎖擋住','修正拿鑰匙的燈籠變成黑燈籠後，鎖永遠打不開的問題']},
  {v:'4.0',d:'12/22',t:'故事模式大改版',i:['七種新機關：隱現、下沉、冰牆、轉盾、鑰匙、情侶、落雷，每章有自己的招牌，後面章節會混在一起，同一關每一波也不一樣','同一關失敗 4 次，可以請天燈仔幫忙（最多 1 顆星）','多數關卡改成 2～3 波，每波換隊形','燈籠王血更多，剩一半血會召喚護衛，後面章節還會打雷','時間和甩數全部收緊，越後面越難','地圖上的星星重新收集，已經解鎖的章節和造型都保留','無限模式第 6 關起也會出現機關（除了下沉）']},
  {v:'3.7.1',d:'12/22',t:'護送關修正',i:['修正被劃散的雷雲會在原地冒出來、直接打到小天燈的問題，現在一定從畫面兩邊飄進來','雷雲變快了：越後面的章節越快，同一關裡越往上也越快']},
@@ -1642,7 +1643,7 @@ STORY.forEach((ch,c)=>{const old=[...new Set(SIG.slice(1,c).filter(Boolean))];ch
       st.mxw.push(w===2&&(i>=3||c>=8)?b?[a,b]:[a]:[a])}st.mx=st.mxw[0];mx.length=0;mx.push(...st.mx)}
   if(mx.length&&!gt)st.say=mx.length>1?'機關：'+mx.map(m=>MX[m].n).join('＋'):MX[mx[0]].n+'：'+MX[mx[0]].d})});
 let MXS=store.get('vortex_mxs',{});function mxTell(){for(const m of S.mx||[]){if((MXS[m]||0)>=4)continue;MXS[m]=(MXS[m]||0)+1;store.set('vortex_mxs',MXS);texts.push({x:W/2,y:348,s:MX[m].n+'：'+MX[m].d,l:2.4,c:'#fff3d0'})}}
-const LIM={"0-0":12,"0-1":12,"0-2":7,"0-3":13,"0-4":23,"0-5":15,"0-6":24,"0-7":32,"0-8":18,"0-9":29,"2-0":16,"2-1":28,"2-2":17,"2-3":33,"2-5":39,"2-6":49,"2-7":25,"2-8":68,"2-9":35,"4-0":46,"4-1":56,"4-2":16,"4-3":33,"4-5":73,"4-6":76,"4-7":58,"4-8":26,"4-9":40,"6-0":29,"6-1":36,"6-2":37,"6-3":24,"6-5":40,"6-6":53,"6-7":30,"6-8":43,"6-9":50,"8-0":49,"8-2":78,"8-3":31,"8-4":40,"8-5":56,"8-6":39,"8-7":44,"8-8":73,"8-9":43,"1-0":32,"1-1":30,"1-2":27,"1-3":36,"1-4":27,"1-5":39,"1-6":77,"1-7":23,"1-8":33,"1-9":33,"3-0":36,"3-1":28,"3-2":22,"3-3":51,"3-5":52,"3-6":46,"3-7":44,"3-8":72,"3-9":50,"5-0":46,"5-1":41,"5-2":26,"5-3":24,"5-4":70,"5-5":60,"5-6":60,"5-7":43,"5-8":38,"5-9":28,"7-0":25,"7-2":31,"7-3":51,"7-4":35,"7-5":12,"7-6":30,"7-7":26,"7-8":33,"7-9":28,"9-0":36,"9-1":32,"9-2":22,"9-3":40,"9-4":27,"9-5":45,"9-6":22,"9-7":64,"9-8":33,"9-9":34};
+const LIM={"0-0":12,"0-1":12,"0-2":7,"0-3":13,"0-4":23,"0-5":15,"0-6":24,"0-7":32,"0-8":18,"0-9":29,"2-0":16,"2-1":28,"2-2":17,"2-3":33,"2-5":39,"2-6":49,"2-7":25,"2-8":68,"2-9":35,"4-0":46,"4-1":56,"4-2":16,"4-3":33,"4-5":73,"4-6":76,"4-7":58,"4-8":26,"4-9":40,"6-0":29,"6-1":36,"6-2":37,"6-3":24,"6-5":40,"6-6":52,"6-7":30,"6-8":41,"6-9":50,"8-0":36,"8-2":78,"8-3":31,"8-4":40,"8-5":55,"8-6":39,"8-7":44,"8-8":73,"8-9":43,"1-0":32,"1-1":30,"1-2":27,"1-3":36,"1-4":27,"1-5":39,"1-6":77,"1-7":23,"1-8":33,"1-9":33,"3-0":36,"3-1":28,"3-2":22,"3-3":51,"3-5":52,"3-6":46,"3-7":44,"3-8":72,"3-9":50,"5-0":30,"5-1":34,"5-2":26,"5-3":24,"5-4":64,"5-5":54,"5-6":52,"5-7":38,"5-8":33,"5-9":28,"7-0":25,"7-2":31,"7-3":51,"7-4":35,"7-5":12,"7-6":30,"7-7":26,"7-8":25,"7-9":28,"9-0":36,"9-1":32,"9-2":22,"9-3":40,"9-4":27,"9-5":45,"9-6":20,"9-7":64,"9-8":27,"9-9":34};
 for(const k in LIM){const[c,i]=k.split('-'),st=STORY[c].st[i];if(st.fl)st.fl=LIM[k];else st.time=LIM[k]}
 function storyNext(){const st=STORY[S.story.ch].st[S.story.st];S.sw++;for(const f of S.F)burst(f.x,f.y,'#ffe6b0',4);S.F=[];S.drop=1;S.refill=.6;if(st.mxw)S.mx=st.mxw[S.sw];storyRows(st);if(st.mxw&&S.mx.join()!==st.mxw[S.sw-1].join())mxTell();storyWv(st);tone(659,.3,'sine',.12);texts.push({x:W/2,y:320,s:`第 ${S.sw+1}/${st.wv} 波`+(st.mxw?'　'+S.mx.map(m=>MX[m].n).join('＋'):''),l:1.2,c:'#fff3b0',big:1})}
 function storyWv(st){$('wv').textContent=`${S.story.ch+1}-${S.story.st+1}　${st.n}`+(st.wv>1?`　${S.sw+1}/${st.wv} 波`:'')}
