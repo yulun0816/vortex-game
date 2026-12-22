@@ -14,9 +14,9 @@ async def main():
             await pg.mouse.move(*P(x1,y));await pg.mouse.down()
             for i in range(1,13):await pg.mouse.move(*P(x1+(x2-x1)*i/12,y));await pg.wait_for_timeout(8)
             await pg.mouse.up()
-        async def circle(cold=False,secs=1.1,cx=200,cy=480):
+        async def circle(cold=False,secs=1.1,cx=200,cy=480,perfect=False):
             d=-1 if cold else 1;a=0;await pg.mouse.move(*P(cx+65,cy));await pg.mouse.down();n=0
-            while n<secs*60 or math.cos(a)*d>-.92:
+            while (n<400 and not (math.cos(a)*d<-.8 and await x('inPZ()'))) if perfect else (n<secs*60 or math.cos(a)*d>-.92):
                 a+=d*.34;n+=1;await pg.mouse.move(*P(cx+65*math.cos(a),cy+65*math.sin(a)));await pg.wait_for_timeout(16)
             await pg.mouse.up()
         await shot('menu')
@@ -39,14 +39,18 @@ async def main():
                 for q in await x("S.tg.filter(t=>t.bub).map(t=>[t.x,t.y])"):await pg.mouse.click(*P(*q));await pg.wait_for_timeout(60)
             elif i==3:
                 await x("S.L.forEach(l=>l.c='g')");await circle()
-            else:await circle(cold=i==2)
+            else:await circle(cold=i==2,perfect=i==4)
             await pg.wait_for_timeout(500)
+        print('完美放手次數',await x('S.pfN||0'))
         print('教學走過的步驟',[i+1 for i in seen],'結束狀態',await x("mode"))
         # 一般關卡
-        await x("$('tip').classList.remove('on');begin('free');S.wave=11;newWave();S.time=60");await settle();await shot('play')
+        await x("$('tip').classList.remove('on');begin('free');for(let i=0;i<200;i++){S.wave=11;newWave();if(S.tg.some(t=>t.rope)&&S.tg.some(t=>t.bub))break}S.time=60");await settle();await shot('play')
         n0=await x("[S.tg.filter(t=>t.rope).length,S.tg.filter(t=>t.bub).length]")
         await x("(()=>{const t=S.tg.find(t=>t.rope);hit(t,{x:t.x,y:t.y,grp:{hits:0},m:1,c:'r'});})()")
-        for y in await x("[...new Set(S.tg.filter(t=>t.rope).map(t=>Math.round(t.y)))]"):await slash(y);await pg.wait_for_timeout(120)
+        for _ in range(14):
+            y=await x("(S.tg.find(t=>t.rope)||{}).y??null")
+            if y is None:break
+            await slash(y);await pg.wait_for_timeout(120)
         for _ in range(8):
             q=await x("(()=>{const t=S.tg.find(t=>t.bub);return t?[t.x,t.y]:null})()")
             if not q:break

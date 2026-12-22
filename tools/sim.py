@@ -15,7 +15,7 @@ window.__sim=(o)=>{
  act=o.act;SKX={[act]:o.xp};found=Object.fromEntries(NORM.map(x=>[x.id,1]));Math.random=mk(o.seed);
  if(o.story){STQ={ch:o.story[0],st:o.story[1]};begin('story')}else begin('free');
  const sg=o.good?.07:.2,think=o.good?.25:.5,R=()=>Math.random(),gs=()=>(R()+R()+R()-1.5)*1.6;
- let st='think',tm=think,a=0,cx=200,cy=480,dir=1,sets=[],fl=0,key='',flT=0,t0=0,n=0,FL=0,playN=0;
+ let want=0,st='think',tm=think,a=0,cx=200,cy=480,dir=1,sets=[],fl=0,key='',flT=0,t0=0,n=0,FL=0,playN=0;
  const PREF=['pierce','frag','supply','glass','split','firework','big','mag','wind','cool'];
  while(n++<60*60*15){
   const now=__adv(1000/60),dt=1/60;
@@ -34,11 +34,12 @@ window.__sim=(o)=>{
     if(S.en>=1&&un.length>3&&R()<.8){const t=un[Math.floor(R()*un.length)];const need=act==='rain'||act==='vac';cast(need?200:t.x,need?480:t.y);tm=.35;loop(now);continue}
     if(S.L.length>=Math.min(o.good?6:4,S.L.length||9)&&S.L.length&&un.length){
       const ice=un.filter(t=>t.k==='ice'||t.bt==='ice').length;dir=!U('dual')&&ice&&(o.good||ice>un.length*.4)?-1:1;
-      let best=null,bs=-1;for(const l of S.L){const c=S.L.filter(m=>Math.hypot(m.x-l.x,m.y-l.y)<130).length;if(c>bs){bs=c;best=l}}cx=Math.max(80,Math.min(320,best.x));cy=best.y;a=R()*6;st='spin';tm=2.2;down=true;pts=[];V.x=cx;V.y=cy}
+      let best=null,bs=-1;for(const l of S.L){const c=S.L.filter(m=>Math.hypot(m.x-l.x,m.y-l.y)<130).length;if(c>bs){bs=c;best=l}}cx=Math.max(80,Math.min(320,best.x));cy=best.y;a=R()*6;st='spin';tm=2.2;want=-1;down=true;pts=[];V.x=cx;V.y=cy}
     else tm=.1}
   if(st==='spin'){a+=dir*13*dt;pts.push({x:cx+62*Math.cos(a),y:cy+62*Math.sin(a),t:now});
     const c=S.L.filter(caught).length;
-    if(V.heat>(o.good?.75:.6+R()*.42)||(V.s>.6&&c>=(o.good?.75:.5)*S.L.length)||tm<=(o.good?.9:.7)){
+    if(want<0)want=R()<(o.pf??(o.good?.65:.2))?PZ()[0]+R()*(PZ()[1]-PZ()[0])+(R()-.5)*(o.good?.06:.16):0;
+    if(want?V.heat>=want||V.cool>0||tm<=-.5:V.heat>(o.good?.75:.6+R()*.42)||(V.s>.6&&c>=(o.good?.75:.5)*S.L.length)||tm<=(o.good?.9:.7)){
       const ok=un.filter(t=>!t.rope&&!t.bub&&((t.k==='ice'||t.bt==='ice')?dir<0||U('dual'):1));let tg=null,b=-1;
       for(const t of ok){const A=Math.atan2(t.y-V.y,t.x-V.x);let s=0;for(const u of ok){let d=Math.abs(Math.atan2(u.y-V.y,u.x-V.x)-A);if(d<.45)s+=u.k==='boom'?2:1}if(t.k==='boss')s+=6;s+=R()*1.5;if(s>b){b=s;tg=t}}
       if(!tg){down=false;pts=[];V.s=0;st='think';tm=.2}
@@ -46,7 +47,7 @@ window.__sim=(o)=>{
     if(V.cool>0){down=false;pts=[];st='think';tm=.6}}
   loop(now)}
  const f=sets.map(s=>s[0]),z=f.filter(x=>x<=1).length;
- return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),syn:S?Object.keys(S.syn).length:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完/)&&S.tg.every(t=>t.lit||t.k==='bad'):0,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
+ return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完/)&&S.tg.every(t=>t.lit||t.k==='bad'):0,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
 """
 PAGE = next((a for a in sys.argv if a.endswith('.html')), '/tmp/vortex-test/claude.html')
 async def page(b):
@@ -84,6 +85,6 @@ async def main():
                     r = await pg.evaluate("o=>__sim(o)", dict(good=good, act=skills[k % 12] if good else 'eye', xp=1600 if good else 100, seed=k*991+7, cap=31)); rs.append(r)
                     if good and 'v' in sys.argv: print('  ', skills[k%12], {x: r[x] for x in ('stage','score','avg','one','syn','late')}, flush=True)
                 m = lambda x: sorted(r[x] for r in rs)[len(rs)//2]
-                print('高手' if good else '一般', '關數', sorted(r['stage'] for r in rs), '中位分數', m('score'), '每組甩數', m('avg'), '一甩清場比例', m('one'), '秒數', m('sec'), '組合', m('syn'), {r['err'] for r in rs}, flush=True)
+                print('高手' if good else '一般', '關數', sorted(r['stage'] for r in rs), '中位分數', m('score'), '每組甩數', m('avg'), '一甩清場比例', m('one'), '秒數', m('sec'), '組合', m('syn'), '完美率', m('pf'), {r['err'] for r in rs}, flush=True)
         print('JS 錯誤', errs); await b.close()
 asyncio.run(main())
