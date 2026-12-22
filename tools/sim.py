@@ -28,7 +28,7 @@ window.__sim=(o)=>{
   if(S.wave>=o.cap)break;
   tm-=dt;const un=S.tg.filter(t=>!t.lit&&t.k!=='bad'&&!t.sh);
   if(st==='think'&&tm<=0&&S.drop<.1){
-    const g=un.filter(t=>t.rope),b=un.filter(t=>t.bub);
+    const g=S.tg.filter(t=>!t.lit&&(t.rope||(t.k==='bad'&&(o.good||R()<.5)))),b=un.filter(t=>t.bub);
     if(b.length&&typeof pop==='function'){const t=b[0];pop(t.x,t.y);tm=.28;loop(now);continue}
     if(g.length&&typeof blade==='function'){const t=g[0];const m=g.filter(u=>Math.abs(u.y-t.y)<30);const xs=m.map(u=>u.x);strokeN=0;blade(Math.min(...xs)-30,t.y,Math.max(...xs)+30,t.y);tm=.45;loop(now);continue}
     if(S.en>=1&&un.length>3&&R()<.8){const t=un[Math.floor(R()*un.length)];const need=act==='rain'||act==='vac';cast(need?200:t.x,need?480:t.y);tm=.35;loop(now);continue}
