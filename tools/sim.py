@@ -1,0 +1,89 @@
+"""模擬玩家：用虛擬時鐘快速跑很多局，量平衡。先跑 harness.py。
+用法：python3 tools/sim.py            無限模式，一般玩家與高手各 12 局
+      python3 tools/sim.py story      故事 100 關，每關 6 次，列出過關率
+      python3 tools/sim.py measure    故事 100 關，不限時間和甩數，量 [一般秒數, 高手秒數, 一般甩數, 高手甩數] 中位數
+模擬玩家只是近似：會挑天燈多的地方轉、瞄準燈籠密的方向甩（有誤差），不等於真人。"""
+import asyncio, sys, json
+from playwright.async_api import async_playwright
+CLOCK = """(()=>{let t=1000,id=0,q=[];performance.now=()=>t;window.requestAnimationFrame=()=>0;
+window.setTimeout=(f,d=0)=>{q.push({id:++id,at:t+d,f});return id};window.clearTimeout=i=>{q=q.filter(x=>x.id!==i)};window.setInterval=()=>0;
+window.__clr=()=>{q=[]};window.__adv=ms=>{t+=ms;const r=q.filter(x=>x.at<=t);q=q.filter(x=>x.at>t);r.forEach(x=>{try{x.f()}catch(e){window.__err=String(e)}});return t}})()"""
+SIM = r"""
+render=()=>{};window.AudioContext=window.webkitAudioContext=undefined;SET.lite=1;SET.liteAsked=1;
+window.__sim=(o)=>{
+ __clr();document.getElementById('stT').textContent='';DLG=null;
+ act=o.act;SKX={[act]:o.xp};found=Object.fromEntries(NORM.map(x=>[x.id,1]));Math.random=mk(o.seed);
+ if(o.story){STQ={ch:o.story[0],st:o.story[1]};begin('story')}else begin('free');
+ const sg=o.good?.07:.2,think=o.good?.25:.5,R=()=>Math.random(),gs=()=>(R()+R()+R()-1.5)*1.6;
+ let st='think',tm=think,a=0,cx=200,cy=480,dir=1,sets=[],fl=0,key='',flT=0,t0=0,n=0,FL=0,playN=0;
+ const PREF=['pierce','frag','supply','glass','split','firework','big','mag','wind','cool'];
+ while(n++<60*60*15){
+  const now=__adv(1000/60),dt=1/60;
+  if(mode==='pick'){const bs=[...document.querySelectorAll('#picks button')];let b=bs[Math.floor(R()*bs.length)];if(o.good)b=bs.slice().sort((p,q)=>{const s=e=>{const i=PREF.indexOf(e.dataset.id);return i<0?99:i};return s(p)-s(q)})[0];b.click();st='think';tm=think;down=false;continue}
+  if(mode!=='play')break;
+  if(o.measure){S.time=59;S.flLeft=null}
+  playN++;const boss=S.tg.some(t=>t.k==='boss'),k=S.wave+'-'+(S.sub||0);
+  if(k!==key){if(key&&!wasB)sets.push([fl,flT]);key=k;fl=0;flT=0}
+  var wasB=boss;flT+=dt;
+  if(S.wave>=o.cap)break;
+  tm-=dt;const un=S.tg.filter(t=>!t.lit&&t.k!=='bad'&&!t.sh);
+  if(st==='think'&&tm<=0&&S.drop<.1){
+    const g=un.filter(t=>t.rope),b=un.filter(t=>t.bub);
+    if(b.length&&typeof pop==='function'){const t=b[0];pop(t.x,t.y);tm=.28;loop(now);continue}
+    if(g.length&&typeof blade==='function'){const t=g[0];const m=g.filter(u=>Math.abs(u.y-t.y)<30);const xs=m.map(u=>u.x);strokeN=0;blade(Math.min(...xs)-30,t.y,Math.max(...xs)+30,t.y);tm=.45;loop(now);continue}
+    if(S.en>=1&&un.length>3&&R()<.8){const t=un[Math.floor(R()*un.length)];const need=act==='rain'||act==='vac';cast(need?200:t.x,need?480:t.y);tm=.35;loop(now);continue}
+    if(S.L.length>=Math.min(o.good?6:4,S.L.length||9)&&S.L.length&&un.length){
+      const ice=un.filter(t=>t.k==='ice'||t.bt==='ice').length;dir=!U('dual')&&ice&&(o.good||ice>un.length*.4)?-1:1;
+      let best=null,bs=-1;for(const l of S.L){const c=S.L.filter(m=>Math.hypot(m.x-l.x,m.y-l.y)<130).length;if(c>bs){bs=c;best=l}}cx=Math.max(80,Math.min(320,best.x));cy=best.y;a=R()*6;st='spin';tm=2.2;down=true;pts=[];V.x=cx;V.y=cy}
+    else tm=.1}
+  if(st==='spin'){a+=dir*13*dt;pts.push({x:cx+62*Math.cos(a),y:cy+62*Math.sin(a),t:now});
+    const c=S.L.filter(caught).length;
+    if(V.heat>(o.good?.75:.6+R()*.42)||(V.s>.6&&c>=(o.good?.75:.5)*S.L.length)||tm<=(o.good?.9:.7)){
+      const ok=un.filter(t=>!t.rope&&!t.bub&&((t.k==='ice'||t.bt==='ice')?dir<0||U('dual'):1));let tg=null,b=-1;
+      for(const t of ok){const A=Math.atan2(t.y-V.y,t.x-V.x);let s=0;for(const u of ok){let d=Math.abs(Math.atan2(u.y-V.y,u.x-V.x)-A);if(d<.45)s+=u.k==='boom'?2:1}if(t.k==='boss')s+=6;s+=R()*1.5;if(s>b){b=s;tg=t}}
+      if(!tg){down=false;pts=[];V.s=0;st='think';tm=.2}
+      else{const A=Math.atan2(tg.y-V.y,tg.x-V.x)+gs()*sg;vx0={x:Math.cos(A),y:Math.sin(A)};const f0=S.F.length;if(c){fl++;FL++}down=false;fling();pts=[];st='think';tm=think+(o.good?.15:.3)}}
+    if(V.cool>0){down=false;pts=[];st='think';tm=.6}}
+  loop(now)}
+ const f=sets.map(s=>s[0]),z=f.filter(x=>x<=1).length;
+ return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),syn:S?Object.keys(S.syn).length:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完/)&&S.tg.every(t=>t.lit||t.k==='bad'):0,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
+"""
+PAGE = next((a for a in sys.argv if a.endswith('.html')), '/tmp/vortex-test/claude.html')
+async def page(b):
+    pg = await b.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.add_init_script(CLOCK)
+    await pg.goto('file://'+PAGE)
+    await pg.evaluate("s=>__x(s)", SIM)
+    return pg, errs
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); pg, errs = await page(b)
+        if 'measure' in sys.argv:
+            out = {}
+            for c in range(10):
+                for i in range(10):
+                    r = [await pg.evaluate("o=>__sim(o)", dict(measure=1, story=[c, i], good=k % 2, act='eye', xp=300, seed=k*77+c*10+i+1, cap=99)) for k in range(22)]
+                    med = lambda g, x: sorted(q[x] for q in r[g::2])[5]
+                    out[f'{c}-{i}'] = [med(0,'secs'), med(1,'secs'), med(0,'fl'), med(1,'fl')]
+                print(c+1, [out[f'{c}-{i}'] for i in range(10)], flush=True)
+            json.dump(out, open('/tmp/measure.json','w'))
+        elif 'story' in sys.argv:
+            for c in range(10):
+                row = []
+                for i in range(10):
+                    r = [await pg.evaluate("o=>__sim(o)", dict(story=[c, i], good=k % 2, act='eye', xp=300, seed=k*77+c*10+i+1, cap=99)) for k in range(12)]
+                    a=sum(x['win'] for x in r[0::2]); g=sum(x['win'] for x in r[1::2])
+                    row.append(f"{i+1}:{a}/{g}")
+                print('章', c+1, '一般/高手 各6次過關', ' '.join(row), flush=True)
+        else:
+            skills = ['eye', 'bolt', 'blaze', 'chain', 'laser', 'vac', 'mirror', 'magnet', 'storm', 'fire', 'midas', 'rain']
+            for good in (0, 1):
+                rs = []
+                for k in range(24):
+                    r = await pg.evaluate("o=>__sim(o)", dict(good=good, act=skills[k % 12] if good else 'eye', xp=1600 if good else 100, seed=k*991+7, cap=31)); rs.append(r)
+                    if good and 'v' in sys.argv: print('  ', skills[k%12], {x: r[x] for x in ('stage','score','avg','one','syn','late')}, flush=True)
+                m = lambda x: sorted(r[x] for r in rs)[len(rs)//2]
+                print('高手' if good else '一般', '關數', sorted(r['stage'] for r in rs), '中位分數', m('score'), '每組甩數', m('avg'), '一甩清場比例', m('one'), '秒數', m('sec'), '組合', m('syn'), {r['err'] for r in rs}, flush=True)
+        print('JS 錯誤', errs); await b.close()
+asyncio.run(main())

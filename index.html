@@ -180,7 +180,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 <div class="stage">
   <div class="dlgw" id="dlgw"><button class="dlgSkip" id="dlgSkip">跳過劇情</button><div class="dlg"><img id="dlgP" alt=""><div class="bx"><b id="dlgN"></b><p id="dlgT"></p><small>點一下繼續 ▸</small></div></div></div>
   <canvas id="cv" aria-label="遊戲畫面：手指畫圈颳起龍捲風，放開把天燈甩出去"></canvas>
-  <div class="hud"><div><small>分數</small><b id="sc">0</b></div><div class="t"><small id="wv">第 1 波</small><b id="tm">60</b></div><div class="r"><small id="bl">最高</small><b id="bs">0</b></div></div>
+  <div class="hud"><div><small>分數</small><b id="sc">0</b></div><div class="t"><small id="wv">第 1 關</small><b id="tm">60</b></div><div class="r"><small id="bl">最高</small><b id="bs">0</b></div></div>
   <div class="vsbar" id="vsbar"></div>
   <button class="pbtn" id="pauseBtn" aria-label="暫停" style="display:none">暫停</button>
   <div class="tip" id="tip"></div>
@@ -189,11 +189,11 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
   <div class="ov on" id="start"><div class="card">
     <h1>畫圈颳颱風</h1>
     <span class="theme" id="themeTag"></span>
-    <p>手指一直畫圈吸天燈，放開就甩出去打亮燈籠。</p>
+    <p>畫圈吸天燈，放開甩出去打亮燈籠。<br>劃一下砍斷繩子，點一下戳破泡泡。</p>
     <div class="codein" style="margin-top:4px"><input id="nick" maxlength="16" placeholder="你的暱稱" aria-label="暱稱" style="width:12em;letter-spacing:0;font-size:16px"></div>
     <button class="sec skbtn" id="goSkill"></button>
     <div class="modes">
-      <button class="pri" id="goTut" style="display:none">新手教學（30 秒）<small>第一次玩先走一遍</small></button>
+      <button class="pri" id="goTut" style="display:none">新手教學（1 分鐘）<small>第一次玩先走一遍</small></button>
       <button class="pri" id="goDaily">每日挑戰<small id="dInfo"></small></button>
       <button class="sec" id="goStory">故事模式<small id="stInfo"></small></button>
       <div class="duo">
@@ -393,19 +393,19 @@ const CARDS=[
  {id:'big',n:'大颱風',d:'吸入範圍變大一圈',c:'#5b8def',i:'大'},
  {id:'mag',n:'強力磁吸',d:'遠處的天燈也會被拉過來',c:'#5b8def',i:'吸'},
  {id:'cool',n:'散熱',d:'失控的速度慢三成',c:'#3aa8a0',i:'涼'},
- {id:'pierce',n:'穿甲',d:'打厚燈籠時天燈不會碎，而且每盞天燈多穿 2 盞燈籠',c:'#d7343a',i:'穿',once:1},
+ {id:'pierce',n:'穿甲',d:'打厚燈籠時天燈不會碎，而且每盞天燈多穿 1 盞燈籠',c:'#d7343a',i:'穿',once:1},
  {id:'blast',n:'失控爆破',d:'失控不扣時間，改成把天燈往四周炸出去',c:'#d7343a',i:'爆',once:1},
  {id:'split',n:'分燈',d:'每點亮一盞燈籠，有機率再掉下一盞天燈（畫面上天燈太多時不會掉）',c:'#e0a313',i:'分'},
  {id:'wind',n:'強風',d:'甩得更快、散得更窄，更好瞄準',c:'#3aa8a0',i:'風'},
  {id:'shield',n:'護符',d:'下兩次落空不扣時間，也不斷連中',c:'#8a5cc4',i:'符'},
  {id:'dual',n:'冰火同源',d:'冷風也吃顏色加倍，暖風也能打冰燈籠',c:'#8a5cc4',i:'雙',once:1},
- {id:'supply',n:'天燈補給',d:'畫面上同時多 2 盞天燈',c:'#e0a313',i:'補'},
+ {id:'supply',n:'天燈補給',d:'畫面上同時多 1 盞天燈',c:'#e0a313',i:'補'},
  {id:'firework',n:'鞭炮大師',d:'鞭炮爆炸範圍更大，鞭炮也稍微變多（有上限）',c:'#d7343a',i:'炮'},
- {id:'time',n:'加時',d:'立刻多 8 秒',c:'#3aa8a0',i:'時'},
- {id:'frag',n:'分裂彈',d:'天燈點亮燈籠後分裂成 2 盞（每盞只分一次）',c:'#e0a313',i:'裂',once:1},
+ {id:'time',n:'加時',d:'立刻多 5 秒',c:'#3aa8a0',i:'時'},
+ {id:'frag',n:'分裂彈',d:'天燈點亮燈籠後多分出 1 盞（每盞只分一次）',c:'#e0a313',i:'裂',once:1},
  {id:'burn',n:'燃燒彈',d:'打中燈籠王會灼燒 3 秒，每 0.5 秒扣 1 血（不會直接燒死）',c:'#d7343a',i:'燃',once:1},
  {id:'gamble',n:'孤注一擲',d:'所有分數 ×1.4。代價：落空、失控扣 4 秒，黑燈籠扣 2 秒',c:'#4a2a5a',i:'賭',once:1,risk:1},
- {id:'glass',n:'玻璃大砲',d:'每盞天燈多穿 2 盞燈籠。代價：龍捲風吸入範圍變小',c:'#4a2a5a',i:'砲',once:1,risk:1},
+ {id:'glass',n:'玻璃大砲',d:'每盞天燈多穿 1 盞燈籠。代價：龍捲風吸入範圍變小',c:'#4a2a5a',i:'砲',once:1,risk:1},
  {id:'greed',n:'貪心',d:'每清完一組多 +3 秒。代價：熱度累積快 40%，更容易失控',c:'#4a2a5a',i:'貪',once:1,risk:1}];
 const gM=()=>(U('gamble')?1.4:1)*(EV('meteor')?2:1)*(S&&S.surge>0?1.5:1),PEN=()=>U('gamble')?4:2;
 const CN=Object.fromEntries(CARDS.map(c=>[c.id,c]));
@@ -418,13 +418,13 @@ const SYN=[
  {id:'cycle',a:'dual',b:'cool',n:'冰火循環',d:'暖風冷風一切換，熱度直接歸零'},
  {id:'swirl',a:'big',b:'supply',n:'天燈漩渦',d:'一次吸到 8 盞以上，甩出去全部算純色'},
  {id:'warhead',a:'pierce',b:'firework',n:'爆破彈頭',d:'打中厚燈籠時直接爆開，炸亮周圍的燈籠'},
- {id:'gale',a:'wind',b:'shield',n:'疾風護盾',d:'連中 5 次以上時，每點亮一盞 +0.2 秒'},
+ {id:'gale',a:'wind',b:'shield',n:'疾風護盾',d:'連中 5 次以上時，每點亮一盞 +0.05 秒'},
  {id:'aurora',a:'mag',b:'dual',n:'極光',d:'冷風打紅、金燈籠也算同色'},
  {id:'coolblast',a:'cool',b:'blast',n:'冷卻爆破',d:'失控時放出衝擊波，點亮最近的 3 盞燈籠，而且很快就能再轉'},
- {id:'twin',a:'time',b:'split',n:'時光分身',d:'每次分燈掉下天燈就 +0.5 秒'},
+ {id:'twin',a:'time',b:'split',n:'時光分身',d:'每次分燈掉下天燈就 +0.2 秒'},
  {id:'galaxy',a:'big',b:'mag',c:'supply',leg:1,need:4,n:'天燈銀河',d:'畫面天燈上限 +3，龍捲風範圍再大一圈'},
  {id:'meteor',a:'pierce',b:'wind',c:'firework',leg:1,need:8,n:'流星雨',d:'甩出 6 盞以上時，天上落下 2 顆流星隨機點亮燈籠（3 秒一次）'},
- {id:'eternal',a:'shield',b:'time',c:'cool',leg:1,need:12,n:'永恆之風',d:'剩不到 10 秒時，落空和失控都不扣時間，每次命中再 +0.5 秒'}];
+ {id:'eternal',a:'shield',b:'time',c:'cool',leg:1,need:12,n:'永恆之風',d:'剩不到 10 秒時，落空和失控都不扣時間，每次命中再 +0.1 秒'}];
 const BOSS=[
  {id:'king',n:'燈籠王',ch:'王',tip:'會吐出雷雲',c:['#ffcf7a','#c8282e','#5a0f18']},
  {id:'rabbit',n:'月兔燈',ch:'',tip:'會瞬間移動，看準落點',c:['#ffffff','#f1e4ef','#a58cb3']},
@@ -447,18 +447,18 @@ let found=store.get('vortex_syn',{});const fc=()=>NORM.filter(x=>found[x.id]).le
 const ACT={
  eye:{n:'颱風眼',d:'時間變慢 4 秒，慢慢瞄準',l3:'慢動作延長到 5.5 秒',l5:'慢動作期間熱度完全不累積'},
  vac:{n:'吸塵龍捲',d:'在點的位置把全場天燈吸過來，再往上甩',l3:'吸取時間延長',l5:'甩出去的天燈全部算純色'},
- bolt:{n:'落雷',d:'點哪一直排，那排燈籠全亮（燈籠王扣 6 格血）',l3:'雷擊範圍變寬',l5:'再劈出一道雷，打旁邊那一排'},
- fire:{n:'鞭炮連發',d:'把點的位置附近 5 盞燈籠變成鞭炮，打一個炸一片',l3:'變成鞭炮的燈籠增加到 7 盞',l5:'其中 2 個立刻引爆'},
+ bolt:{n:'落雷',d:'點哪一直排，那排燈籠扣 2 層、震斷繩子（燈籠王扣 6 格血）',l3:'雷擊範圍變寬',l5:'再劈出一道雷，打旁邊那一排（只扣 1 層）'},
+ fire:{n:'鞭炮連發',d:'把點的位置附近 3 盞燈籠變成鞭炮，打一個炸一片',l3:'變成鞭炮的燈籠增加到 4 盞',l5:'其中 1 個立刻引爆'},
  frost:{n:'冰封',d:'7 秒內雷雲消失、燈籠停止晃動',l3:'冰封延長到 9 秒',l5:'冰封期間暖風也能打冰燈籠'},
- rain:{n:'天燈雨',d:'在點的位置一口氣落下 8 盞天燈',l3:'落下 11 盞天燈',l5:'落下的天燈全是金色'},
+ rain:{n:'天燈雨',d:'在點的位置一口氣落下 6 盞天燈',l3:'落下 8 盞天燈',l5:'落下的天燈全是金色'},
  mirror:{n:'鏡像風',d:'下一次甩出時，一半的天燈在左右對稱的位置多出分身（分身分數減半、只能點亮 1 盞）',l3:'分身可以點亮 2 盞',l5:'分身分數不再減半'},
  midas:{n:'金手指',d:'4 秒內每一次命中都算同色',l3:'持續 5.5 秒',l5:'期間連中數加倍累積'},
  rewind:{n:'時光倒流',d:'立刻 +6 秒，熱度歸零',l3:'改成 +8 秒',l5:'同時把雷雲全部吹散'},
- magnet:{n:'追蹤磁暴',d:'3 秒內甩出去的天燈會自己轉彎追燈籠',l3:'持續 4.5 秒',l5:'追蹤的天燈打厚燈籠不會碎'},
+ magnet:{n:'追蹤磁暴',d:'2.2 秒內甩出去的天燈會自己轉彎追燈籠（每盞最多點亮 2 盞）',l3:'持續 3 秒',l5:'追蹤的天燈打厚燈籠不會碎'},
  storm:{n:'超級颶風',d:'5 秒內龍捲風不會失控，吸入範圍變大',l3:'持續 6.5 秒',l5:'期間全場天燈都會被吸過來'},
- chain:{n:'連鎖閃電',d:'從點的位置放電，跳到最近的 5 盞燈籠全部點亮（厚燈籠扣 1 層）',l3:'跳躍增加到 7 盞',l5:'厚燈籠直接點亮，碰到燈籠王每跳扣 3 血'},
+ chain:{n:'連鎖閃電',d:'從點的位置放電，跳到最近的 4 盞燈籠點亮（厚燈籠扣 1 層，可以震斷繩子）',l3:'跳躍增加到 6 盞',l5:'厚燈籠改扣 2 層，碰到燈籠王每跳扣 3 血'},
  blaze:{n:'烈焰天燈',d:'5 秒內甩出的天燈帶火，點亮時順便點燃旁邊 1 盞',l3:'持續 7 秒',l5:'每次順便點燃 2 盞'},
- laser:{n:'雷射光束',d:'下一次甩出時，吸住的天燈變成一道直線雷射，整條線全亮、穿透厚燈籠，燈籠王扣 8 血',l3:'光束變粗',l5:'燈籠王改扣 16 血'}};
+ laser:{n:'雷射光束',d:'下一次甩出時，吸住的天燈變成一道直線雷射，整條線扣 2 層、震斷繩子，燈籠王扣 8 血',l3:'光束變粗',l5:'燈籠王改扣 16 血'}};
 let SKX=store.get('vortex_skx',{});
 const LVX=[0,100,300,700,1500,2500,4000,6000,8500,11500];
 function skLv(k){const x=SKX[k]||0;let l=1;while(l<LVX.length&&x>=LVX[l])l++;if(l===LVX.length)l+=Math.floor((x-LVX[LVX.length-1])/4000);return Math.min(26,l)}
@@ -473,55 +473,59 @@ let rec=store.get('vortex_rec',{}),bossK=store.get('vortex_bossk',0);
 const RQ=(k,n,t)=>({t,ok:()=>(rec[k]||0)>=n,prog:()=>`最佳 ${rec[k]||0}/${n}`});
 const CT=(get,n,t)=>({t,ok:()=>get()>=n,prog:()=>`${Math.min(get(),n)}/${n}`});
 const LOCK={eye:null,
- rewind:{t:'完成 3 天的每日挑戰',ok:()=>store.get('vortex_days',[]).length>=3,prog:()=>`${Math.min(store.get('vortex_days',[]).length,3)}/3 天`},
- rain:RQ('wave',8,'單局打到第 8 波'),
- frost:CT(()=>iceT,150,'累積點亮 150 盞冰燈籠'),
- bolt:CT(()=>total,1500,'累積點亮 1500 盞燈籠'),
- fire:CT(()=>boomT,150,'累積引爆 150 個鞭炮'),
- vac:CT(()=>bossK,5,'累積打倒 5 隻燈籠王'),
- midas:RQ('streak',15,'單局連續命中 15 次'),
+ rewind:{t:'完成 5 天的每日挑戰',ok:()=>store.get('vortex_days',[]).length>=5,prog:()=>`${Math.min(store.get('vortex_days',[]).length,5)}/5 天`},
+ rain:RQ('wave',8,'單局打到第 8 關'),
+ frost:CT(()=>iceT,300,'累積點亮 300 盞冰燈籠'),
+ bolt:CT(()=>total,4000,'累積點亮 4000 盞燈籠'),
+ fire:CT(()=>boomT,300,'累積引爆 300 個鞭炮'),
+ vac:CT(()=>bossK,10,'累積打倒 10 隻燈籠王'),
+ midas:RQ('streak',20,'單局連續命中 20 次'),
  mirror:RQ('fling',12,'一次甩出 12 盞天燈'),
  storm:RQ('syn',3,'單局湊出 3 個隱藏組合'),
  magnet:RQ('score',25000,'單局拿到 25000 分'),
- blaze:CT(()=>total,600,'累積點亮 600 盞燈籠'),chain:CT(()=>bossK,10,'累積打倒 10 隻燈籠王'),laser:RQ('wave',20,'單局打到第 20 波')};
+ blaze:CT(()=>total,1500,'累積點亮 1500 盞燈籠'),chain:CT(()=>bossK,25,'累積打倒 25 隻燈籠王'),laser:RQ('wave',20,'單局打到第 20 關')};
 const TIER={eye:'入門',rewind:'普通',rain:'普通',frost:'普通',blaze:'普通',bolt:'強力',fire:'強力',vac:'強力',chain:'強力',midas:'傳說',mirror:'傳說',storm:'傳說',laser:'傳說',magnet:'傳說'};
-const open=k=>!LOCK[k]||LOCK[k].ok();
+const SKO={};for(const k in LOCK)if(store.get('vortex_sk_'+k,0))SKO[k]=1;
+if(!store.get('vortex_mig35',0)){ // 3.5 提高門檻前，已經達到舊條件的技能保留
+  const o={rewind:store.get('vortex_days',[]).length>=3,rain:rec.wave>=8,frost:iceT>=150,bolt:total>=1500,fire:boomT>=150,vac:bossK>=5,midas:rec.streak>=15,mirror:rec.fling>=12,storm:rec.syn>=3,magnet:rec.score>=25000,blaze:total>=600,chain:bossK>=10,laser:rec.wave>=20};
+  for(const k in o)if(o[k]){SKO[k]=1;store.set('vortex_sk_'+k,1)}store.set('vortex_mig35',1)}
+const open=k=>!LOCK[k]||!!SKO[k]||LOCK[k].ok();
 let act=store.get('vortex_act','eye');
 const SKIN={def:{n:'經典款'},star:{n:'星星款',sh:'star'},heart:{n:'愛心款',sh:'heart'},moon:{n:'月亮款',sh:'moon'},boba:{n:'珍奶款',sh:'boba'},bao:{n:'小籠包款',sh:'bao'},zong:{n:'肉粽款',sh:'zong'},chick:{n:'雞排款',sh:'chick'},cake:{n:'鳳梨酥款',sh:'cake'},dog:{n:'柴犬款',sh:'dog'},cat:{n:'橘貓款',sh:'cat'},leo:{n:'石虎款',sh:'cat',spots:1},bear:{n:'台灣黑熊款',sh:'bear'},goat:{n:'羊年款',ch:'羊'},ice:{n:'冰晶款'},gold:{n:'金箔款'},yuan:{n:'湯圓款'},fire:{n:'煙火款'},fu:{n:'福字款',ch:'福'},wind:{n:'風神款',ch:'風'},mochi:{n:'麻糬款',sh:'bao'},dragon:{n:'龍年款',ch:'龍'},snow:{n:'雪花款',ch:'雪'},horse:{n:'駿馬款',ch:'馬'},cai:{n:'招財款',ch:'財'},xi:{n:'雙喜款',ch:'囍'},an:{n:'平安款',ch:'安'},lei:{n:'雷霆款',ch:'雷'},shi:{n:'醒獅款',ch:'獅'}};
 const ACH=[
  {id:'tut',n:'出師',d:'完成新手教學',sk:'fu'},
- {id:'fling10',n:'一甩十盞',d:'一次甩出 10 盞天燈',sk:'goat'},
+ {id:'fling10',n:'一甩十盞',d:'一次甩出 12 盞天燈',sk:'goat'},
  {id:'coldboss',n:'冰封燈籠王',d:'用冷風打出燈籠王的最後一擊',sk:'ice'},
- {id:'streak8',n:'百發百中',d:'連續命中 8 次',sk:'gold'},
- {id:'combo',n:'組合大師',d:'湊出任一個隱藏能力組合',sk:'yuan'},
- {id:'s3000',n:'颱風之王',d:'單局拿到 3000 分',sk:'fire'},
- {id:'wave6',n:'越颳越遠',d:'單局打到第 6 波',sk:'boba'},
- {id:'boss1',n:'燈籠王剋星',d:'打倒燈籠王',sk:'bao'},
- {id:'days3',n:'每日報到',d:'完成 3 天的每日挑戰',sk:'zong'},
- {id:'cast10',n:'大絕招',d:'一次主動技能點亮 10 盞燈籠',sk:'chick'},
- {id:'pure8',n:'純色控',d:'一次甩出 8 盞同色天燈',sk:'cake'},
- {id:'vswin',n:'好友剋星',d:'贏一場好友對戰',sk:'dog'},
- {id:'combo2',n:'雙重組合',d:'同一局湊出 2 個隱藏組合',sk:'cat'},
- {id:'ice15',n:'寒流來襲',d:'單局點亮 15 盞冰燈籠',sk:'leo'},
- {id:'s5000',n:'超級颱風王',d:'單局拿到 5000 分',sk:'bear'},
- {id:'m3',n:'任務新手',d:'累積完成 3 個每日任務',sk:'star'},
- {id:'m10',n:'任務達人',d:'累積完成 10 個每日任務',sk:'heart'},
- {id:'m25',n:'任務大師',d:'累積完成 25 個每日任務',sk:'moon'},
- {id:'story1',n:'燈籠王的心事',d:'故事模式通關第 1 章',sk:'wind'},
- {id:'story2',n:'冰涼麻糬',d:'故事模式通關第 2 章',sk:'mochi'},
- {id:'story3',n:'舞龍收工',d:'故事模式通關第 3 章',sk:'dragon'},
- {id:'story4',n:'火鍋宴會',d:'故事模式通關第 4 章',sk:'snow'},
- {id:'story5',n:'馬是畫的',d:'故事模式通關第 5 章',sk:'horse'},
- {id:'story6',n:'免費情報',d:'故事模式通關第 6 章',sk:'cai'},
- {id:'story7',n:'一人一個蝴蝶結',d:'故事模式通關第 7 章',sk:'xi'},
- {id:'story8',n:'媽媽的叮嚀',d:'故事模式通關第 8 章',sk:'an'},
- {id:'story9',n:'戴上眼罩',d:'故事模式通關第 9 章',sk:'lei'},
- {id:'story10',n:'大家都是主燈',d:'故事模式全部通關',sk:'shi'}];
+ {id:'streak8',n:'百發百中',d:'單局連續命中 20 次',sk:'gold'},
+ {id:'combo',n:'組合大師',d:'累積發現 5 種能力組合',sk:'yuan'},
+ {id:'s3000',n:'颱風之王',d:'單局拿到 20000 分',sk:'fire'},
+ {id:'wave6',n:'越颳越遠',d:'單局打到第 10 關',sk:'boba'},
+ {id:'boss1',n:'燈籠王剋星',d:'累積打倒 10 隻燈籠王',sk:'bao'},
+ {id:'days3',n:'每日報到',d:'完成 7 天的每日挑戰',sk:'zong'},
+ {id:'cast10',n:'大絕招',d:'一次主動技能點亮 15 盞燈籠',sk:'chick'},
+ {id:'pure8',n:'純色控',d:'一次甩出 9 盞同色天燈',sk:'cake'},
+ {id:'vswin',n:'好友剋星',d:'累積贏 3 場好友對戰',sk:'dog'},
+ {id:'combo2',n:'雙重組合',d:'同一局啟動 3 個組合',sk:'cat'},
+ {id:'ice15',n:'寒流來襲',d:'單局點亮 40 盞冰燈籠',sk:'leo'},
+ {id:'s5000',n:'超級颱風王',d:'單局拿到 60000 分',sk:'bear'},
+ {id:'m3',n:'任務新手',d:'累積完成 7 個每日任務',sk:'star'},
+ {id:'m10',n:'任務達人',d:'累積完成 20 個每日任務',sk:'heart'},
+ {id:'m25',n:'任務大師',d:'累積完成 50 個每日任務',sk:'moon'},
+ {id:'story1',n:'燈籠王的心事',d:'故事第 1 章通關，而且拿到 20 顆星',sk:'wind'},
+ {id:'story2',n:'冰涼麻糬',d:'故事第 2 章通關，而且拿到 20 顆星',sk:'mochi'},
+ {id:'story3',n:'舞龍收工',d:'故事第 3 章通關，而且拿到 20 顆星',sk:'dragon'},
+ {id:'story4',n:'火鍋宴會',d:'故事第 4 章通關，而且拿到 20 顆星',sk:'snow'},
+ {id:'story5',n:'馬是畫的',d:'故事第 5 章通關，而且拿到 20 顆星',sk:'horse'},
+ {id:'story6',n:'免費情報',d:'故事第 6 章通關，而且拿到 20 顆星',sk:'cai'},
+ {id:'story7',n:'一人一個蝴蝶結',d:'故事第 7 章通關，而且拿到 20 顆星',sk:'xi'},
+ {id:'story8',n:'媽媽的叮嚀',d:'故事第 8 章通關，而且拿到 20 顆星',sk:'an'},
+ {id:'story9',n:'戴上眼罩',d:'故事第 9 章通關，而且拿到 20 顆星',sk:'lei'},
+ {id:'story10',n:'大家都是主燈',d:'故事第 10 章通關，而且拿到 20 顆星',sk:'shi'}];
 /* ---------- daily missions ---------- */
 const wkId=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getFullYear()*10000+(x.getMonth()+1)*100+x.getDate()};
 const MT=[
  {id:'ice',n:k=>`今天點亮 ${k} 盞冰燈籠`,ks:[15,25,40]},
- {id:'wave',n:k=>`單局打到第 ${k} 波`,ks:[4,5,7]},
+ {id:'wave',n:k=>`單局打到第 ${k} 關`,ks:[4,5,7]},
  {id:'fling',n:k=>`一次甩出 ${k} 盞天燈`,ks:[6,8,10]},
  {id:'streak',n:k=>`單局連續命中 ${k} 次`,ks:[5,7,10]},
  {id:'boss',n:k=>`今天打倒 ${k} 隻燈籠王`,ks:[1,2,3]},
@@ -536,11 +540,12 @@ function missions(){const r=mk(today()*7+3),pool=MT.slice(),out=[];for(let i=0;i
 function dm(k,v,isMax){if(!S||S.tut)return;if(DM.d!==today())DM=dmLoad();DM[k]=isMax?Math.max(DM[k]||0,v):(DM[k]||0)+v;
   for(const m of missions())if(!DM.done.includes(m.id)&&(DM[m.id]||0)>=m.k){DM.done.push(m.id);mdone++;store.set('vortex_mdone',mdone);store.set('vortex_dm',DM);
     toast('今日任務完成：'+m.n(m.k));texts.push({x:W/2,y:200,s:'任務完成！',l:1.6,c:'#9ff0c0',big:1});tone(784,.25,'triangle',.12);setTimeout(()=>tone(1046,.3,'triangle',.12),120);
-    if(mdone>=3)ach('m3');if(mdone>=10)ach('m10');if(mdone>=25)ach('m25')}}
+    if(mdone>=7)ach('m3');if(mdone>=20)ach('m10');if(mdone>=50)ach('m25')}}
 function missUI(){if(DM.d!==today())DM=dmLoad();const ms=missions();
   $('mlist').innerHTML=ms.map(m=>{const v=Math.min(DM[m.id]||0,m.k),ok=DM.done.includes(m.id);return`<div><span><b>${ok?'完成　':''}${m.n(m.k)}</b><small>${v} / ${m.k}</small><div class="bar"><i style="width:${v/m.k*100}%"></i></div></span>${ok?'<small style="color:#3aa8a0;font-weight:900">已完成</small>':''}</div>`}).join('');
-  const nx=[[3,'星星款'],[10,'愛心款'],[25,'月亮款']].find(([n])=>mdone<n);$('mnote').textContent=`累積完成 ${mdone} 個任務`+(nx?`，再 ${nx[0]-mdone} 個解鎖「${nx[1]}」`:'，任務造型全部解鎖！')}
+  const nx=[[7,'星星款'],[20,'愛心款'],[50,'月亮款']].find(([n])=>mdone<n);$('mnote').textContent=`累積完成 ${mdone} 個任務`+(nx?`，再 ${nx[0]-mdone} 個解鎖「${nx[1]}」`:'，任務造型全部解鎖！')}
 let got=store.get('vortex_ach',{}),skin=store.get('vortex_skin','def');if(!SKIN[skin])skin='def';if(!ACT[act]||!open(act))act='eye';
+function vsWin(){if(!S||S.vsW)return;S.vsW=1;const n=store.get('vortex_vsw',0)+1;store.set('vortex_vsw',n);if(n>=3)ach('vswin')}
 function ach(id){if(got[id]||S?.tut&&id!=='tut')return;const a=ACH.find(x=>x.id===id);if(!a)return;got[id]=1;store.set('vortex_ach',got);
   toast(`成就解鎖：${a.n}　獲得「${SKIN[a.sk].n}」天燈`);texts.push({x:W/2,y:250,s:'成就解鎖：'+a.n,l:1.8,c:'#ffe08a',big:1});tone(988,.3,'triangle',.12);setTimeout(()=>tone(1318,.4,'triangle',.12),130)}
 
@@ -592,7 +597,7 @@ async function loadBoard(kind){
     const mine=rows.findIndex(x=>x.me);
     note.textContent=champ+(mine>=0?`你目前第 ${mine+1} 名（共 ${num(r.total)} 人）`:(kind!=='all'?'玩一場每日挑戰就會上榜':''))+(kind==='week'?'　每週一重置':'');
     L.innerHTML=rows.map((x,i)=>{const cards=String(x.c||'').split(',').map(c=>CN[c]?.n||(c[0]==='x'?skTag(c):'')).filter(Boolean).join('、');
-      return`<div class="${x.me?'me':''}"><i>${i+1}</i><span>${esc(x.me?'你（'+(x.name||'匿名')+'）':(x.name||'匿名'))}<small>${kind==='day'?`第 ${num(x.w,999)} 波・${esc(cards||'沒拿卡')}`:kind==='week'?'本週每日挑戰最佳':'每日挑戰最佳'}</small></span><b>${num(x.s)}</b></div>`}).join('');
+      return`<div class="${x.me?'me':''}"><i>${i+1}</i><span>${esc(x.me?'你（'+(x.name||'匿名')+'）':(x.name||'匿名'))}<small>${kind==='day'?`第 ${num(x.w,999)} 關・${esc(cards||'沒拿卡')}`:kind==='week'?'本週每日挑戰最佳':'每日挑戰最佳'}</small></span><b>${num(x.s)}</b></div>`}).join('');
   }catch(e){note.textContent='排行榜暫時讀不到，稍後再試'}
 }
 
@@ -627,7 +632,7 @@ function vsBar(){if(!VS||!S||!S.vs||mode!=='play'){$('vsbar').innerHTML='';retur
   $('vsbar').innerHTML=o.map(p=>`<div>${esc(pn(p))}<b>${num(p.sc)}</b>${p.st==='done'?' ✓':''}</div>`).join('')}
 function vsResult(){if(!VS)return;let ps=VS.players.map(p=>({p,s:p.me?S.score:num(p.sc),d:p.me||p.st==='done'}));if(!ps.some(x=>x.p.me))ps.push({p:{me:true},s:S.score,d:true});ps.sort((a,b)=>b.s-a.s);
   $('vsres').innerHTML=ps.map((x,i)=>`<div class="${x.p.me?'me':''}"><i>${i+1}</i><span>${esc(pn(x.p))}<small>${x.d?'完成':'還在颳…'}</small></span><b>${x.s}</b></div>`).join('');
-  if(ps.every(x=>x.d)&&ps.length>1)$('ot').textContent=ps[0].p.me?(ach('vswin'),'你贏了！'):'輸了，再來一場？'}
+  if(ps.every(x=>x.d)&&ps.length>1)$('ot').textContent=ps[0].p.me?(vsWin(),'你贏了！'):'輸了，再來一場？'}
 
 /* ---------- game state ---------- */
 const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
@@ -653,9 +658,9 @@ function begin(kind){
 function spawnL(init,x,y,c){if(S.L.length>=26)return;S.L.push({x:x??30+RL()*340,y:y??(init?BAND-60+RL()*160:H+20),vx:(RL()-.5)*20,vy:init||y!=null?0:-240-(H-640)*1.3,ph:RL()*6,rot:0,c:c||(S.tut&&S.tut.i===3?(RL()<.7?'g':'r'):RL()<.5&&!RU('gold')?'r':'g')})}
 function newWave(){
   const n=S.wave++;S.tg=[];S.cl=[];S.ev=null;S.drop=1;S.waveT=0;S.refill=1.2;S.mods=[];S.sway={a:Math.min(45,12+n*8),sp:(.6+n*.08)*(1+.3*(S.tier||0)),ph:RW()*6};
-  $('wv').textContent=`第 ${n+1} 關`;{const tr=Math.max(0,Math.floor((n+1-21)/10));if(tr>(S.tier||0)){S.tier=tr;const TT=['','燈籠晃得更快、熱度累積更快','雷雲變多又變快','燈籠變得更硬'];texts.push({x:W/2,y:260,s:`風暴等級 ${tr}`,l:2.4,c:'#ff9a9a',big:1});texts.push({x:W/2,y:290,s:TT[tr]||'全部再加強一級',l:2.4,c:'#ffd0d0'});noise(1,80,600,.3);shake=10}}if(n>=5)ach('wave6');dm('wave',n+1,1);
+  $('wv').textContent=`第 ${n+1} 關`;{const tr=Math.max(0,Math.floor((n+1-21)/10));if(tr>(S.tier||0)){S.tier=tr;const TT=['','燈籠晃得更快、熱度累積更快','雷雲變多又變快','燈籠變得更硬'];texts.push({x:W/2,y:260,s:`風暴等級 ${tr}`,l:2.4,c:'#ff9a9a',big:1});texts.push({x:W/2,y:290,s:TT[tr]||'全部再加強一級',l:2.4,c:'#ffd0d0'});noise(1,80,600,.3);shake=10}}if(n>=9)ach('wave6');dm('wave',n+1,1);
   const BE=RU('boss')?3:5;if(n%BE===BE-1){S.subN=0;
-    const B=BOSS.find(b=>b.id===BORD[Math.floor(n/BE)%BORD.length]),hp=Math.round((12+n*4)*(B.id==='ice'?.7:B.id==='horse'?.6:B.id==='mother'?.8:1));
+    const B=BOSS.find(b=>b.id===BORD[Math.floor(n/BE)%BORD.length]),hp=Math.round((12+n*4+Math.max(0,n-9)*3)*(B.id==='ice'?.7:B.id==='horse'?.6:B.id==='mother'?.8:1));
     if(B.id==='twins')[-1,1].forEach(side=>{const h=Math.round(hp*.55);S.tg.push({k:'boss',bt:B.id,side,bx:W/2,by:150,x:W/2,y:150,r:34,hp:h,mhp:h,lit:0,glow:0,ps:150,ts:8})});
     else if(B.id==='dragon')for(let i=5;i>=0;i--){const h=Math.round(hp*(i?.22:.3));S.tg.push({k:'boss',bt:'dragon',seg:i,bx:W/2,by:150,x:W/2,y:150,r:i?24:32,hp:h,mhp:h,lit:0,glow:0,ps:i?50:100,ts:i?2:5})}
     else S.tg.push({k:'boss',bt:B.id,bx:W/2,by:140,x:W/2,y:140,r:B.id==='mother'?48:44,hp,mhp:hp,lit:0,glow:0,spT:2,roar:5});
@@ -675,11 +680,13 @@ function newWave(){
 }
 function buildSet(n){const rows=Math.min(2+Math.floor(n/2),n>=15?6:5);for(let r=0;r<rows;r++)for(let c=0;c<6;c++)S.tg.push(mkT(n,40+c*64+(r%2?16:0),80+r*46));
   const ne=RU('elite')?2:n>=2&&RW()<.5?1:0,cand=S.tg.filter(t=>t.k==='n');for(let i=0;i<ne&&cand.length;i++){const t=cand.splice(Math.floor(RW()*cand.length),1)[0];t.k='elite';t.hp=t.mhp=3+(n>=15?1:0);t.c='g'}}
-function applyMods(){
+function applyMods(){const n=S.wave-1;
   if(MD('iron'))for(const t of S.tg)if(t.k==='n'){t.hp++;t.mhp++}
-  if(MD('bad')){const c=S.tg.filter(t=>t.k==='n');for(let i=0;i<3&&c.length;i++){const t=c.splice(Math.floor(RW()*c.length),1)[0];t.k='bad';t.hp=1;t.mhp=1}}}
+  if(MD('bad')){const c=S.tg.filter(t=>t.k==='n');for(let i=0;i<3&&c.length;i++){const t=c.splice(Math.floor(RW()*c.length),1)[0];t.k='bad';t.hp=1;t.mhp=1}}
+  addGuards(n>=3?Math.min(2+Math.floor((n-3)/4),6):0,n>=6?Math.min(1+Math.floor((n-6)/5),4):0)}
 function wvLabel(){const ms=(S.mods||[]).map(m=>MODS.find(x=>x.id===m).n);$('wv').textContent=`第 ${S.wave} 關`+(S.subN?` ${S.sub}/${S.subN}`:'')+(ms.length?`・${ms.join('＋')}`:'')}
-function nextSet(){S.sub++;for(const f of S.F)burst(f.x,f.y,'#ffe6b0',4);S.F=[];S.tg=[];S.drop=1;S.refill=.8;const w=S.waveT||0,b=Math.round((w<8?5:w<14?4:3)*(RU('rush')?1.5:1))+(U('greed')?3:0);S.waveT=0;S.score+=50;S.time+=b;buildSet(S.wave-1);applyMods();wvLabel();
+const LT=()=>S.wave>25?3:S.wave>20?2:S.wave>15?1:0; // 越後面清場加的時間越少
+function nextSet(){S.sub++;for(const f of S.F)burst(f.x,f.y,'#ffe6b0',4);S.F=[];S.tg=[];S.drop=1;S.refill=.8;const w=S.waveT||0,b=Math.max(2,Math.round((w<8?6:w<14?6:5)*(RU('rush')?1.5:1))-LT())+(U('greed')?3:0);S.waveT=0;S.score+=50;S.time+=b;buildSet(S.wave-1);applyMods();wvLabel();
   texts.push({x:W/2,y:330,s:`第 ${S.sub}/${S.subN} 組！ +50  +${b} 秒`,l:1.4,c:'#fff3b0',big:1});tone(659,.3,'triangle',.12);
 }
 const MODS=[
@@ -690,13 +697,13 @@ const MODS=[
  {id:'gust',n:'側風',d:'下方的天燈會被風吹著跑，比較難吸'}];
 const MD=k=>S.mods&&S.mods.includes(k);
 function mkT(n,bx,by,simple){
-  const r=RW(),boomP=Math.min(.16,.08+U('firework')*.03);
+  const r=RW(),boomP=Math.min(.1,.06+U('firework')*.02);
   if(!simple&&r<boomP)return{k:'boom',bx,by,hp:1,mhp:1,lit:0,glow:0};
   if(n>=1&&r<boomP+(RU('cold')?.44:.22))return{k:'ice',bx,by,hp:1,mhp:1,lit:0,glow:0};
   const hp=!simple&&n>=1&&RW()<Math.min(n>=7?.6:.45,.12+n*.07)?(n>=3&&RW()<.4?3:2)+((S.tier||0)>=3?1:0):1;
   return{k:'n',c:RW()<.5&&!RU('gold')?'r':'g',bx,by,hp,mhp:hp,lit:0,glow:0};
 }
-function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}:s0,off=S.drop*-260;for(const t of S.tg){
+function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}:s0,off=S.drop*-260;{const nl=S.tg.filter(t=>!t.lit&&t.k!=='bad').length;S.calm=(S.calm??1)+((nl<=3?.25:1)-(S.calm??1))*.02}for(const t of S.tg){
   if(t.k==='boss'){t.sh=t.bt==='thunder'&&(T%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
     if(t.bt==='rabbit'){const k=Math.floor(T/2.6);if(t.tk!==k){t.tk=k;if(t.tx!=null)burst(t.x,t.y,'#ffffff',10);t.tx=70+Math.random()*260;t.ty=110+Math.random()*90}t.x+=(t.tx-t.x)*.25;t.y=t.ty+off}
     else if(t.bt==='ingot'){t.x=W/2+Math.sin(T*1.3)*140;t.y=t.by+off+Math.sin(T*2.6)*45}
@@ -708,17 +715,19 @@ function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}
     else if(t.bt==='ice'){t.x=W/2+Math.sin(T*.45)*90;t.y=t.by+off}
     else{t.x=W/2+Math.sin(T*.7)*Math.min(130,60+S.wave*8);t.y=t.by+off+Math.sin(T*1.3)*10}continue}
   if(t.k==='elite'&&!t.lit&&S.frost<=0){t.x=Math.max(26,Math.min(W-26,t.bx+Math.sin(T*1.7+t.bx)*90));t.y=t.by+off+Math.sin(T*2.3+t.bx)*14}
-  else{t.x=Math.max(22,Math.min(W-22,t.bx+Math.sin(T*s.sp+s.ph+t.by*.01)*s.a));t.y=t.by+off}
+  else{t.x=Math.max(22,Math.min(W-22,t.bx+Math.sin(T*s.sp+s.ph+t.by*.01)*s.a*S.calm));t.y=t.by+off}
   if(EV('gather'))t.x=W/2+(t.x-W/2)*.55}}
 
 /* ---------- tutorial ---------- */
 const TUT=[
  {t:'<b>第 1 步</b>　手指放在畫面下半部，<b>一直畫圈</b>，畫快一點，颳出龍捲風',mk:()=>[]},
- {t:'<b>第 2 步</b>　天燈被吸住後，在手指<b>往上移動的瞬間放開</b>，把它們甩上去打亮燈籠',mk:()=>[0,1,2,3,4,5].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:120,hp:1,mhp:1,lit:0,glow:0}))},
- {t:'<b>第 3 步</b>　<b>逆時針</b>畫圈是冷風（龍捲風變藍），只有冷風打得亮<b>冰燈籠</b>',mk:()=>[0,1,2,3].map(c=>({k:'ice',bx:80+c*80,by:130,hp:1,mhp:1,lit:0,glow:0}))},
- {t:'<b>第 4 步</b>　天燈和燈籠<b>同顏色有分數加成</b>。這次多吸金色天燈，打金燈籠',mk:()=>[0,1,2,3,4,5].map(c=>({k:'n',c:'g',bx:40+c*64,by:120,hp:1,mhp:1,lit:0,glow:0}))},
- {t:'<b>第 5 步</b>　轉越久，外圈<b>熱度條</b>越紅，滿了會失控。試著轉到熱度條<b>過半</b>再放手，打中一盞',mk:()=>[0,1,2,3,4,5].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:120,hp:1,mhp:1,lit:0,glow:0}))}];
-function tutStep(i){S.tut.i=i;S.tut.hold=0;S.tg=TUT[i].mk();S.drop=1;S.sway={a:i>=3?20:0,sp:.6,ph:0};const tip=$('tip');tip.innerHTML=TUT[i].t;tip.classList.add('on');$('wv').textContent=`教學 ${i+1}/5`;$('tm').textContent='∞'}
+ {t:'<b>第 2 步</b>　天燈被吸住後，在手指<b>往上移動的瞬間放開</b>，把它們甩上去打亮燈籠',mk:()=>[0,1,2,3,4,5].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0}))},
+ {t:'<b>第 3 步</b>　<b>逆時針</b>畫圈是冷風（龍捲風變藍），只有冷風打得亮<b>冰燈籠</b>',mk:()=>[0,1,2,3].map(c=>({k:'ice',bx:80+c*80,by:235,hp:1,mhp:1,lit:0,glow:0}))},
+ {t:'<b>第 4 步</b>　天燈和燈籠<b>同顏色有分數加成</b>。這次多吸金色天燈，打金燈籠',mk:()=>[0,1,2,3,4,5].map(c=>({k:'n',c:'g',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0}))},
+ {t:'<b>第 5 步</b>　轉越久，外圈<b>熱度條</b>越紅，滿了會失控。試著轉到熱度條<b>過半</b>再放手，打中一盞',mk:()=>[0,1,2,3,4,5].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0}))},
+ {t:'<b>第 6 步</b>　被<b>繩子</b>綁住的燈籠打不動。用手指像刀一樣<b>劃過去</b>，把繩子砍斷',mk:()=>[1,2,3,4].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0,rope:1}))},
+ {t:'<b>第 7 步</b>　包在<b>風泡泡</b>裡的燈籠也打不動。用手指<b>點一下</b>戳破它',mk:()=>[1,4].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0,bub:1}))}];
+function tutStep(i){S.tut.i=i;S.tut.hold=0;S.tg=TUT[i].mk();S.drop=1;S.sway={a:i>=3?20:0,sp:.6,ph:0};const tip=$('tip');tip.innerHTML=TUT[i].t;tip.classList.add('on');$('wv').textContent=`教學 ${i+1}/${TUT.length}`;$('tm').textContent='∞'}
 function tutDone(){S.tut.wait=.9;texts.push({x:W/2,y:330,s:'做得好！',l:1,c:'#ffe08a',big:1});tone(784,.3,'triangle',.12)}
 function tutTick(dt){const t=S.tut;
   if(t.wait>0){t.wait-=dt;if(t.wait<=0){if(t.i<TUT.length-1)tutStep(t.i+1);else tutFinish()}return}
@@ -727,6 +736,8 @@ function tutTick(dt){const t=S.tut;
   else if(t.i===2&&S.tg.some(x=>x.lit))tutDone();
   else if(t.i===3&&t.match)tutDone();
   else if(t.i===4&&t.hot)tutDone();
+  else if(t.i===5&&S.tg.every(x=>!x.rope))tutDone();
+  else if(t.i===6&&S.tg.every(x=>!x.bub))tutDone();
   if(S.tg.length&&S.tg.every(x=>x.lit))S.tg.forEach(x=>{x.lit=0});
 }
 function tutFinish(){mode='over';if(API_URL)api({a:'log',id:PID,kind:'tut_done',dur:Math.round((Date.now()-S.t0)/1000)}).catch(()=>{});$('tip').classList.remove('on');store.set('vortex_tut',1);ach('tut');humSet(0);
@@ -736,10 +747,10 @@ function tutFinish(){mode='over';if(API_URL)api({a:'log',id:PID,kind:'tut_done',
 /* ---------- vortex from circling gesture ---------- */
 const toW=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc]};
 let tapA=null,lastTap=null;
-cv.addEventListener('pointerdown',e=>{ac();if(mode!=='play')return;down=true;pts=[];const[x,y]=toW(e),t=performance.now();pts.push({x,y,t});tapA={x,y,t,m:0};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=toW(e);pts.push({x,y,t:performance.now()});if(tapA)tapA.m=Math.max(tapA.m,Math.hypot(x-tapA.x,y-tapA.y))});
+cv.addEventListener('pointerdown',e=>{ac();if(mode!=='play')return;down=true;strokeN=0;pts=[];const[x,y]=toW(e),t=performance.now();pts.push({x,y,t});tapA={x,y,t,m:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=toW(e);{const q=pts[pts.length-1];if(q&&straight(150)>.93&&(!S.tut||S.tut.i===5))blade(q.x,q.y,x,y)}pts.push({x,y,t:performance.now()});if(tapA)tapA.m=Math.max(tapA.m,Math.hypot(x-tapA.x,y-tapA.y))});
 const up=()=>{if(!down)return;down=false;fling();pts=[];
-  const now=performance.now();if(tapA&&now-tapA.t<280&&tapA.m<14){if(lastTap&&now-lastTap.t<380&&Math.hypot(tapA.x-lastTap.x,tapA.y-lastTap.y)<70){cast(tapA.x,tapA.y);lastTap=null}else lastTap={x:tapA.x,y:tapA.y,t:now}}else lastTap=null;tapA=null};
+  const now=performance.now();if(tapA&&now-tapA.t<280&&tapA.m<14&&pop(tapA.x,tapA.y))lastTap=null;else if(tapA&&now-tapA.t<280&&tapA.m<14){if(lastTap&&now-lastTap.t<380&&Math.hypot(tapA.x-lastTap.x,tapA.y-lastTap.y)<70){cast(tapA.x,tapA.y);lastTap=null}else lastTap={x:tapA.x,y:tapA.y,t:now}}else lastTap=null;tapA=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function updVortex(dt){
   if(S.vac>0){S.vac-=dt;V.s=1;V.heat=0;V.cool=0;V.dir=1;humSet(1);if(S.vac<=0){vx0={x:0,y:-1};fling(true)}return}
@@ -749,7 +760,7 @@ function updVortex(dt){
   let ang=0,R=0;for(let i=1;i<pts.length;i++){const a1=Math.atan2(pts[i-1].y-cy,pts[i-1].x-cx),a2=Math.atan2(pts[i].y-cy,pts[i].x-cx);let d=a2-a1;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d}
   for(const p of pts)R+=Math.hypot(p.x-cx,p.y-cy);R/=pts.length;
   const span=(pts[pts.length-1].t-pts[0].t)/1000||.01,w=ang/span;
-  const tgt=R>18?Math.max(0,Math.min(1,(Math.abs(w)-3.5)/10)):0;
+  const tgt=R>18&&straight(550)<.9?Math.max(0,Math.min(1,(Math.abs(w)-3.5)/10)):0;
   V.s+=(tgt-V.s)*Math.min(1,dt*6);V.x+=(cx-V.x)*Math.min(1,dt*10);V.y+=(cy-V.y)*Math.min(1,dt*10);
   V.R+=(Math.max(40,Math.min(120,R))-V.R)*Math.min(1,dt*6);
   if(Math.abs(w)>3){const nd=w>=0?1:-1;if(nd!==V.dir&&V.s>.12&&Y('cycle')&&V.heat>.2){V.heat=0;texts.push({x:V.x,y:V.y-V.R-10,s:'冰火循環！熱度歸零',l:.9,c:'#d9c2ff'})}V.dir=nd}V.w=w;
@@ -761,7 +772,7 @@ const capR=()=>V.R+40-(S&&S.up.glass?25:0)+U('big')*25+Y('super')*30+(S&&S.storm
 function caught(l){return V.s>.12&&Math.hypot(l.x-V.x,l.y-V.y)<capR()}
 function overload(){
   const C=S.L.filter(caught);buzz(200);S.ov++;
-  if(Y('coolblast')){S.tg.filter(t=>!t.lit&&t.k!=='boss').sort((a,b)=>Math.hypot(a.x-V.x,a.y-V.y)-Math.hypot(b.x-V.x,b.y-V.y)).slice(0,3).forEach(t=>{t.hp=1;light(t,2)});texts.push({x:W/2,y:220,s:'冷卻爆破！',l:1.1,c:'#bfe8ff',big:1})}
+  if(Y('coolblast')){S.tg.filter(t=>!t.lit&&t.k!=='boss').sort((a,b)=>Math.hypot(a.x-V.x,a.y-V.y)-Math.hypot(b.x-V.x,b.y-V.y)).slice(0,3).forEach(t=>dmgT(t,2,1));texts.push({x:W/2,y:220,s:'冷卻爆破！',l:1.1,c:'#bfe8ff',big:1})}
   if(U('blast')&&C.length){const grp={hits:0,alive:C.length};C.forEach(l=>{const dx=l.x-V.x,dy=l.y-V.y,d=Math.hypot(dx,dy)||1;S.F.push({x:l.x,y:l.y,vx:dx/d*750,vy:dy/d*750,m:Math.min(C.length,8),c:l.c,cold:V.dir<0,pure:0,life:2,rot:0,tr:[],grp})});S.L=S.L.filter(l=>!C.includes(l));
     texts.push({x:V.x,y:V.y,s:'失控爆破！',l:1.2,c:'#ffd45a',big:1});
     if(Y('chain')){for(const t of S.tg)if(t.k==='boom'&&!t.lit)light(t,3);texts.push({x:W/2,y:200,s:'連環爆！',l:1.3,c:'#ff9a4a',big:1})}}
@@ -773,22 +784,22 @@ function cast(x,y){
   if(mode!=='play'||!S||S.tut)return;if(S.en<1){texts.push({x,y:y-20,s:'風能量還沒滿',l:.7,c:'#cfd4ff'});return}
   S.en=0;S.cast=0;if(SPEC[act]==='b'&&L()>=5)S.surge=4;buzz([30,30,70]);dm('cast',1);skXP(10);const L3=L()>=3,L5=L()>=5;shake=6;
   if(act==='eye'){S.eye=L3?5.5:4;S.castT=S.eye+.5;texts.push({x:W/2,y:300,s:'颱風眼！時間變慢',l:1.3,c:'#bfe8ff',big:1});noise(.9,2000,150,.2)}
-  else if(act==='bolt'){S.castT=1.2;const wd=L3?62:42,strike=x=>{S.zap={x,l:.6};noise(.6,3500,80,.35);shake=12;
-      for(const t of S.tg){if(t.lit||Math.abs(t.x-x)>wd)continue;if(t.k==='boss'){t.hp=Math.max(1,t.hp-6);t.glow=1;texts.push({x:t.x,y:t.y,s:'落雷 -6',l:.9,c:'#ffe08a'})}else{t.hp=1;light(t,2,false,'bolt')}}};
-    strike(x);if(L5)setTimeout(()=>{if(mode==='play')strike(x<W/2?x+wd*2:x-wd*2)},350);
+  else if(act==='bolt'){S.castT=1.2;const wd=L3?44:30,strike=(x,nl=2)=>{S.zap={x,l:.6};noise(.6,3500,80,.35);shake=12;
+      for(const t of S.tg){if(t.lit||Math.abs(t.x-x)>wd)continue;if(t.k==='boss'){if(t.rope){t.rope--;continue}t.hp=Math.max(1,t.hp-6);t.glow=1;texts.push({x:t.x,y:t.y,s:'落雷 -6',l:.9,c:'#ffe08a'})}else dmgT(t,2,nl,'bolt')}};
+    strike(x);if(L5)setTimeout(()=>{if(mode==='play')strike(x<W/2?x+wd*2:x-wd*2,1)},350);
     texts.push({x,y:340,s:L5?'落雷・雙擊！':'落雷！',l:1.1,c:'#ffe08a',big:1})}
-  else if(act==='fire'){S.castT=3;const c=S.tg.filter(t=>!t.lit&&t.k!=='boss'&&t.k!=='boom').sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,L3?7:5);c.forEach(t=>{t.k='boom';t.hp=1;t.mhp=1;t.glow=1;burst(t.x,t.y,'#ffd2a0',10)});if(L5)setTimeout(()=>{if(mode==='play')c.slice(0,2).forEach(t=>{if(!t.lit)light(t,2)})},400);texts.push({x:W/2,y:300,s:'鞭炮連發！',l:1.2,c:'#ff9a4a',big:1});noise(.5,600,2400,.2)}
+  else if(act==='fire'){S.castT=3;const c=S.tg.filter(t=>!t.lit&&!t.rope&&!t.bub&&t.k!=='bad'&&t.k!=='boss'&&t.k!=='boom').sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,L3?4:3);c.forEach(t=>{t.k='boom';t.hp=1;t.mhp=1;t.glow=1;burst(t.x,t.y,'#ffd2a0',10)});if(L5)setTimeout(()=>{if(mode==='play')c.slice(0,1).forEach(t=>{if(!t.lit)light(t,2)})},400);texts.push({x:W/2,y:300,s:'鞭炮連發！',l:1.2,c:'#ff9a4a',big:1});noise(.5,600,2400,.2)}
   else if(act==='frost'){S.frost=L3?9:7;S.castT=S.frost;texts.push({x:W/2,y:300,s:'冰封！',l:1.2,c:'#bfe8ff',big:1});noise(.8,4000,800,.15)}
-  else if(act==='rain'){S.castT=4;for(let i=0;i<(L3?11:8);i++)spawnL(false,Math.max(20,Math.min(380,x+(Math.random()-.5)*120)),Math.max(320,Math.min(600,y+(Math.random()-.5)*80)),L5?'g':undefined);texts.push({x,y:y-40,s:'天燈雨！',l:1.2,c:'#fff3b0',big:1});tone(660,.4,'triangle',.12)}
+  else if(act==='rain'){S.castT=4;for(let i=0;i<(L3?8:6);i++)spawnL(false,Math.max(20,Math.min(380,x+(Math.random()-.5)*120)),Math.max(320,Math.min(600,y+(Math.random()-.5)*80)),L5?'g':undefined);texts.push({x,y:y-40,s:'天燈雨！',l:1.2,c:'#fff3b0',big:1});tone(660,.4,'triangle',.12)}
   else if(act==='mirror'){S.mirror=1;texts.push({x:W/2,y:300,s:'鏡像風：下一甩有分身',l:1.3,c:'#d9c2ff',big:1});tone(880,.3,'sine',.12)}
   else if(act==='midas'){S.midas=L3?5.5:4;S.castT=S.midas;texts.push({x:W/2,y:300,s:'金手指！全部算同色',l:1.3,c:'#ffe066',big:1});tone(1046,.4,'triangle',.12)}
   else if(act==='rewind'){S.time+=L3?8:6;V.heat=0;if(L5)S.cl.forEach(c=>{c.off=6});texts.push({x:W/2,y:300,s:`時光倒流 +${L3?8:6} 秒`,l:1.3,c:'#bfe8ff',big:1});noise(.6,2500,300,.15)}
-  else if(act==='magnet'){S.homing=L3?4.5:3;S.castT=S.homing+1;texts.push({x:W/2,y:300,s:'追蹤磁暴！',l:1.2,c:'#d9c2ff',big:1});noise(.6,300,900,.2)}
+  else if(act==='magnet'){S.homing=L3?3:2.2;S.castT=S.homing+1;texts.push({x:W/2,y:300,s:'追蹤磁暴！',l:1.2,c:'#d9c2ff',big:1});noise(.6,300,900,.2)}
   else if(act==='storm'){S.storm=L3?6.5:5;S.castT=S.storm;V.heat=0;texts.push({x:W/2,y:300,s:'超級颶風！',l:1.2,c:'#fff3b0',big:1});noise(1,100,1200,.25)}
-  else if(act==='chain'){S.castT=1.5;let n=L3?7:5,cx=x,cy=y;const hitN=[];
+  else if(act==='chain'){S.castT=1.5;let n=L3?6:4,cx=x,cy=y;const hitN=[];
     while(n-->0){let best=null,bd=1e9;for(const t of S.tg){if(t.lit||hitN.includes(t))continue;if(t.k==='boss'&&!L5)continue;const d=Math.hypot(t.x-cx,t.y-cy);if(d<bd){bd=d;best=t}}if(!best||(hitN.length&&bd>170))break;
       hitN.push(best);S.bolts.push({x1:cx,y1:cy,x2:best.x,y2:best.y,l:.5});cx=best.x;cy=best.y;
-      if(best.k==='boss'){best.hp=Math.max(1,best.hp-3);best.glow=1;texts.push({x:best.x,y:best.y,s:'-3',l:.6,c:'#bfe8ff'})}else if(best.hp>1&&!L5){best.hp--;best.glow=.8}else{best.hp=1;light(best,2,false,'bolt')}}
+      if(best.k==='boss'){best.hp=Math.max(1,best.hp-3);best.glow=1;texts.push({x:best.x,y:best.y,s:'-3',l:.6,c:'#bfe8ff'})}else dmgT(best,2,L5?2:1,'bolt')}
     noise(.5,4000,1500,.25);texts.push({x,y:y-30,s:`連鎖閃電 ×${hitN.length}`,l:1.1,c:'#bfe8ff',big:1})}
   else if(act==='blaze'){S.blaze=L3?7:5;S.castT=S.blaze;texts.push({x:W/2,y:300,s:'烈焰天燈！',l:1.2,c:'#ff9a4a',big:1});noise(.8,200,1200,.2)}
   else if(act==='laser'){S.laser=1;texts.push({x:W/2,y:300,s:'雷射充能：下一甩變光束',l:1.3,c:'#ff7ad9',big:1});tone(1500,.3,'sawtooth',.06)}
@@ -797,7 +808,7 @@ function cast(x,y){
 function fling(auto){
   if(mode!=='play'||(S.vac>0&&!auto))return;const C=S.L.filter(caught);if(!C.length){V.s=0;V.heat=0;return}if(S.flLeft!=null&&!auto){if(S.flLeft<=0){V.s=0;V.heat=0;return}S.flLeft--;if(S.flLeft<=2)texts.push({x:W/2,y:380,s:S.flLeft?`剩 ${S.flLeft} 甩`:'最後一甩！',l:1,c:'#ffb3b3',big:1})}
   if(S.laser>0&&!auto){S.laser=0;S.castT=1.5;const n=C.length,L3=L()>=3,L5=L()>=5,wd=L3?30:18,x1=V.x,y1=V.y,x2=x1+vx0.x*900,y2=y1+vx0.y*900;S.beam={x1,y1,x2,y2,w:wd,l:.6};S.L=S.L.filter(l=>!C.includes(l));let hits=0;
-    for(const t of S.tg){if(t.lit)continue;if(dSeg(t.x,t.y,x1,y1,x2,y2)>wd+(t.r||14))continue;hits++;if(t.k==='boss'){if(t.bt==='ice'||t.sh)continue;t.hp=Math.max(1,t.hp-(L5?16:8));t.glow=1;texts.push({x:t.x,y:t.y,s:`-${L5?16:8}`,l:.8,c:'#ff7ad9'})}else{t.hp=1;light(t,Math.min(n,8),false,'bolt')}}
+    for(const t of S.tg){if(t.lit)continue;if(dSeg(t.x,t.y,x1,y1,x2,y2)>wd+(t.r||14))continue;hits++;if(t.k==='boss'){if(t.bt==='ice'||t.sh)continue;if(t.rope){t.rope--;continue}t.hp=Math.max(1,t.hp-(L5?16:8));t.glow=1;texts.push({x:t.x,y:t.y,s:`-${L5?16:8}`,l:.8,c:'#ff7ad9'})}else dmgT(t,Math.min(n,8),2,'bolt')}
     for(const c of S.cl)if(dSeg(c.x,c.y,x1,y1,x2,y2)<wd+20)c.off=4;
     noise(.6,5000,300,.3);shake=10;buzz(60);texts.push({x:V.x,y:V.y-V.R-20,s:`雷射 ${n} 盞 ×${Math.min(n,8)}・命中 ${hits}`,l:1.2,c:'#ff7ad9',big:1});if(hits)S.streak++;V.s=0;V.heat=0;return}
   const n=C.length,sp=(650+V.s*450)*(1+.2*U('wind')),spread=.11*Math.pow(.7,U('wind'));S.maxFling=Math.max(S.maxFling,n);
@@ -809,33 +820,59 @@ function fling(auto){
   noise(.35,cold?600:300,cold?4000:2500,.12+n*.02);buzz(Math.min(60,10+n*5));
   const lab=(cold?'冷風 ':'')+(pure?(C[0].c==='g'?'純金 ':'純紅 '):'');
   if(n>=3||pure)texts.push({x:V.x,y:V.y-V.R-14,s:`${lab}${n} 盞 x${Math.min(n,8)}`,l:1.1,c:cold?'#bfe8ff':'#fff3b0',big:n>=6});
-  if(n>=6)shake=6;if(n>=6&&Y('meteor')&&T-(S.metT??-9)>3&&(S.metT=T,1))for(let i=0;i<2;i++)setTimeout(()=>{if(mode!=='play')return;const c=S.tg.filter(t=>!t.lit&&t.k!=='boss');if(!c.length)return;const t=c[(Math.random()*c.length)|0];for(let j=0;j<14;j++)parts.push({x:t.x-60+j*4,y:t.y-90+j*6,vx:0,vy:0,l:.35,c:'#fff3b0',r:2.5});t.hp=1;light(t,2);texts.push({x:t.x,y:t.y-24,s:'流星！',l:.7,c:'#fff3b0'})},350+i*280);dm('fling',n,1);if(pure)dm('pure',1);if(n>=10)ach('fling10');if(pure&&n>=8)ach('pure8');V.s=0;V.heat=0;
+  if(n>=6)shake=6;if(n>=6&&Y('meteor')&&T-(S.metT??-9)>3&&(S.metT=T,1))for(let i=0;i<2;i++)setTimeout(()=>{if(mode!=='play')return;const c=S.tg.filter(t=>!t.lit&&t.k!=='boss');if(!c.length)return;const t=c[(Math.random()*c.length)|0];for(let j=0;j<14;j++)parts.push({x:t.x-60+j*4,y:t.y-90+j*6,vx:0,vy:0,l:.35,c:'#fff3b0',r:2.5});dmgT(t,2,2);texts.push({x:t.x,y:t.y-24,s:'流星！',l:.7,c:'#fff3b0'})},350+i*280);dm('fling',n,1);if(pure)dm('pure',1);if(n>=12)ach('fling10');if(pure&&n>=9)ach('pure8');V.s=0;V.heat=0;
 }
 
+/* ---------- 繩子與風泡泡：要用劃的、點的才能解開 ---------- */
+let strokeN=0;
+/* 最近 ms 毫秒的軌跡有多直：1 = 直線，畫圈會明顯小於 0.9 */
+function straight(ms){const n=performance.now(),q=pts.filter(p=>n-p.t<ms);if(q.length<2)return 1;let L=0;for(let i=1;i<q.length;i++)L+=Math.hypot(q[i].x-q[i-1].x,q[i].y-q[i-1].y);const a=q[0],b=q[q.length-1];return L<8?1:Math.hypot(b.x-a.x,b.y-a.y)/L}
+function unG(t,how){t.glow=1;strokeN++;if(!S.tut){S.score+=5;S.en=Math.min(1,S.en+.02)}burst(t.x,t.y,how==='pop'?'#d8f4ff':'#f1d9a6',12);buzz(12);
+  if(how==='pop'){tone(1400,.09,'sine',.1);parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.25,c:'#d8f4ff',r0:16})}else noise(.1,5000,1800,.12)}
+function blade(x1,y1,x2,y2){if(!S||(mode!=='play'))return;
+  for(const t of S.tg){if(t.lit||!t.rope||S.drop>.2||T-(t.rT??-9)<.25||dSeg(t.x,t.y,x1,y1,x2,y2)>(t.r||20))continue;t.rT=T;t.rope--;unG(t,'cut');
+    if(t.k==='boss')texts.push({x:t.x,y:t.y-t.r-28,s:t.rope?`再砍 ${t.rope} 刀`:'掙脫不了了，快打！',l:.8,c:'#f1d9a6',big:!t.rope})}
+  if(strokeN>=3){texts.push({x:(x1+x2)/2,y:Math.max(60,y1-30),s:`一刀 ${strokeN} 斷！ +${strokeN*10}`,l:.9,c:'#ffe066',big:1});S.score+=S.tut?0:strokeN*10;S.en=Math.min(1,S.en+.05);shake=6;strokeN=-99}
+  for(const c of S.cl)if(!(c.off>0)&&dSeg(c.x,c.y,x1,y1,x2,y2)<24){c.off=3;burst(c.x,c.y,'#9aa0c0',18);noise(.2,3000,600,.12);texts.push({x:c.x,y:c.y-22,s:'劃散雷雲',l:.7,c:'#cfd4ff'})}}
+function pop(x,y){if(!S||S.drop>.2)return false;let b=null,bd=36;for(const t of S.tg)if(t.bub&&!t.lit){const d=Math.hypot(t.x-x,t.y-y);if(d<bd){bd=d;b=t}}if(!b)return false;b.bub=0;unG(b,'pop');return true}
+function gHint(k,s1){const key='vortex_hint_'+k,n=store.get(key,0);if(n>=4||S.tut)return;store.set(key,n+1);texts.push({x:W/2,y:400,s:s1,l:3.4,c:'#ffe9b8',big:1})}
+function addGuards(ro,bu){const c=S.tg.filter(t=>t.k==='n'&&!t.rope&&!t.bub);
+  for(let i=0;i<ro&&c.length;i++)c.splice(Math.floor(RW()*c.length),1)[0].rope=1;
+  const cb=c.filter(t=>t.bx>120||t.by>130);for(let i=0;i<bu&&cb.length;i++)cb.splice(Math.floor(RW()*cb.length),1)[0].bub=1; // 左上角有暫停鍵，泡泡不放那裡
+  if(ro)gHint('rope','繩子：手指劃過去砍斷');if(bu)setTimeout(()=>{if(S&&mode==='play')gHint('bub','風泡泡：用手指點一下')},ro?1800:0)}
+/* 技能、爆炸造成的傷害：一次扣 n 層；繩子只會被技能震斷，泡泡會被震破 */
+function dmgT(t,m,n,src,dep){if(t.lit||t.k==='bad'||t.k==='boss')return;if(t.rope||t.bub){if(src==='bolt'||src==='sk'){t.rope=0;t.bub=0;unG(t,'cut')}return}
+  if(t.hp>n){t.hp-=n;t.glow=.8;burst(t.x,t.y,'#ffb37a',5);return}t.hp=1;light(t,m,false,src==='sk'?null:src,false,dep)}
+function drawGuard(t){if(t.lit)return;if(t.rope){const r=t.r?t.r*1.05:19;g.save();g.translate(t.x,t.y);g.lineCap='round';for(const [w,c]of[[7,'#4a2a12'],[4.5,'#e2b878']]){g.strokeStyle=c;g.lineWidth=t.r?w*1.6:w;g.beginPath();g.moveTo(-r,-r*.7);g.quadraticCurveTo(0,r*.25,r,r*.7);g.moveTo(r,-r*.7);g.quadraticCurveTo(0,r*.25,-r,r*.7);g.stroke()}g.fillStyle='#e2b878';g.strokeStyle='#4a2a12';g.lineWidth=1.5;g.beginPath();g.arc(0,r*.05,t.r?8:4.5,0,7);g.fill();g.stroke();
+    if(t.r){g.fillStyle='#fff';g.strokeStyle='#4a2a12';g.lineWidth=4;g.font='900 15px "Noto Sans TC",sans-serif';g.textAlign='center';g.strokeText('劃 '+t.rope+' 刀',0,r+20);g.fillText('劃 '+t.rope+' 刀',0,r+20)}g.restore()}
+  if(t.bub){const r=25+Math.sin(T*4+t.bx)*1.5;g.save();g.translate(t.x,t.y);g.fillStyle='rgba(170,225,255,.22)';g.strokeStyle='rgba(225,248,255,.95)';g.lineWidth=2.5;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.stroke();g.strokeStyle='#fff';g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(0,0,r-6,-2.7,-1.9);g.stroke();g.restore()}}
+
 /* ---------- hits ---------- */
+const ENG=.04; // 每點亮一盞累積的風能量
 const sMul=()=>1+Math.min(S.streak,4)*.25;
 function dSeg(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy||1;let k=((px-x1)*dx+(py-y1)*dy)/l;k=Math.max(0,Math.min(1,k));return Math.hypot(px-x1-k*dx,py-y1-k*dy)}
 function hit(t,f){
+  if(t.rope||t.bub){f.grp.grd=1;burst(f.x,f.y,'#f1d9a6',6);tone(300,.07,'square',.04);if(T-(t.gT??-9)>.4){t.gT=T;texts.push({x:t.x,y:t.y-(t.r||18)-6,s:t.rope?'劃一下砍斷繩子':'點一下戳破',l:.8,c:'#ffe9b8'})}return'block'}
   if(t.k==='bad'){burst(t.x,t.y,'#7a2a9a',22);tone(120,.35,'sawtooth',.1);buzz(60);t.k='badgone';t.lit=1;t.hp=0;parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.4,c:'#c080ff',r0:10});if(!f.grp.bad){f.grp.bad=1;const pn=PEN()/2;S.time=Math.max(0,S.time-pn);S.streak=0;texts.push({x:t.x,y:t.y-20,s:'黑燈籠！ -'+pn+' 秒',l:1,c:'#e0a0ff',big:1})}else texts.push({x:t.x,y:t.y-20,s:'破！',l:.6,c:'#e0a0ff'});return'block'}
   if(t.k==='ice'&&!f.cold&&!U('dual')&&!(S.frost>0&&act==='frost'&&L()>=5)){burst(f.x,f.y,'#cfe9ff',8);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-18,s:'要冷風',l:.6,c:'#cfe9ff'});return'block'}
   if(t.k==='boss'&&t.bt==='ice'&&!f.cold){burst(f.x,f.y,'#cfe9ff',10);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:'冰燈后只怕冷風',l:.7,c:'#cfe9ff'});return'block'}
   if(t.k==='boss'&&t.sh){burst(f.x,f.y,'#d9c2ff',10);tone(900,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:t.bt==='horse'?'等縫隙露出來':t.bt==='mother'?'先清掉小天燈':'護盾中',l:.6,c:'#d9c2ff'});return'block'}
   f.grp.hits++;if(S.tut&&f.grp.hot)S.tut.hot=1;
-  if(t.k==='boss'){const brk=1+(S.streak>=4?1:0)+(S.streak>=8?1:0),dmg=(t.bt==='ingot'&&f.c==='g'?2:1)*brk;t.hp-=dmg;t.glow=.5;if(brk>1&&Math.random()<.35)texts.push({x:t.x,y:t.y-t.r-30,s:`破甲 ×${brk}`,l:.6,c:'#ffb3b3'});if(U('burn'))t.burn=3;if(!S.tut)S.en=Math.min(1,S.en+.04*gm());const p=Math.round(5*f.m*sMul()*gM());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
+  if(t.k==='boss'){const brk=1+(S.streak>=4?1:0)+(S.streak>=8?1:0),dmg=(t.bt==='ingot'&&f.c==='g'?2:1)*brk;t.hp-=dmg;t.glow=.5;if(brk>1&&Math.random()<.35)texts.push({x:t.x,y:t.y-t.r-30,s:`破甲 ×${brk}`,l:.6,c:'#ffb3b3'});if(!t.tied&&t.hp>0&&t.hp<=t.mhp/2&&['king','rabbit','ingot','lion','ice'].includes(t.bt)&&!(S.story&&S.story.ch<2)){t.tied=1;t.rope=3;t.burn=0;shake=10;noise(.4,300,1200,.2);texts.push({x:W/2,y:300,s:'燈籠王纏上繩子了！劃 3 刀砍斷',l:1.8,c:'#f1d9a6',big:1})}if(U('burn')&&!t.rope)t.burn=3;if(!S.tut)S.en=Math.min(1,S.en+.03*gm());const p=Math.round(5*f.m*sMul()*gM());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
     if(t.hp<=0){const B=BOSS.find(b=>b.id===t.bt)||BOSS[0],ps=t.ps||300,ts=t.ts||15;t.lit=1;S.lit++;S.score+=ps;if(!S.story)S.time+=ts;if(!(t.bt==='dragon'&&t.seg)){(S.dead=S.dead||[]).push({n:'boss_'+t.bt+(t.bt==='twins'?(t.side>0?'R':'L'):'')+'_d',x:t.x,y:t.y,r:t.r,t0:T})}shake=16;slow=1.3;burst(t.x,t.y,B.c[0],60);burst(t.x,t.y,B.c[1],40);noise(.8,900,80,.35);buzz([60,40,140]);
       parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.8,c:B.c[0],r0:t.r},{ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.6,c:B.c[1],r0:t.r*.5});
-      texts.push({x:t.x,y:t.y,s:S.story?`打倒${B.n}！`:`打倒${B.n}！ +${ps}  +${ts} 秒`,l:2.4,c:'#ffe066',big:1});if(!S.tg.some(o=>o.k==='boss'&&!o.lit)){S.cl=[];S.fever=S.story?0:6;if(!S.tut){const bs=BST[t.bt]||(BST[t.bt]={k:0}),w=Math.round((S.waveT||0)*10)/10;bs.s=1;bs.k++;if(!bs.f||w<bs.f){if(bs.f)setTimeout(()=>texts.push({x:W/2,y:410,s:`最快擊殺紀錄 ${w} 秒！`,l:2,c:'#bfe8ff',big:1}),900);bs.f=w}store.set('vortex_bst',BST)}if(!S.story)setTimeout(()=>texts.push({x:W/2,y:380,s:'福星時間！天燈大放送',l:2,c:'#ffe066',big:1}),500)}ach('boss1');if(!S.tut){bossK++;store.set('vortex_bossk',bossK);dm('boss',1)}if(f.cold)ach('coldboss')}return'block'}
-  if(t.hp>1){t.hp--;t.glow=.6;if(Y('warhead')&&U('pierce')){burst(t.x,t.y,'#ffd2a0',24);noise(.3,900,150,.2);for(const o of S.tg)if(o!==t&&!o.lit&&o.k!=='boss'&&Math.hypot(o.x-t.x,o.y-t.y)<75)setTimeout(()=>{if(mode==='play'&&!o.lit){o.hp=1;light(o,f.m)}},80)}burst(t.x,t.y,'#ffb37a',6);tone(220,.12,'square',.05);texts.push({x:t.x,y:t.y-18,s:'還要 '+t.hp+' 下',l:.6,c:'#ffd0b0'});return U('pierce')||(S.homing>0&&act==='magnet'&&L()>=5)?null:'block'}
+      texts.push({x:t.x,y:t.y,s:S.story?`打倒${B.n}！`:`打倒${B.n}！ +${ps}  +${ts} 秒`,l:2.4,c:'#ffe066',big:1});if(!S.tg.some(o=>o.k==='boss'&&!o.lit)){S.cl=[];S.fever=S.story?0:6;if(!S.story){S.slot=(S.slot||0)+1;synCheck()}if(!S.tut){const bs=BST[t.bt]||(BST[t.bt]={k:0}),w=Math.round((S.waveT||0)*10)/10;bs.s=1;bs.k++;if(!bs.f||w<bs.f){if(bs.f)setTimeout(()=>texts.push({x:W/2,y:410,s:`最快擊殺紀錄 ${w} 秒！`,l:2,c:'#bfe8ff',big:1}),900);bs.f=w}store.set('vortex_bst',BST)}if(!S.story)setTimeout(()=>texts.push({x:W/2,y:380,s:'福星時間！天燈大放送',l:2,c:'#ffe066',big:1}),500)}if(bossK>=9)ach('boss1');if(!S.tut){bossK++;store.set('vortex_bossk',bossK);dm('boss',1)}if(f.cold)ach('coldboss')}return'block'}
+  if(t.hp>1){t.hp--;t.glow=.6;if(Y('warhead')&&U('pierce')){burst(t.x,t.y,'#ffd2a0',24);noise(.3,900,150,.2);for(const o of S.tg)if(o!==t&&!o.lit&&o.k!=='boss'&&Math.hypot(o.x-t.x,o.y-t.y)<75)setTimeout(()=>{if(mode==='play'&&!o.lit)dmgT(o,f.m,1)},80)}burst(t.x,t.y,'#ffb37a',6);tone(220,.12,'square',.05);texts.push({x:t.x,y:t.y-18,s:'還要 '+t.hp+' 下',l:.6,c:'#ffd0b0'});return U('pierce')||(S.homing>0&&act==='magnet'&&L()>=5)?null:'block'}
   const match=(t.k==='n'||t.k==='elite')&&(S.midas>0||f.c===t.c&&(!f.cold||U('dual'))||(f.cold&&Y('aurora')));if(match&&S.tut)S.tut.match=1;
   light(t,f.m,match,null,f.pure);
-  if(f.fire||S.blaze>0){const k=act==='blaze'&&L()>=5?2:1;S.tg.filter(o=>!o.lit&&o!==t&&o.k!=='boss').sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y)).slice(0,k).forEach(o=>{if(Math.hypot(o.x-t.x,o.y-t.y)<110){burst(o.x,o.y,'#ff8a3a',10);o.hp=1;setTimeout(()=>{if(mode==='play'&&!o.lit)light(o,f.m)},120)}})}
-  if(U('frag')&&!f.child&&!f.split){f.split=1;const sp=Math.hypot(f.vx,f.vy)*.8||400,a=Math.atan2(f.vy,f.vx);for(const d of[-.5,.5]){f.grp.alive++;S.F.push({x:f.x,y:f.y,vx:Math.cos(a+d)*sp,vy:Math.sin(a+d)*sp,m:f.m,c:f.c,cold:f.cold,pure:f.pure,life:1.2,rot:0,tr:[],grp:f.grp,child:1,hitT:t})}}
+  if(f.fire||S.blaze>0){const k=act==='blaze'&&L()>=5?2:1;S.tg.filter(o=>!o.lit&&o!==t&&o.k!=='boss').sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y)).slice(0,k).forEach(o=>{if(Math.hypot(o.x-t.x,o.y-t.y)<110){burst(o.x,o.y,'#ff8a3a',10);setTimeout(()=>{if(mode==='play'&&!o.lit)dmgT(o,f.m,1)},120)}})}
+  if(U('frag')&&!f.child&&!f.split){f.split=1;const sp=Math.hypot(f.vx,f.vy)*.8||400,a=Math.atan2(f.vy,f.vx);for(const d of[Math.random()<.5?-.5:.5]){f.grp.alive++;S.F.push({x:f.x,y:f.y,vx:Math.cos(a+d)*sp,vy:Math.sin(a+d)*sp,m:f.m,c:f.c,cold:f.cold,pure:f.pure,life:1.2,rot:0,tr:[],grp:f.grp,child:1,hitT:t})}}
 }
-function light(t,m,match,src,pure){
-  if(t.lit||t.k==='bad')return;t.litT=T;t.lit=1;t.glow=1;S.lit++;
-  if(!S.tut){if(t.k==='ice'&&++S.ice>=15)ach('ice15');if(S.castT>0){skXP(1);if(++S.cast>=10)ach('cast10')}if(src!=='bolt')S.en=Math.min(1,S.en+.12*gm())}
-  if(!S.tut&&Y('gale')&&S.streak>=5)S.time+=.2;
-  if(!S.tut&&Y('eternal')&&S.time<10)S.time+=.5;
+function light(t,m,match,src,pure,dep=0){
+  if(t.lit||t.k==='bad'||t.rope||t.bub)return;t.litT=T;t.lit=1;t.glow=1;S.lit++;
+  if(!S.tut){if(t.k==='ice'&&++S.ice>=40)ach('ice15');if(S.castT>0){skXP(1);if(++S.cast>=15)ach('cast10')}if(src!=='bolt')S.en=Math.min(1,S.en+ENG*gm())}
+  if(!S.tut&&Y('gale')&&S.streak>=5)S.time+=.05;
+  if(!S.tut&&Y('eternal')&&S.time<10)S.time+=.1;
   if(!S.tut){total++;if(t.k==='boom')boomT++;if(t.k==='ice'){iceT++;dm('ice',1)}dm('lit',1)}
   const p=Math.round(10*m*(sMul()+(match?.5:0)+(pure?.25:0))*gM());S.score+=p;
   const col=t.k==='ice'?'#bfe8ff':t.c==='g'?'#ffe066':'#ff9a4a';burst(t.x,t.y,col,match?20:12);
@@ -844,11 +881,11 @@ function light(t,m,match,src,pure){
   {const PS=[0,2,4,7,9,12,14,16,19,21,24,26,28];tone(392*Math.pow(2,(Math.min(m,8)/2+PS[Math.min(S.ch-1,12)])/12)*(1+Math.random()*.02),.25,'triangle',.08)}
   if(S.ch>=5)shake=Math.max(shake,3);
   if(!S.tut&&(S.ch===8||S.ch===15||S.ch===25||S.ch===40)){const bg=S.ch>=15;texts.push({x:W/2,y:228,s:`${S.ch} 連爆！`,l:1.2,c:bg?'#ff9a4a':'#ffe066',big:1});shake=Math.max(shake,bg?14:9);slow=Math.max(slow,bg?.3:.18);buzz(bg?[30,20,60]:30);parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.5,c:bg?'#ff9a4a':'#ffe066',r0:10})}
-  if(t.k==='elite'&&!S.tut){S.score+=80;if(!S.story)S.time+=3;S.en=Math.min(1,S.en+.3);texts.push({x:t.x,y:t.y-40,s:S.story?'精英燈籠！ +80':'精英燈籠！ +80  +3 秒',l:1.4,c:'#e9c8ff',big:1});parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.6,c:'#c79bff',r0:16});shake=Math.max(shake,8);burst(t.x,t.y,'#d9b0ff',24)}
+  if(t.k==='elite'&&!S.tut){S.score+=80;if(!S.story)S.time+=3;S.en=Math.min(1,S.en+.15);texts.push({x:t.x,y:t.y-40,s:S.story?'精英燈籠！ +80':'精英燈籠！ +80  +3 秒',l:1.4,c:'#e9c8ff',big:1});parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.6,c:'#c79bff',r0:16});shake=Math.max(shake,8);burst(t.x,t.y,'#d9b0ff',24)}
   if(!S.tut&&EV('lucky'))S.time+=.3;
-  const capL=9+2*U('supply')+(Y('galaxy')?3:0)+3;if(!S.tut&&S.L.length<capL&&t.k!=='bad'&&RW()<Math.min(.3,U('split')*.12)+Y('rain')*.12){spawnL(false,t.x,t.y+20);if(Y('twin')){S.time+=.5;texts.push({x:t.x,y:t.y+30,s:'+0.5 秒',l:.6,c:'#bfe8ff'})}if(U('dual')&&S.L.length<capL)spawnL(false,t.x+10,t.y+24,'g')}
-  if(t.k==='boom'){shake=8;buzz(40);noise(.4,800,120,.25);burst(t.x,t.y,'#ffd2a0',30);const rr=85+U('firework')*40;
-    for(const o of S.tg)if(!o.lit&&o.k!=='boss'&&Math.hypot(o.x-t.x,o.y-t.y)<rr)setTimeout(()=>{if(mode==='play'&&!o.lit){o.hp=1;light(o,m)}},90)}
+  const capL=9+U('supply')+(Y('galaxy')?3:0)+3;if(!S.tut&&S.L.length<capL&&t.k!=='bad'&&RW()<Math.min(.2,U('split')*.07)+Y('rain')*.06){spawnL(false,t.x,t.y+20);if(Y('twin')){S.time+=.2;texts.push({x:t.x,y:t.y+30,s:'+0.2 秒',l:.6,c:'#bfe8ff'})}if(U('dual')&&S.L.length<capL)spawnL(false,t.x+10,t.y+24,'g')}
+  if(t.k==='boom'&&dep<2){shake=8;buzz(40);noise(.4,800,120,.25);burst(t.x,t.y,'#ffd2a0',30);const rr=70+Math.min(3,U('firework'))*14;
+    for(const o of S.tg)if(!o.lit&&o.k!=='boss'&&Math.hypot(o.x-t.x,o.y-t.y)<rr)setTimeout(()=>{if(mode==='play'&&!o.lit)dmgT(o,m,1,src,dep+1)},90)}
 }
 
 function step(dt){
@@ -871,24 +908,25 @@ function step(dt){
     if(l.x<LR){l.x=LR;l.vx=Math.abs(l.vx)*.5}if(l.x>W-LR){l.x=W-LR;l.vx=-Math.abs(l.vx)*.5}
     if(l.y>H-LR&&l.vy>0)l.vy*=-.5;
   }
-  s.sp-=dt;if(s.L.length<9+2*U('supply')+(Y('galaxy')?3:0)+(s.fever>0?7:0)&&s.sp<=0){spawnL(false);s.sp=s.fever>0||s.refill>0?.08:.35}
+  s.sp-=dt;if(s.L.length<9+U('supply')+(Y('galaxy')?3:0)+(s.fever>0?7:0)&&s.sp<=0){spawnL(false);s.sp=s.fever>0||s.refill>0?.08:.35}
   if(s.refill>0)s.refill-=dt;
   for(const f of s.F){
-    if(s.homing>0){let best=null,bd=1e9;for(const t of s.tg){if(t.lit||t.k==='bad'||f.hitT===t||(t.k==='ice'&&!f.cold&&!U('dual'))||(t.k==='boss'&&(t.sh||(t.bt==='ice'&&!f.cold))))continue;const d=Math.hypot(t.x-f.x,t.y-f.y);if(d<bd){bd=d;best=t}}
-      if(best&&bd<320){const sp=Math.hypot(f.vx,f.vy)||1,tx=(best.x-f.x)/bd,ty=(best.y-f.y)/bd,k=Math.min(1,dt*6);let nx=f.vx/sp*(1-k)+tx*k,ny=f.vy/sp*(1-k)+ty*k;const m=Math.hypot(nx,ny)||1;f.vx=nx/m*Math.max(sp,380);f.vy=ny/m*Math.max(sp,380)}}
+    if(s.homing>0){if(!(f.pen<=2))f.pen=Math.min(f.pen??2,2);let best=null,bd=1e9;for(const t of s.tg){if(t.lit||t.rope||t.bub||t.k==='bad'||f.hitT===t||(t.k==='ice'&&!f.cold&&!U('dual'))||(t.k==='boss'&&(t.sh||(t.bt==='ice'&&!f.cold))))continue;const d=Math.hypot(t.x-f.x,t.y-f.y);if(d<bd){bd=d;best=t}}
+      if(best&&bd<200){const sp=Math.hypot(f.vx,f.vy)||1,tx=(best.x-f.x)/bd,ty=(best.y-f.y)/bd,k=Math.min(1,dt*6);let nx=f.vx/sp*(1-k)+tx*k,ny=f.vy/sp*(1-k)+ty*k;const m=Math.hypot(nx,ny)||1;f.vx=nx/m*Math.max(sp,380);f.vy=ny/m*Math.max(sp,380)}}
     f.vx*=Math.exp(-.35*dt);f.vy*=Math.exp(-.35*dt);f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt;f.rot+=dt*8;
     if(s.homing>0&&f.pen>0){if(f.y<12){f.y=12;f.vy=Math.abs(f.vy)}if(f.y>H-30){f.y=H-30;f.vy=-Math.abs(f.vy)}f.life=Math.max(f.life,.4)}
     if(f.x<LR){f.x=LR;f.vx=Math.abs(f.vx)}if(f.x>W-LR){f.x=W-LR;f.vx=-Math.abs(f.vx)}
     if(f.y>H+30)f.life=0;
     f.tr.push([f.x,f.y]);if(f.tr.length>7)f.tr.shift();
     if(skin==='fire'&&Math.random()<.5)parts.push({x:f.x,y:f.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,l:.4,c:['#ff6a6a','#ffe066','#8fe3ff','#c79bff'][(Math.random()*4)|0],r:1.5+Math.random()*1.5});
-    if(f.pen==null)f.pen=f.child?1:3+2*U('pierce')+2*U('glass');
+    if(f.pen==null)f.pen=f.child?1:3+U('pierce')+U('glass');
     if(s.drop<.2&&f.pen>0)for(const t of s.tg){if(t.lit||f.hitT===t)continue;if(Math.hypot(t.x-f.x,t.y-f.y)<(t.r?t.r+10:24)){f.hitT=t;if(hit(t,f)==='block'){f.life=0;break}if(--f.pen<=0){f.life=Math.min(f.life,.12);burst(f.x,f.y,'#ffe6b0',6);break}}}
     for(const c of s.cl){if(s.frost>0||c.off>0||f.life<=0||Math.hypot(c.x-f.x,c.y-f.y)>=30)continue;c.off=4;burst(c.x,c.y,'#9aa0c0',18);noise(.2,3000,600,.15);
       if(Y('arrow'))texts.push({x:c.x,y:c.y-22,s:'穿雲！',l:.8,c:'#ffe08a'});else{f.life=0;texts.push({x:c.x,y:c.y-22,s:'雷雲吃掉一盞，散了',l:.9,c:'#cfd4ff'})}}
   }
   for(const f of s.F)if(f.life<=0||f.y<=-40){const gp=f.grp;if(--gp.alive===0&&!s.tut){
-    if(gp.hits){s.streak++;if(s.midas>0&&L()>=5)s.streak++;dm('streak',s.streak,1);s.bestStreak=Math.max(s.bestStreak,s.streak);if(s.streak>=8)ach('streak8');if(s.streak>=2)texts.push({x:W/2,y:340,s:`連續命中 ${s.streak}`,l:1,c:'#bfe8ff'})}
+    if(gp.hits){s.streak++;if(s.midas>0&&L()>=5)s.streak++;dm('streak',s.streak,1);s.bestStreak=Math.max(s.bestStreak,s.streak);if(s.streak>=20)ach('streak8');if(s.streak>=2)texts.push({x:W/2,y:340,s:`連續命中 ${s.streak}`,l:1,c:'#bfe8ff'})}
+    else if(gp.grd){}
     else if(s.shield>0){s.shield--;if(Y('chrono'))s.time+=2;texts.push({x:W/2,y:340,s:`護符擋下（剩 ${s.shield}）`+(Y('chrono')?' +2 秒':''),l:1.1,c:'#d9c2ff'})}
     else if(Y('eternal')&&s.time<10)texts.push({x:W/2,y:340,s:'永恆之風擋下',l:1,c:'#ffe08a'});
     else{s.miss++;s.streak=0;s.time=Math.max(0,s.time-PEN());texts.push({x:W/2,y:340,s:'落空 -'+PEN()+' 秒',l:1.1,c:'#ff9a9a',big:1});tone(150,.3,'sawtooth',.08);buzz(30)}}}
@@ -905,7 +943,7 @@ function step(dt){
   for(const t of s.tg){t.glow=Math.max(0,t.glow-dt*1.5);if(t.k==='boss'&&!t.lit&&t.burn>0){t.burn-=dt;t.bt0=(t.bt0||0)+dt;if(t.bt0>=.5){t.bt0=0;if(t.hp>1){t.hp--;texts.push({x:t.x+(Math.random()-.5)*30,y:t.y-t.r,s:'灼燒 -1',l:.5,c:'#ff9a4a'})}}if(Math.random()<.3)parts.push({x:t.x+(Math.random()-.5)*t.r,y:t.y+t.r*.3,vx:0,vy:-60,l:.4,c:'#ff8a3a',r:2.5})}}
   if(s.tut){tutTick(dt);$('sc').textContent=s.score;return}
   if(s.subN&&s.sub<s.subN&&s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0)nextSet();
-  else if(s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0){const w=s.waveT||0;s.clearB=Math.round((w<12?10:w<20?7:w<30?5:3)*(RU('rush')?1.5:1))+(U('greed')?3:0);s.clearW=w;if(s.story){storyClear();return}s.score+=100;s.time+=s.clearB;tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);offer()}
+  else if(s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0){const w=s.waveT||0;s.clearB=Math.max(2,Math.round((w<12?10:w<20?7:w<30?5:3)*(RU('rush')?1.5:1))-LT()*2)+(U('greed')?3:0);s.clearW=w;if(s.story){storyClear();return}s.score+=100;s.time+=s.clearB;tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);offer()}
   if(s.story&&s.flLeft!=null){$('bs').textContent=s.flLeft;if(s.flLeft<=0&&!s.F.length&&slow<=0&&s.drop===0&&mode==='play'&&!s.tg.every(t=>t.lit||t.k==='bad')){storyFail('甩的次數用完了');return}}
   $('sc').textContent=s.score;const tm=$('tm');tm.textContent=Math.ceil(s.time);tm.className=s.time<10?'low':'';
   if(s.vs&&VS&&T-(s.pT||0)>.4){s.pT=T;vsBar()}
@@ -915,18 +953,23 @@ function burst(x,y,c,n){if(SET.lite)n=Math.ceil(n*.3);for(let i=0;i<n;i++){const
 /* ---------- roguelike pick ---------- */
 function offer(){
   mode='pick';down=false;V.s=0;V.heat=0;humSet(0);S.F=[];
-  const pool=CARDS.filter(c=>!(c.once&&U(c.id))),ch=[];
+  const pool=CARDS.filter(c=>!(c.once&&U(c.id))&&(U(c.id)<3||c.id==='time'||c.id==='shield')),ch=[];
   while(ch.length<3&&pool.length){ch.push(pool.splice(Math.floor(RC()*pool.length),1)[0])}
-  $('pt').textContent=`第 ${S.wave} 關過關！挑一張能力`;$('pp').textContent=`+100 分　+${S.clearB} 秒（${Math.round(S.clearW)} 秒清場${S.clearB>=10?'，神速！':S.clearB>=7?'，很快':''}）　計時暫停中`;
+  $('pt').textContent=`第 ${S.wave} 關過關！挑一張能力`;$('pp').innerHTML=`+100 分　+${S.clearB} 秒（${Math.round(S.clearW)} 秒清場${S.clearB>=10?'，神速！':S.clearB>=7?'，很快':''}）　計時暫停中<br>組合格 ${Object.keys(S.syn).length} / ${S.slot||0}（每打倒一隻燈籠王多一格）`;
   $('picks').innerHTML=ch.map(c=>{const mine=SYN.filter(x=>!S.syn[x.id]&&legOk(x)&&P3(x).includes(c.id)),now=mine.filter(x=>P3(x).every(id=>id===c.id||U(id))),later=mine.filter(x=>!now.includes(x));
     const may=[...new Set(later.filter(x=>found[x.id]||x.leg).flatMap(x=>P3(x).filter(id=>id!==c.id&&!U(id)).map(id=>CN[id].n)))],hid=later.filter(x=>!found[x.id]&&!x.leg).length;
-    return`<button data-id="${c.id}"><em style="background:${c.c}">${c.i}</em><span><b>${c.n}${U(c.id)&&!c.once?' Lv'+(U(c.id)+1):''}${c.risk?'<small class="risk">有代價</small>':''}</b><small>${c.d}</small>${now.map(x=>`<small class="hint">★ 選這張立刻湊成${found[x.id]||x.leg?'「'+x.n+'」':'一個未發現的組合！'}</small>`).join('')}${may.length?`<small class="may">可搭配：${may.join('、')}</small>`:''}${hid?`<small class="may">這張還藏著 ${hid} 個未發現的組合</small>`:''}</span></button>`}).join('');
+    return`<button data-id="${c.id}"><em style="background:${c.c}">${c.i}</em><span><b>${c.n}${U(c.id)&&!c.once?' Lv'+(U(c.id)+1):''}${c.risk?'<small class="risk">有代價</small>':''}</b><small>${c.d}</small>${now.map(x=>`<small class="hint">★ 選這張${synFree()>0?'立刻湊成':'能湊齊'}${found[x.id]||x.leg?'「'+x.n+'」':'一個未發現的組合！'}${synFree()>0?'':'（打倒燈籠王才會啟動）'}</small>`).join('')}${may.length?`<small class="may">可搭配：${may.join('、')}</small>`:''}${hid?`<small class="may">這張還藏著 ${hid} 個未發現的組合</small>`:''}</span></button>`}).join('');
   $('owned').innerHTML=S.taken.map(id=>`<span>${CN[id].n}</span>`).join('')+SYN.filter(x=>S.syn[x.id]).map(x=>`<span class="syn">${x.n}</span>`).join('');
   $('pick').classList.add('on');
 }
+/* 組合格：每打倒一隻燈籠王多一格，湊齊的組合要有空格才會啟動（傳說優先） */
+const synReady=()=>SYN.filter(x=>!S.syn[x.id]&&legOk(x)&&P3(x).every(U)).sort((a,b)=>(b.leg||0)-(a.leg||0));
+const synFree=()=>(S.slot||0)-Object.keys(S.syn).length;
+function synCheck(){for(const x of synReady()){if(synFree()<=0){if(!S.synTip){S.synTip=1;setTimeout(()=>toast('組合湊齊了！打倒燈籠王拿到組合格就會啟動'),300)}return}
+  {const isNew=!found[x.id];S.syn[x.id]=1;dm('combo',1);found[x.id]=1;store.set('vortex_syn',found);if(fc()>=5)ach('combo');if(Object.keys(S.syn).length>=3)ach('combo2');setTimeout(()=>{texts.push({x:W/2,y:260,s:(x.leg?'傳說組合：':isNew?'發現新組合：':'隱藏組合：')+x.n,l:2.2,c:'#ffe08a',big:1});toast(`${x.leg?'傳說組合':isNew?'發現新組合':'隱藏組合'}「${x.n}」：${x.d}`+(isNew&&!x.leg?`（已發現 ${fc()}/${NORM.length}）`:''));tone(660,.3,'triangle',.12);setTimeout(()=>tone(990,.4,'triangle',.12),150)},200)}}}
 $('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||mode!=='pick')return;const c=CN[b.dataset.id];
-  S.up[c.id]=(S.up[c.id]||0)+1;S.taken.push(c.id);if(c.id==='time')S.time+=8;if(c.id==='supply')for(let i=0;i<2;i++)spawnL(false);if(c.id==='shield')S.shield+=2;
-  for(const x of SYN)if(!S.syn[x.id]&&legOk(x)&&P3(x).every(U)){const isNew=!found[x.id];S.syn[x.id]=1;dm('combo',1);found[x.id]=1;store.set('vortex_syn',found);ach('combo');if(Object.keys(S.syn).length>=2)ach('combo2');setTimeout(()=>{texts.push({x:W/2,y:260,s:(x.leg?'傳說組合：':isNew?'發現新組合：':'隱藏組合：')+x.n,l:2.2,c:'#ffe08a',big:1});toast(`${x.leg?'傳說組合':isNew?'發現新組合':'隱藏組合'}「${x.n}」：${x.d}`+(isNew&&!x.leg?`（已發現 ${fc()}/${NORM.length}）`:''));tone(660,.3,'triangle',.12);setTimeout(()=>tone(990,.4,'triangle',.12),150)},200)}
+  S.up[c.id]=(S.up[c.id]||0)+1;S.taken.push(c.id);if(c.id==='time')S.time+=5;if(c.id==='supply')spawnL(false);if(c.id==='shield')S.shield+=2;
+synCheck();
   $('pick').classList.remove('on');newWave();mode='play';tone(660,.2,'triangle',.1)});
 
 /* ---------- end ---------- */
@@ -934,11 +977,11 @@ async function end(){
   mode='over';down=false;V.s=0;humSet(0);$('again').textContent='再颳一次';
   let nb=false,old=0;
   if(!S.vs){const key=S.daily?'vortex_d'+today():'vortex_best';old=store.get(key,0);nb=S.score>old;if(nb)store.set(key,S.score);if(S.score>store.get('vortex_best',0))store.set('vortex_best',S.score);$('bs').textContent=Math.max(old,S.score)}
-  {const was=Object.keys(ACT).filter(open);store.set('vortex_total',total);store.set('vortex_skx',SKX);const R0={wave:S.wave,streak:S.bestStreak,fling:S.maxFling,syn:Object.keys(S.syn).length,score:S.score};if(!S.tut){for(const k in R0)rec[k]=Math.max(rec[k]||0,R0[k]);store.set('vortex_rec',rec)}store.set('vortex_boomt',boomT);store.set('vortex_icet',iceT);S.newSk=Object.keys(ACT).filter(k=>open(k)&&!store.get('vortex_sk_'+k,0)&&LOCK[k]);S.newSk.forEach(k=>store.set('vortex_sk_'+k,1))}
+  {const was=Object.keys(ACT).filter(open);store.set('vortex_total',total);store.set('vortex_skx',SKX);const R0={wave:S.wave,streak:S.bestStreak,fling:S.maxFling,syn:Object.keys(S.syn).length,score:S.score};if(!S.tut){for(const k in R0)rec[k]=Math.max(rec[k]||0,R0[k]);store.set('vortex_rec',rec)}store.set('vortex_boomt',boomT);store.set('vortex_icet',iceT);S.newSk=Object.keys(ACT).filter(k=>open(k)&&!store.get('vortex_sk_'+k,0)&&LOCK[k]);S.newSk.forEach(k=>{SKO[k]=1;store.set('vortex_sk_'+k,1)})}
   if(S.daily)dm('dscore',S.score,1);store.set('vortex_dm',DM);
   if(API_URL&&!S.tut)api({a:'log',id:PID,kind:S.kind,s:S.score,w:S.wave,f:S.maxFling,k:S.bestStreak,ov:S.ov,miss:S.miss,dur:Math.round((Date.now()-S.t0)/1000),act,c:S.taken,y:Object.keys(S.syn),lite:SET.lite?1:0}).catch(()=>{});
-  if(S.score>=3000)ach('s3000');if(S.score>=5000)ach('s5000');
-  if(S.daily){const ds=store.get('vortex_days',[]);if(!ds.includes(today())){ds.push(today());store.set('vortex_days',ds.slice(-60))}if(ds.length>=3)ach('days3')}
+  if(S.score>=20000)ach('s3000');if(S.score>=60000)ach('s5000');
+  if(S.daily){const ds=store.get('vortex_days',[]);if(!ds.includes(today())){ds.push(today());store.set('vortex_days',ds.slice(-60))}if(ds.length>=7)ach('days3')}
   $('ot').textContent=S.vs?'時間到！':nb?(S.daily?'今日新紀錄！':'新紀錄！'):'時間到！';$('of').textContent=S.score;
   $('om').textContent=S.vs?'等其他人颳完…':(S.daily?'每日挑戰':'自由練習')+(nb?'':`　最佳 ${old}`);
   $('s1').textContent=S.lit;
@@ -1189,7 +1232,7 @@ function drawVortex(){
 function render(){
   g.setTransform(dpr*sc,0,0,dpr*sc,0,0);if(shake>0)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   bg();
-  if(S){S.tg.forEach(drawTarget);if(S.dead&&S.dead.length){S.dead=S.dead.filter(d=>T-d.t0<1.8);for(const d of S.dead){const k=T-d.t0,im=IMG(d.n);if(!im)continue;const sz=d.r*2.9,f=Math.max(0,k-.6);g.save();g.globalAlpha=Math.max(0,1-f/1.2);g.translate(d.x+Math.sin(k*9)*(k<.6?4:0),d.y+f*f*260);g.rotate(f*.8);g.drawImage(im,-sz/2,-sz/2,sz,sz);g.restore()}}S.cl.forEach(drawCloud);
+  if(S){S.tg.forEach(drawTarget);S.tg.forEach(drawGuard);if(down&&V.s<.3&&pts.length>1&&straight(150)>.93){const nw=performance.now(),q=pts.filter(p=>nw-p.t<160);if(q.length>1){g.save();g.lineCap=g.lineJoin='round';for(const[w,c]of[[12,'rgba(160,220,255,.35)'],[4,'#fff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();q.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke()}g.restore()}}if(S.dead&&S.dead.length){S.dead=S.dead.filter(d=>T-d.t0<1.8);for(const d of S.dead){const k=T-d.t0,im=IMG(d.n);if(!im)continue;const sz=d.r*2.9,f=Math.max(0,k-.6);g.save();g.globalAlpha=Math.max(0,1-f/1.2);g.translate(d.x+Math.sin(k*9)*(k<.6?4:0),d.y+f*f*260);g.rotate(f*.8);g.drawImage(im,-sz/2,-sz/2,sz,sz);g.restore()}}S.cl.forEach(drawCloud);
     if(!S.tut&&(S.streak>=2||S.shield)){g.fillStyle='#bfe8ff';g.font='900 15px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillText((S.streak>=2?`連中加成 +${Math.round((sMul()-1)*100)}%`:'')+(S.shield?'　護符 '+S.shield:''),W/2,H-16)}
     for(const f of S.F){if(f.fire&&Math.random()<.6)parts.push({x:f.x,y:f.y,vx:(Math.random()-.5)*40,vy:-30,l:.35,c:Math.random()<.5?'#ff8a3a':'#ffd24a',r:2+Math.random()*2});g.strokeStyle=f.cold?'rgba(150,210,255,.4)':'rgba(255,220,150,.35)';g.lineWidth=6;g.lineCap='round';g.beginPath();f.tr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();drawLantern(f.x,f.y,f.rot,f.c,f.cold?'cold':'fly')}
     drawVortex();for(const l of S.L){const c=caught(l);drawLantern(l.x,l.y,l.rot,l.c,c?(V.dir<0?'cold':'in'):'')}}
@@ -1202,7 +1245,7 @@ function render(){
   if(S&&S.beam){const b=S.beam,a=b.l/.6;g.save();g.lineCap='round';g.strokeStyle=`rgba(255,120,220,${a*.5})`;g.lineWidth=b.w*2.2;g.beginPath();g.moveTo(b.x1,b.y1);g.lineTo(b.x2,b.y2);g.stroke();g.strokeStyle=`rgba(255,255,255,${a})`;g.lineWidth=b.w*.6;g.stroke();g.restore()}
   if(S&&S.bolts.length){g.save();g.strokeStyle='#e6f6ff';g.lineWidth=3;g.shadowColor='#7fd0ff';g.shadowBlur=SET.lite?0:12;for(const b of S.bolts){g.globalAlpha=b.l/.5;g.beginPath();g.moveTo(b.x1,b.y1);for(let i=1;i<6;i++){const k=i/6;g.lineTo(b.x1+(b.x2-b.x1)*k+(Math.random()-.5)*16,b.y1+(b.y2-b.y1)*k+(Math.random()-.5)*16)}g.lineTo(b.x2,b.y2);g.stroke()}g.restore()}
   if(S&&S.en>=1&&lastTap&&performance.now()-lastTap.t<380&&mode==='play'&&!S.tut){const x=lastTap.x,y=lastTap.y,pl=.6+.4*Math.sin(T*20);g.save();g.strokeStyle=`rgba(255,240,180,${pl})`;g.lineWidth=2;
-    if(act==='bolt'){const w=L()>=3?62:42;g.setLineDash([6,6]);g.strokeRect(x-w,0,w*2,380);g.setLineDash([])}else{const rr=act==='fire'?120:act==='chain'?60:act==='vac'?90:act==='rain'?70:30;g.beginPath();g.arc(x,y,rr,0,7);g.stroke()}
+    if(act==='bolt'){const w=L()>=3?44:30;g.setLineDash([6,6]);g.strokeRect(x-w,0,w*2,380);g.setLineDash([])}else{const rr=act==='fire'?120:act==='chain'?60:act==='vac'?90:act==='rain'?70:30;g.beginPath();g.arc(x,y,rr,0,7);g.stroke()}
     g.beginPath();g.moveTo(x-12,y);g.lineTo(x+12,y);g.moveTo(x,y-12);g.lineTo(x,y+12);g.stroke();g.restore()}
   if(S&&S.eye>0){g.fillStyle=`rgba(120,190,255,${Math.min(.22,S.eye*.08)})`;g.fillRect(0,0,W,H)}
   if(S&&S.zap){g.strokeStyle=`rgba(255,250,200,${S.zap.l/.6})`;g.lineWidth=6;g.beginPath();let zx=S.zap.x;g.moveTo(zx,0);for(let y=40;y<=380;y+=40){zx=S.zap.x+(Math.random()-.5)*30;g.lineTo(zx,y)}g.stroke();g.lineWidth=2;g.strokeStyle='#fff';g.stroke()}
@@ -1242,6 +1285,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'3.5',d:'12/22',t:'難度大調整、新手勢',i:['新手勢「劃」：第 4 關起有燈籠被繩子綁住，手指像刀一樣劃過去砍斷才打得動，也能劃散雷雲','新手勢「點」：第 7 關起有燈籠包在風泡泡裡，點一下戳破','部分燈籠王剩一半血時會纏上繩子，要劃 3 刀','能力組合改成要有「組合格」才會啟動，每打倒一隻燈籠王多一格','可升級的能力卡最多 Lv3；穿甲、分裂彈、分燈、天燈補給、鞭炮都減弱','落雷、雷射、連鎖閃電和爆炸不再直接點亮厚燈籠，改成扣層數；風能量累積變慢','收藏和技能的取得條件提高，已經拿到的都會保留','故事模式外觀改成「通關而且本章拿到 20 顆星」']},
  {v:'3.4',d:'12/22',t:'故事場景與天燈外觀全面手繪',i:['故事第 3～10 章換上手繪背景和選關地圖，關卡燈籠沿著畫裡的路排','收藏裡 28 款天燈外觀全部換成手繪版，換上後遊戲裡甩出去的天燈也會變']},
  {v:'3.3',d:'12/22',t:'黑燈籠不再一次扣到死',i:['黑燈籠打到後會直接碎掉，不會一直留在原地被重複打到','一次甩出去不管撞到幾盞黑燈籠，只扣一次時間','扣的時間從 2 秒減為 1 秒（孤注一擲從 4 秒減為 2 秒）']},
  {v:'3.2',d:'12/21 深夜',t:'故事模式完結：第 3～10 章',i:['故事模式新增第 3～10 章，每章 10 關，共 100 關','新場景：廟會遊行、合歡山雪景、九份老街、迪化街年貨大街、陽明山花季、平溪天燈、雷雨雲端、元宵燈會','每章都有新對話和新外觀獎勵，全破可以拿到醒獅款','最終章：所有燈籠王都來元宵燈會幫忙']},
@@ -1291,9 +1335,9 @@ function synRow(x){const ps=P3(x),f=found[x.id],ok=legOk(x),show=f||(x.leg&&ok);
   return`<div class="${x.leg&&!ok?'lock':''}"><span class="pair">${icons}</span><span><b>${show?x.n:'？？？'}</b>${x.leg?' <small class="tier t-傳說" style="display:inline">傳說</small>':''}${f?' <small class="ok">已發現</small>':''}<small>${desc}</small></span></div>`}
 function codex(tab){$('cxSyn').classList.toggle('on',tab==='syn');$('cxCard').classList.toggle('on',tab!=='syn');
   $('cxList').innerHTML=tab==='syn'
-    ?`<p>一般組合：已發現 ${fc()} / ${NORM.length}</p>`+NORM.map(synRow).join('')+`<p>傳說組合（三張卡，要先解鎖）</p>`+SYN.filter(x=>x.leg).map(synRow).join('')
+    ?`<p>一局裡每打倒一隻燈籠王多一個組合格，有空格時湊齊的組合才會啟動。</p><p>一般組合：已發現 ${fc()} / ${NORM.length}</p>`+NORM.map(synRow).join('')+`<p>傳說組合（三張卡，要先解鎖）</p>`+SYN.filter(x=>x.leg).map(synRow).join('')
     :CARDS.map(c=>{const all=SYN.filter(x=>P3(x).includes(c.id)),kn=all.filter(x=>found[x.id]||(x.leg&&legOk(x))).map(x=>x.n),un=all.length-kn.length;
-      return`<div><span class="pair">${ic(c.id)}</span><span><b>${c.n}</b>${c.once?' <small class="ok">限拿一次</small>':' <small class="ok">可升級</small>'}<small>${c.d}${kn.length?'｜組合：'+kn.join('、'):''}${un?`｜還有 ${un} 個未發現`:''}</small></span></div>`}).join('')}
+      return`<div><span class="pair">${ic(c.id)}</span><span><b>${c.n}</b>${c.once?' <small class="ok">限拿一次</small>':' <small class="ok">可升級'+(c.id==='time'||c.id==='shield'?'':'，最多 Lv3')+'</small>'}<small>${c.d}${kn.length?'｜組合：'+kn.join('、'):''}${un?`｜還有 ${un} 個未發現`:''}</small></span></div>`}).join('')}
 $('goCodex').addEventListener('click',()=>{codex('syn');show('codex')});
 $('cxSyn').addEventListener('click',()=>codex('syn'));$('cxCard').addEventListener('click',()=>codex('card'));
 $('goSkill').addEventListener('click',()=>{skList();show('skov')});
@@ -1336,143 +1380,143 @@ const STORY=[
   intro:[['lan','小風！大事不好了！','shock'],['me','怎樣？元宵節的湯圓被吃光了嗎？','shock'],['lan','比那個還嚴重！天上的燈籠全部罷工，一盞都不亮！','shock'],['me','燈籠也有勞基法喔？','smug'],['lan','是燈籠王啦！他說今年元宵節他要當主角，誰都不准比他亮。','meh'],['me','……這是什麼國中生發言。','meh'],['lan','快颳起你的風，把我們天燈送上去，把燈籠一盞一盞點回來！','smug'],['me','好啦好啦，手指一直畫圈，放開就甩出去對吧？我轉轉轉——','happy']],
   pre:[['king','哼哼哼，區區一陣小旋風，也敢來挑戰本王？'],['me','你頭上那頂皇冠……是紙糊的吧？','smug'],['king','這、這是限量版！手工的！','a'],['lan','小心！他會吐雷雲，天燈碰到雲就會被吃掉！','shock'],['king','看招——呸！','a'],['me','……好噁。','meh']],
   outro:[['king','嗚嗚……本王只是想被大家拍照打卡而已……','d'],['me','早說嘛，大家本來就會拍你啊，你最大顆耶。','happy'],['king','真、真的嗎？'],['lan','真的啦，你只要不要亂吐雲就好。','meh'],['king','好吧……那本王就勉強恢復營業。對了，月亮上那隻兔子最近也怪怪的。'],['me','怎麼每個都怪怪的啦！','shock']],
-  st:[{n:'暖身一下',time:30,w:0,rows:['rgrgrg','grgrgr'],say:'先把燈籠全部點亮！'},
-      {n:'同色加分',time:32,w:0,rows:['rrrrrr','gggggg','rrrrrr'],say:'同顏色的天燈打同顏色燈籠，分數更高'},
-      {n:'省著點甩',fl:6,w:1,rows:['rgrgrg','grgrgr','rgrgrg'],say:'這關只能甩 6 次！',dlg:[['lan','糟糕，天燈庫存快不夠了！','shock'],['me','那怎麼辦？'],['lan','省著點用！這關只能甩 6 次！','smug'],['me','怎麼突然變成理財節目？','meh']]},
-      {n:'硬脾氣燈籠',time:36,w:2,rows:['rRgGrg','gbgrbr','RgrGgr'],say:'外框越多圈，要打越多下'},
-      {n:'雷雲來了',time:38,w:2,cl:2,rows:['grgrgr','rgbgrg','grgrgr'],say:'天燈碰到雷雲會被吃掉，繞開它'},
-      {n:'一甩多盞',fl:7,w:3,rows:['RGRGRG','gbgrbg','rgrgrg'],say:'吸滿一點再甩，一次打一排'},
-      {n:'跳舞燈籠',time:40,w:3,mods:['swift'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'燈籠晃得很大，抓準時機',dlg:[['me','這些燈籠怎麼晃那麼大力？'],['lan','燈籠王在下面放音樂，大家都在跳舞。','happy'],['me','……跳什麼舞？'],['lan','好像是電音三太子。','smug'],['me','很會欸。','happy']]},
-      {n:'戴墨鏡的小弟',time:42,w:4,rows:['rgxgrg','grgrxr','xgrgrg','grgrgr'],say:'黑燈籠打到扣時間，不用打它',dlg:[['lan','注意！黑色那幾盞是燈籠王的小弟，打到會被扣時間！','shock'],['me','小弟還戴墨鏡耶。','shock'],['lan','很潮吧。','smug'],['me','不要羨慕他們！','shock']]},
-      {n:'最後的防線',fl:9,w:4,cl:1,rows:['RgRgRg','gbgGbg','rGrgrG','grgrgr'],say:'過了這關就是燈籠王'},
-      {n:'對決燈籠王',time:45,w:3,boss:'king',hp:32,rows:['r.g.r.']}]},
+  st:[{n:'暖身一下',time:24,w:0,rows:['rgrgrg','grgrgr'],say:'先把燈籠全部點亮！'},
+      {n:'同色加分',time:25,w:0,rows:['rrrrrr','gggggg','rrrrrr'],say:'同顏色的天燈打同顏色燈籠，分數更高'},
+      {n:'省著點甩',fl:10,w:1,rows:['rgrgrg','grgrgr','rgrgrg'],say:'這關只能甩 10 次！',dlg:[['lan','糟糕，天燈庫存快不夠了！','shock'],['me','那怎麼辦？'],['lan','省著點用！這關只能甩 10 次！','smug'],['me','怎麼突然變成理財節目？','meh']]},
+      {n:'硬脾氣燈籠',time:26,w:2,rows:['rRgGrg','gbgrbr','RgrGgr'],say:'外框越多圈，要打越多下'},
+      {n:'雷雲來了',time:24,w:2,cl:2,rows:['grgrgr','rgbgrg','grgrgr'],say:'天燈碰到雷雲會被吃掉，繞開它'},
+      {n:'一甩多盞',fl:11,w:3,rows:['RGRGRG','gbgrbg','rgrgrg'],say:'吸滿一點再甩，一次打一排'},
+      {n:'跳舞燈籠',time:28,w:3,mods:['swift'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'燈籠晃得很大，抓準時機',dlg:[['me','這些燈籠怎麼晃那麼大力？'],['lan','燈籠王在下面放音樂，大家都在跳舞。','happy'],['me','……跳什麼舞？'],['lan','好像是電音三太子。','smug'],['me','很會欸。','happy']]},
+      {n:'戴墨鏡的小弟',time:29,w:4,rows:['rgxgrg','grgrxr','xgrgrg','grgrgr'],say:'黑燈籠打到扣時間，不用打它',dlg:[['lan','注意！黑色那幾盞是燈籠王的小弟，打到會被扣時間！','shock'],['me','小弟還戴墨鏡耶。','shock'],['lan','很潮吧。','smug'],['me','不要羨慕他們！','shock']]},
+      {n:'最後的防線',fl:11,w:4,cl:1,rows:['RgRgRg','gbgGbg','rGrgrG','grgrgr'],say:'過了這關就是燈籠王'},
+      {n:'對決燈籠王',time:52,w:3,boss:'king',hp:32,rows:['r.g.r.']}]},
  {boss:'rabbit',sc:'moon',t:'月兔的冰麻糬',rw:'story2',
   intro:[['lan','好冷……月亮附近怎麼都結冰了？','shock'],['me','這些藍色燈籠用暖風打不動欸。','shock'],['lan','逆時針畫圈就是冷風！以冷制冷！','smug'],['me','這是什麼物理？','meh'],['lan','遊戲物理。','meh'],['me','……好喔。','meh']],
   pre:[['rabbit','你們好吵喔，我在搗麻糬耶。','a'],['me','你搗麻糬幹嘛把全部燈籠冰起來？','smug'],['rabbit','冰過的麻糬比較Q啊。'],['lan','……好像有點道理。','meh'],['me','沒有道理！','shock'],['rabbit','想抓我？我可是會瞬間移動的喔～']],
   outro:[['rabbit','好啦好啦，不冰了。請你們吃麻糬。','d'],['me','……這顆還是冰的。','meh'],['rabbit','Q吧？'],['lan','話說，聽說天上有條龍跳舞跳到停不下來……','happy'],['me','那是下一章的事！我要先去烤麻糬！','happy']],
-  st:[{n:'冰燈籠來了',time:34,w:1,rows:['igigig','gigigi'],say:'藍色冰燈籠要用冷風（逆時針畫圈）'},
-      {n:'冷熱交替',time:36,w:2,rows:['iiiiii','gggggg','iiiiii'],say:'冷風打冰的，暖風打金的'},
-      {n:'月球物價',fl:7,w:2,rows:['igrigr','rgirgi','igrigr'],say:'只能甩 7 次！',dlg:[['me','又要省天燈了？'],['lan','月球物價很高。','meh'],['me','你們天燈也要繳房租喔？','shock']]},
-      {n:'精英出沒',time:40,w:3,rows:['grgrgr','g.e.e.','rgrgrg'],say:'戴皇冠的精英燈籠會跑，要打 3 下'},
-      {n:'偷關燈',time:40,w:3,mods:['fade'],rows:['igigig','grgrgr','gigigi'],say:'點亮的燈籠 8 秒後會熄，要快！',dlg:[['lan','月亮上的燈點亮一下就會熄……','shock'],['me','是電費太貴嗎？','smug'],['lan','是兔子在偷關燈省電。','meh'],['me','月球物價真的很高。','meh']]},
-      {n:'月面側風',fl:8,w:4,mods:['gust'],rows:['iGiGiG','grbrgr','GiGiGi'],say:'下面的天燈會被風吹著跑',dlg:[['me','怎麼有風？月亮上不是沒有空氣嗎？'],['lan','遊戲物理。','meh'],['me','你每次都這樣講！','shock']]},
-      {n:'鐵甲冰宮',time:44,w:4,mods:['iron'],rows:['igigig','gigigi','igigig'],say:'每盞燈籠都多一層外框'},
-      {n:'晃動的月光',time:44,w:5,mods:['swift'],cl:1,rows:['iirrii','ggeegg','iirrii'],say:'晃很大又有精英，冷靜'},
-      {n:'兔子的陷阱',fl:10,w:5,rows:['ixgigx','gieig.','xigigi','gigigi'],say:'黑燈籠和精英一起來'},
-      {n:'抓住月兔',time:48,w:5,boss:'rabbit',hp:36,rows:['i.i.i.']}]}];
+  st:[{n:'冰燈籠來了',time:24,w:1,rows:['igigig','gigigi'],say:'藍色冰燈籠要用冷風（逆時針畫圈）'},
+      {n:'冷熱交替',time:24,w:2,rows:['iiiiii','gggggg','iiiiii'],say:'冷風打冰的，暖風打金的'},
+      {n:'月球物價',fl:12,w:2,rows:['igrigr','rgirgi','igrigr'],say:'只能甩 12 次！',dlg:[['me','又要省天燈了？'],['lan','月球物價很高。','meh'],['me','你們天燈也要繳房租喔？','shock']]},
+      {n:'精英出沒',time:32,w:3,rows:['grgrgr','g.e.e.','rgrgrg'],say:'戴皇冠的精英燈籠會跑，要打 3 下'},
+      {n:'偷關燈',time:34,w:3,mods:['fade'],rows:['igigig','grgrgr','gigigi'],say:'點亮的燈籠 8 秒後會熄，要快！',dlg:[['lan','月亮上的燈點亮一下就會熄……','shock'],['me','是電費太貴嗎？','smug'],['lan','是兔子在偷關燈省電。','meh'],['me','月球物價真的很高。','meh']]},
+      {n:'月面側風',fl:15,w:4,mods:['gust'],rows:['iGiGiG','grbrgr','GiGiGi'],say:'下面的天燈會被風吹著跑',dlg:[['me','怎麼有風？月亮上不是沒有空氣嗎？'],['lan','遊戲物理。','meh'],['me','你每次都這樣講！','shock']]},
+      {n:'鐵甲冰宮',time:40,w:4,mods:['iron'],rows:['igigig','gigigi','igigig'],say:'每盞燈籠都多一層外框'},
+      {n:'晃動的月光',time:40,w:5,mods:['swift'],cl:1,rows:['iirrii','ggeegg','iirrii'],say:'晃很大又有精英，冷靜'},
+      {n:'兔子的陷阱',fl:12,w:5,rows:['ixgigx','gieig.','xigigi','gigigi'],say:'黑燈籠和精英一起來'},
+      {n:'抓住月兔',time:54,w:5,boss:'rabbit',hp:36,rows:['i.i.i.']}]}];
 const NEWCH=[
  {boss:'dragon',sc:'parade',t:'停不下來的舞龍',rw:'story3',
   intro:[['lan','小風！前面廟會的舞龍燈跳舞跳到停不下來了！','shock'],['me','停不下來？那不是很嗨嗎？','smug'],['lan','他已經連跳三天三夜，整條街的燈籠都被他甩得亂飛！','shock'],['me','……這是什麼耐力。','meh'],['lan','而且他一跳鞭炮就跟著炸，小心點！','smug']],
   pre:[['dragon','嘿咻！嘿咻！你們也一起來跳啊！'],['me','你可以先停下來嗎？','meh'],['dragon','不行！我一停下來就會……','a'],['lan','就會怎樣？','shock'],['dragon','就會想睡覺！'],['me','那就去睡啊！','shock']],
   outro:[['dragon','呼……呼……終於可以休息了……','d'],['me','你到底為什麼要一直跳？','meh'],['dragon','因為大家說舞龍要跳到天亮才吉利……','d'],['lan','是跳到天亮，不是跳到第四天的天亮啦。','meh'],['dragon','原來如此！那我睡一下。對了，山上好像下雪了……'],['me','台灣哪來的雪啦！','shock']],
-  st:[{n:'鞭炮開場',time:36,w:4,rows:['rbrgbg','grgrgr','gbrgbr'],say:'打中鞭炮會炸亮周圍的燈籠'},
-      {n:'長龍隊伍',time:38,w:4,rows:['rrrrrr','gggggg','rrrrrr','gggggg'],say:'一排一排甩過去'},
-      {n:'鞭炮省著點',fl:7,w:4,rows:['gbrgbr','rgrgrg','brgbrg'],say:'鞭炮要好好利用',dlg:[['lan','鞭炮要好好利用，打一個炸一片！','happy'],['me','這不就是過年的精神嗎？','happy']]},
-      {n:'厚皮燈籠',time:40,w:5,rows:['RGRGRG','gbgbgb','GRGRGR'],say:'外框越多圈越硬'},
-      {n:'雷雲遊行',time:40,w:5,cl:2,rows:['rgbgrg','grgrgr','rgrbrg'],say:'雷雲會吃掉天燈'},
-      {n:'扭來扭去',time:42,w:5,mods:['swift'],rows:['rgrgrg','gbgbgb','rgrgrg'],say:'燈籠晃得很大',dlg:[['me','燈籠怎麼也跟著扭來扭去？','shock'],['lan','被舞龍帶動氣氛了。','meh'],['me','氣氛也太好了吧！','meh']]},
-      {n:'精英鼓手',time:44,w:6,rows:['grgrgr','.e..e.','rgbgrg','grgrgr'],say:'精英燈籠要打 3 下'},
+  st:[{n:'鞭炮開場',time:24,w:4,rows:['rbrgbg','grgrgr','gbrgbr'],say:'打中鞭炮會炸亮周圍的燈籠'},
+      {n:'長龍隊伍',time:32,w:4,rows:['rrrrrr','gggggg','rrrrrr','gggggg'],say:'綁繩子的燈籠：手指劃過去砍斷',dlg:[['lan','那幾盞燈籠被舞龍的繩子纏住了，打不動！','shock'],['me','那怎麼辦？','shock'],['lan','用手指像刀一樣，唰！劃過去就斷了。','smug'],['me','我什麼時候變成劍客了？','meh']]},
+      {n:'鞭炮省著點',fl:5,w:4,rows:['gbrgbr','rgrgrg','brgbrg'],say:'鞭炮要好好利用',dlg:[['lan','鞭炮要好好利用，打一個炸一片！','happy'],['me','這不就是過年的精神嗎？','happy']]},
+      {n:'厚皮燈籠',time:33,w:5,rows:['RGRGRG','gbgbgb','GRGRGR'],say:'外框越多圈越硬'},
+      {n:'雷雲遊行',time:30,w:5,cl:2,rows:['rgbgrg','grgrgr','rgrbrg'],say:'雷雲會吃掉天燈'},
+      {n:'扭來扭去',time:24,w:5,mods:['swift'],rows:['rgrgrg','gbgbgb','rgrgrg'],say:'燈籠晃得很大',dlg:[['me','燈籠怎麼也跟著扭來扭去？','shock'],['lan','被舞龍帶動氣氛了。','meh'],['me','氣氛也太好了吧！','meh']]},
+      {n:'精英鼓手',time:35,w:6,rows:['grgrgr','.e..e.','rgbgrg','grgrgr'],say:'精英燈籠要打 3 下'},
       {n:'連環炮',fl:8,w:6,rows:['bRbGbR','grgrgr','RbGbRb'],say:'讓鞭炮一路炸過去'},
-      {n:'遊行終點',time:46,w:6,mods:['iron'],cl:1,rows:['rgbgrg','grgrgr','rgrgrg'],say:'過了這關就是舞龍燈'},
-      {n:'對決舞龍燈',time:50,w:5,boss:'dragon',hp:34,rows:['b.b.b.']}]},
+      {n:'遊行終點',time:44,w:6,mods:['iron'],cl:1,rows:['rgbgrg','grgrgr','rgrgrg'],say:'過了這關就是舞龍燈'},
+      {n:'對決舞龍燈',time:54,w:5,boss:'dragon',hp:34,rows:['b.b.b.']}]},
  {boss:'ice',sc:'snow',t:'冰雪女王的宴會',rw:'story4',
   intro:[['lan','好冷好冷好冷！合歡山真的下雪了！','shock'],['me','而且燈籠全部結冰了……','shock'],['lan','是冰燈后！她說今年元宵要辦冰燈宴會，全部燈籠都要冰起來。','meh'],['me','冰燈宴會？客人不會冷死嗎？','meh'],['lan','所以客人只有她自己。','smug'],['me','……好孤單的宴會。','meh']],
   pre:[['ice','哼，又來了兩個不請自來的客人。'],['me','我們是來把燈籠解凍的。','smug'],['ice','暖風對我沒用的，嗚呵呵呵～'],['lan','小風，用冷風！逆時針！','smug'],['me','用冷風打冰塊……這次真的是遊戲物理了吧！','shock']],
   outro:[['ice','嗚……我只是想要有人來參加我的宴會……','d'],['me','那妳不要把大家冰起來，大家就會來了啊。','meh'],['ice','真的嗎？那、那我改辦火鍋宴會！'],['lan','這個好！','happy'],['ice','對了，九份老街的走馬燈，聽說轉到頭暈了……'],['me','怎麼又有一個！','shock']],
-  st:[{n:'雪地暖身',time:36,w:5,rows:['igigig','gigigi','igigig'],say:'冰燈籠要用冷風（逆時針）'},
-      {n:'冰天雪地',time:38,w:5,rows:['iiiiii','iiiiii'],say:'全部都是冰燈籠'},
-      {n:'冰雪補給',fl:8,w:5,rows:['igrigr','iiiiii','rgirgi'],say:'冷暖要切換'},
-      {n:'冰甲',time:40,w:6,mods:['iron'],rows:['igigig','gigigi','igigig'],say:'燈籠被冰包了一層',dlg:[['lan','這些燈籠被冰包了一層，要多打一下！','shock'],['me','冰塊也有分厚薄喔。','meh']]},
-      {n:'暴風雪',time:40,w:6,mods:['gust'],rows:['iGiGiG','GiGiGi','iGiGiG'],say:'下面的天燈會被吹走'},
-      {n:'冰上精英',time:42,w:6,rows:['iiiiii','.e..e.','gigigi'],say:'精英燈籠會跑'},
-      {n:'凍僵的手指',time:44,w:7,mods:['swift'],rows:['igigig','iibbii','gigigi'],say:'燈籠晃很大',dlg:[['me','我的手指要凍僵了……','shock'],['lan','一直轉就不冷了！','happy'],['me','你是運動教練嗎？','meh']]},
-      {n:'冰封雷雲',fl:9,w:7,cl:2,rows:['iRiRiR','RiRiRi','igigig'],say:'只能甩 9 次'},
-      {n:'冰宮大門',time:46,w:7,mods:['iron'],rows:['iiiiii','gigigi','iiiiii','gigigi'],say:'過了這關就是冰燈后'},
-      {n:'對決冰燈后',time:52,w:6,boss:'ice',hp:30,rows:['i.i.i.']}]},
+  st:[{n:'雪地暖身',time:24,w:5,rows:['igigig','gigigi','igigig'],say:'冰燈籠要用冷風（逆時針）'},
+      {n:'冰天雪地',time:24,w:5,rows:['iiiiii','iiiiii'],say:'全部都是冰燈籠'},
+      {n:'冰雪補給',fl:9,w:5,rows:['igrigr','iiiiii','rgirgi'],say:'冷暖要切換'},
+      {n:'冰甲',time:42,w:6,mods:['iron'],rows:['igigig','gigigi','igigig'],say:'燈籠被冰包了一層',dlg:[['lan','這些燈籠被冰包了一層，要多打一下！','shock'],['me','冰塊也有分厚薄喔。','meh']]},
+      {n:'暴風雪',time:35,w:6,mods:['gust'],rows:['iGiGiG','GiGiGi','iGiGiG'],say:'下面的天燈會被吹走'},
+      {n:'冰上精英',time:30,w:6,rows:['iiiiii','.e..e.','gigigi'],say:'精英燈籠會跑'},
+      {n:'凍僵的手指',time:27,w:7,mods:['swift'],rows:['igigig','iibbii','gigigi'],say:'燈籠晃很大',dlg:[['me','我的手指要凍僵了……','shock'],['lan','一直轉就不冷了！','happy'],['me','你是運動教練嗎？','meh']]},
+      {n:'冰封雷雲',fl:13,w:7,cl:2,rows:['iRiRiR','RiRiRi','igigig'],say:'只能甩 13 次'},
+      {n:'冰宮大門',time:39,w:7,mods:['iron'],rows:['iiiiii','gigigi','iiiiii','gigigi'],say:'過了這關就是冰燈后'},
+      {n:'對決冰燈后',time:49,w:6,boss:'ice',hp:30,rows:['i.i.i.']}]},
  {boss:'horse',sc:'oldstreet',t:'轉不停的老街',rw:'story5',
   intro:[['lan','九份老街到了！好多階梯……','meh'],['me','為什麼整條街都在轉？','shock'],['lan','是走馬燈！他轉太快，害整條街的燈籠都跟著暈。','shock'],['me','燈籠也會暈喔？','smug'],['lan','你看那盞，已經在吐了。','meh'],['me','……不要描述得那麼仔細。','meh']],
   pre:[['horse','嘻嘻嘻，轉轉轉～世界在轉～'],['me','你可以轉慢一點嗎？','meh'],['horse','可以啊，可是停下來我就看不到我的馬了！','a'],['lan','他的燈罩有一道縫，只有縫露出來時打得到！','smug'],['me','等縫露出來再打……我懂了！','smug']],
   outro:[['horse','咿……停、停下來了……世界還在轉……','d'],['me','你為什麼一定要一直轉？','meh'],['horse','因為燈罩上的馬會跑啊！停下來牠們就不跑了……','d'],['lan','牠們是畫的啦。','meh'],['horse','……！！','a'],['horse','對了，大稻埕那邊有個金元寶，最近很愛錢……'],['me','下一個是要錢的喔。','meh']],
-  st:[{n:'老街階梯',time:38,w:6,rows:['rgrgrg','grgrgr','rgrgrg'],say:'九份到了'},
-      {n:'轉暈的燈籠',time:40,w:6,mods:['swift'],rows:['rrgggr','grrrgg','rrgggr'],say:'燈籠晃得很大'},
-      {n:'偷偷熄燈',time:40,w:6,mods:['fade'],rows:['rgrgrg','gbgbgb','rgrgrg'],say:'點亮 8 秒後會熄',dlg:[['lan','這裡的燈點亮一下就熄，要快點清！','shock'],['me','老街的電線也太老了吧。','meh']]},
-      {n:'限量芋圓',fl:8,w:6,rows:['RgRgRg','gRgRgR','rgrgrg'],say:'只能甩 8 次'},
-      {n:'茶樓雷雲',time:42,w:7,cl:2,rows:['grgrgr','rgbgrg','grgrgr','rgrgrg'],say:'繞開雷雲'},
-      {n:'頭暈眼花',time:44,w:7,mods:['swift','fade'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'又晃又會熄',dlg:[['me','我也開始暈了……','shock'],['lan','不要看他轉！看燈籠！','smug']]},
-      {n:'精英店小二',time:44,w:7,rows:['rgrgrg','e.rg.e','grgrgr'],say:'精英燈籠要打 3 下'},
-      {n:'黑燈籠混進來',time:46,w:8,rows:['rgxgrg','grgrxr','xgrgrg','grgrgr'],say:'黑燈籠不要打'},
-      {n:'老街盡頭',fl:10,w:8,mods:['iron'],rows:['rgrgrg','gbrgbr','rgrgrg'],say:'過了這關就是走馬燈'},
-      {n:'對決走馬燈',time:54,w:7,boss:'horse',hp:30,rows:['r.g.r.']}]},
+  st:[{n:'老街階梯',time:25,w:6,rows:['rgrgrg','grgrgr','rgrgrg'],say:'九份到了'},
+      {n:'轉暈的燈籠',time:30,w:6,mods:['swift'],rows:['rrgggr','grrrgg','rrgggr'],say:'泡泡裡的燈籠：手指點一下戳破',dlg:[['me','燈籠怎麼包在泡泡裡？','shock'],['lan','有人在老街吹泡泡。點一下就破了！','happy'],['me','……我可以戳一整天。','happy']]},
+      {n:'偷偷熄燈',time:24,w:6,mods:['fade'],rows:['rgrgrg','gbgbgb','rgrgrg'],say:'點亮 8 秒後會熄',dlg:[['lan','這裡的燈點亮一下就熄，要快點清！','shock'],['me','老街的電線也太老了吧。','meh']]},
+      {n:'限量芋圓',fl:10,w:6,rows:['RgRgRg','gRgRgR','rgrgrg'],say:'只能甩 10 次'},
+      {n:'茶樓雷雲',time:33,w:7,cl:2,rows:['grgrgr','rgbgrg','grgrgr','rgrgrg'],say:'繞開雷雲'},
+      {n:'頭暈眼花',time:31,w:7,mods:['swift','fade'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'又晃又會熄',dlg:[['me','我也開始暈了……','shock'],['lan','不要看他轉！看燈籠！','smug']]},
+      {n:'精英店小二',time:35,w:7,rows:['rgrgrg','e.rg.e','grgrgr'],say:'精英燈籠要打 3 下'},
+      {n:'黑燈籠混進來',time:33,w:8,rows:['rgxgrg','grgrxr','xgrgrg','grgrgr'],say:'黑燈籠不要打'},
+      {n:'老街盡頭',fl:15,w:8,mods:['iron'],rows:['rgrgrg','gbrgbr','rgrgrg'],say:'過了這關就是走馬燈'},
+      {n:'對決走馬燈',time:60,w:7,boss:'horse',hp:30,rows:['r.g.r.']}]},
  {boss:'ingot',sc:'market',t:'年貨大街搶錢記',rw:'story6',
   intro:[['lan','迪化街年貨大街！好熱鬧！','happy'],['me','那些燈籠怎麼都變成金色的？','shock'],['lan','金元寶把燈籠都鍍金了，說這樣比較值錢。','meh'],['me','燈籠值錢有什麼用？','meh'],['lan','可以賣啊。他已經在旁邊擺攤了。','smug'],['me','……也太會做生意了吧！','shock']],
   pre:[['ingot','來喔來喔！金燈籠一盞一萬，買二送一！'],['me','你把整條街的燈籠都拿去賣喔！','shock'],['ingot','做生意嘛，不寒磣！'],['lan','他飛很快，用金色天燈打他傷害加倍！','smug'],['me','用錢打錢？','meh']],
   outro:[['ingot','哎唷……我的金子……都掉光了……','d'],['me','燈籠還給大家，就不跟你計較。','smug'],['ingot','好啦好啦……那這張發票你要不要？'],['lan','……不用。','meh'],['ingot','陽明山那對雙子燈最近吵架吵很兇喔，免費情報。'],['me','終於有一個免費的了。','meh']],
-  st:[{n:'年貨大街',time:40,w:7,rows:['gggggg','gggggg','rrrrrr'],say:'金燈籠用金色天燈打最划算'},
-      {n:'鍍金燈籠',time:42,w:7,rows:['GGGGGG','gggggg'],say:'鍍金的比較硬'},
-      {n:'划算組合',time:42,w:7,rows:['gGgGgG','rgrgrg','GgGgGg'],say:'同色加成',dlg:[['lan','這關金燈籠很多，用金色天燈打比較划算！','smug'],['me','連你也開始算錢了。','meh']]},
-      {n:'限量福袋',fl:9,w:7,rows:['GgbgGg','gGgGgG','GgbgGg'],say:'只能甩 9 次'},
-      {n:'VIP 包廂',time:44,w:8,rows:['gggggg','e.ee.e','gggggg'],say:'精英燈籠一次 4 個'},
-      {n:'討價還價',time:44,w:8,mods:['swift'],rows:['GrGrGr','rGrGrG','GrGrGr'],say:'燈籠晃得很大'},
-      {n:'精英大客戶',time:46,w:8,rows:['gegege','gggggg','rgrgrg'],say:'精英燈籠排一排',dlg:[['me','精英燈籠還戴金皇冠，好浮誇。','meh'],['lan','他說那是 VIP 會員。','smug']]},
-      {n:'黑心商品',time:46,w:8,rows:['gxgxgx','gggggg','xgxgxg'],say:'黑燈籠是黑心貨，不要打'},
-      {n:'最後一攤',fl:10,w:9,mods:['iron'],rows:['3g3g3g','gbgbgb','g3g3g3'],say:'過了這關就是金元寶'},
-      {n:'對決金元寶',time:54,w:7,boss:'ingot',hp:44,rows:['g.g.g.']}]},
+  st:[{n:'年貨大街',time:24,w:7,rows:['gggggg','gggggg','rrrrrr'],say:'金燈籠用金色天燈打最划算'},
+      {n:'鍍金燈籠',time:29,w:7,rows:['GGGGGG','gggggg'],say:'鍍金的比較硬'},
+      {n:'划算組合',time:34,w:7,rows:['gGgGgG','rgrgrg','GgGgGg'],say:'同色加成',dlg:[['lan','這關金燈籠很多，用金色天燈打比較划算！','smug'],['me','連你也開始算錢了。','meh']]},
+      {n:'限量福袋',fl:14,w:7,rows:['GgbgGg','gGgGgG','GgbgGg'],say:'只能甩 14 次'},
+      {n:'VIP 包廂',time:41,w:8,rows:['gggggg','e.ee.e','gggggg'],say:'精英燈籠一次 4 個'},
+      {n:'討價還價',time:41,w:8,mods:['swift'],rows:['GrGrGr','rGrGrG','GrGrGr'],say:'燈籠晃得很大'},
+      {n:'精英大客戶',time:38,w:8,rows:['gegege','gggggg','rgrgrg'],say:'精英燈籠排一排',dlg:[['me','精英燈籠還戴金皇冠，好浮誇。','meh'],['lan','他說那是 VIP 會員。','smug']]},
+      {n:'黑心商品',time:24,w:8,rows:['gxgxgx','gggggg','xgxgxg'],say:'黑燈籠是黑心貨，不要打'},
+      {n:'最後一攤',fl:15,w:9,rows:['3g3g3g','gbgbgb','g3g3g3'],say:'過了這關就是金元寶'},
+      {n:'對決金元寶',time:53,w:7,boss:'ingot',hp:44,rows:['g.g.g.']}]},
  {boss:'twins',sc:'sakura',t:'吵架的雙胞胎',rw:'story7',
   intro:[['lan','陽明山的櫻花開了，好漂亮～','happy'],['me','可是為什麼一半燈籠是粉紅色、一半是鐵青色？','shock'],['lan','是雙子燈在吵架，兩邊的燈籠各挺一邊。','meh'],['me','燈籠也要選邊站？','meh'],['lan','現在連櫻花都分兩派了。','shock']],
   pre:[['twins','是她先拿我的蝴蝶結的！','a'],['twins','才沒有！那本來就是我的！','a'],['me','你們兩個是綁同一個蝴蝶結吧……','meh'],['lan','要兩隻一起打倒才算贏喔！','smug'],['twins','哼！誰怕誰！']],
   outro:[['twins','嗚嗚……好痛……','d'],['me','你們為了一個蝴蝶結吵這麼久？','meh'],['twins','因為……我們想要不一樣的蝴蝶結……','d'],['lan','那就一人一個啊。','smug'],['twins','……對耶！'],['me','這也想不到？','shock'],['twins','話說，平溪的天燈母好像在找走丟的小孩……']],
-  st:[{n:'櫻花小徑',time:40,w:8,rows:['rggggr','grrrrg','rggggr'],say:'花季到了'},
-      {n:'左右對稱',time:42,w:8,rows:['RgrrgR','gRggRg','RgrrgR'],say:'兩邊一樣多'},
-      {n:'兩派人馬',time:42,w:8,rows:['rrrggg','rrrggg','rrrggg'],say:'左紅右金',dlg:[['me','這邊的燈籠排得左右對稱耶。','smug'],['lan','雙子燈的強迫症。','meh']]},
+  st:[{n:'櫻花小徑',time:25,w:8,rows:['rggggr','grrrrg','rggggr'],say:'花季到了'},
+      {n:'左右對稱',time:37,w:8,rows:['RgrrgR','gRggRg','RgrrgR'],say:'兩邊一樣多'},
+      {n:'兩派人馬',time:28,w:8,rows:['rrrggg','rrrggg','rrrggg'],say:'左紅右金',dlg:[['me','這邊的燈籠排得左右對稱耶。','smug'],['lan','雙子燈的強迫症。','meh']]},
       {n:'互相吹氣',fl:9,w:8,mods:['gust'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'只能甩 9 次'},
-      {n:'花瓣雨',time:44,w:9,cl:2,rows:['grbbrg','rgrgrg','grbbrg'],say:'繞開雷雲'},
-      {n:'吵架升級',time:44,w:9,mods:['gust','swift'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'又吹又晃',dlg:[['lan','颳起風了！是他們在互相吹氣！','shock'],['me','幼稚！','meh']]},
-      {n:'雙精英',time:46,w:9,rows:['e....e','rgrgrg','grgrgr'],say:'左右兩隻精英'},
-      {n:'冷戰',time:46,w:9,rows:['iiirrr','iiiggg','iiirrr'],say:'一邊冷一邊熱'},
-      {n:'和好前夕',fl:11,w:10,mods:['iron'],rows:['RgrrgR','gbRRbg','RgrrgR'],say:'過了這關就是雙子燈'},
+      {n:'花瓣雨',time:28,w:9,cl:2,rows:['grbbrg','rgrgrg','grbbrg'],say:'繞開雷雲'},
+      {n:'吵架升級',time:28,w:9,mods:['gust','swift'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'又吹又晃',dlg:[['lan','颳起風了！是他們在互相吹氣！','shock'],['me','幼稚！','meh']]},
+      {n:'雙精英',time:41,w:9,rows:['e....e','rgrgrg','grgrgr'],say:'左右兩隻精英'},
+      {n:'冷戰',time:30,w:9,rows:['iiirrr','iiiggg','iiirrr'],say:'一邊冷一邊熱'},
+      {n:'和好前夕',fl:16,w:10,mods:['iron'],rows:['RgrrgR','gbRRbg','RgrrgR'],say:'過了這關就是雙子燈'},
       {n:'對決雙子燈',time:56,w:8,boss:'twins',hp:44,rows:['r.gg.r']}]},
  {boss:'mother',sc:'pingxi',t:'天燈母找小孩',rw:'story8',
   intro:[['lan','回到平溪了！這裡是天燈的故鄉！','happy'],['me','……天燈仔，你在哭嗎？','shock'],['lan','沒有，是燈油跑進眼睛。','meh'],['lan','天燈母是所有天燈的媽媽，她的小孩都不見了，現在很緊張……','shock'],['me','所以她把天上的燈籠都抓走了？','shock'],['lan','她以為燈籠是她的小孩。','meh']],
   pre:[['mother','是誰！是誰帶走我的寶貝！','a'],['lan','媽……','shock'],['mother','……天燈仔？你這陣子跑哪去了？！','a'],['lan','我、我在幫小風點燈籠……','meh'],['mother','先給我過來！其他小孩都會保護我，你們打不到的！'],['me','她會放小天燈當擋箭牌，先把小的清掉！','smug']],
   outro:[['mother','唉……原來大家都長大了，會自己飛了……','d'],['lan','媽，我們每年元宵都會回來啦。','happy'],['mother','好……那你要記得吃飽、穿暖、不要燒太快……'],['me','好有媽媽的感覺。','meh'],['mother','對了，天上的雷公燈最近脾氣很差，你們小心點。']],
-  st:[{n:'天燈故鄉',time:42,w:9,rows:['rgrgrg','grgrgr','rgrgrg','grgrgr'],say:'平溪到了'},
-      {n:'放天燈',fl:9,w:9,rows:['rgrgrg','gbgbgb','rgrgrg'],say:'只能甩 9 次'},
-      {n:'天燈被收走',fl:8,w:9,rows:['RgRgRg','gRgRgR','rgrgrg'],say:'只能甩 8 次',dlg:[['lan','天燈母把天燈都收走了，這關只能省著用！','shock'],['me','那你怎麼還在？','smug'],['lan','我躲起來了。','meh']]},
-      {n:'小天燈護衛',time:44,w:10,rows:['grgrgr','ereere','grgrgr'],say:'精英燈籠一次 4 個'},
-      {n:'平溪鐵道',time:44,w:10,mods:['swift'],cl:1,rows:['rgrgrg','grgrgr','rgbbrg'],say:'燈籠晃得很大'},
-      {n:'燈火闌珊',time:46,w:10,mods:['fade'],rows:['rgrgrg','gbgbgb','rgrgrg','grgrgr'],say:'點亮 8 秒後會熄'},
-      {n:'媽媽的叮嚀',fl:10,w:10,mods:['gust'],rows:['RGRGRG','gbgbgb','GRGRGR'],say:'只能甩 10 次',dlg:[['me','天燈仔，你是不是也是她的小孩？','smug'],['lan','……我是喔。','meh'],['me','那你怎麼不早說！','shock']]},
-      {n:'願望滿天',time:46,w:11,rows:['3g3g3g','gxgxgx','g3g3g3'],say:'黑燈籠不要打'},
-      {n:'最後一盞',fl:11,w:11,mods:['iron'],rows:['rgrgrg','gbgbgb','rgrgrg','grgrgr'],say:'過了這關就是天燈母'},
-      {n:'對決天燈母',time:56,w:9,boss:'mother',hp:40,rows:['r....r']}]},
+  st:[{n:'天燈故鄉',time:28,w:9,rows:['rgrgrg','grgrgr','rgrgrg','grgrgr'],say:'平溪到了'},
+      {n:'放天燈',fl:6,w:9,rows:['rgrgrg','gbgbgb','rgrgrg'],say:'只能甩 6 次'},
+      {n:'天燈被收走',fl:14,w:9,rows:['RgRgRg','gRgRgR','rgrgrg'],say:'只能甩 14 次',dlg:[['lan','天燈母把天燈都收走了，這關只能省著用！','shock'],['me','那你怎麼還在？','smug'],['lan','我躲起來了。','meh']]},
+      {n:'小天燈護衛',time:45,w:10,rows:['grgrgr','ereere','grgrgr'],say:'精英燈籠一次 4 個'},
+      {n:'平溪鐵道',time:28,w:10,mods:['swift'],cl:1,rows:['rgrgrg','grgrgr','rgbbrg'],say:'燈籠晃得很大'},
+      {n:'燈火闌珊',time:29,w:10,mods:['fade'],rows:['rgrgrg','gbgbgb','rgrgrg','grgrgr'],say:'點亮 8 秒後會熄'},
+      {n:'媽媽的叮嚀',fl:13,w:10,mods:['gust'],rows:['RGRGRG','gbgbgb','GRGRGR'],say:'只能甩 13 次',dlg:[['me','天燈仔，你是不是也是她的小孩？','smug'],['lan','……我是喔。','meh'],['me','那你怎麼不早說！','shock']]},
+      {n:'願望滿天',time:44,w:11,rows:['3g3g3g','gxgxgx','g3g3g3'],say:'黑燈籠不要打'},
+      {n:'最後一盞',fl:18,w:11,mods:['iron'],rows:['rgrgrg','gbgbgb','rgrgrg','grgrgr'],say:'過了這關就是天燈母'},
+      {n:'對決天燈母',time:60,w:9,boss:'mother',hp:40,rows:['r....r']}]},
  {boss:'thunder',sc:'storm',t:'雷公燈的起床氣',rw:'story9',
   intro:[['lan','我們飛到雲上面了！','shock'],['me','轟隆隆的……這是什麼聲音？','shock'],['lan','是雷公燈在打呼。','meh'],['me','打呼也會打雷喔！','shock'],['lan','他被吵醒會很生氣，所以我們要小聲……','smug'],['me','……你剛剛那句就很大聲。','meh']],
   pre:[['thunder','誰！誰吵我睡覺！','a'],['me','是天燈仔。','smug'],['lan','喂！','shock'],['thunder','我的護盾亮起來的時候，你們什麼都打不到！哇哈哈！'],['lan','等護盾消失再打！','smug']],
   outro:[['thunder','哎唷……好啦好啦，我醒了……','d'],['me','你為什麼要把燈籠都打掉？','meh'],['thunder','太亮了啦！我睡覺要關燈！','a'],['lan','……那你戴眼罩啊。','meh'],['thunder','……好主意。最後提醒你們，舞獅燈在燈會主場，他是最強的。'],['me','終於要最後一關了！','happy']],
-  st:[{n:'雲上散步',time:42,w:10,cl:2,rows:['rgrgrg','grgrgr','rgrgrg'],say:'雷雲會吃掉天燈'},
+  st:[{n:'雲上散步',time:26,w:10,cl:2,rows:['rgrgrg','grgrgr','rgrgrg'],say:'雷雲會吃掉天燈'},
       {n:'轟隆隆',time:44,w:10,cl:3,rows:['RgRgRg','gRgRgR','rgrgrg'],say:'雷雲變多了'},
-      {n:'雷雲變多',time:44,w:10,cl:3,mods:['swift'],rows:['rgbgrg','grgrgr','rgbgrg'],say:'又晃又有雷雲',dlg:[['lan','雷雲越來越多了！天燈碰到會被吃掉！','shock'],['me','雲也太愛吃了吧。','meh']]},
-      {n:'閃電省著用',fl:10,w:11,cl:2,rows:['rgrgrg','gbgbgb','rgrgrg'],say:'只能甩 10 次'},
-      {n:'雷陣雨',time:46,w:11,cl:3,mods:['gust'],rows:['igigig','grgrgr','gigigi'],say:'冰燈籠要用冷風'},
-      {n:'鐵雲',time:46,w:11,cl:2,mods:['iron'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'燈籠多一層外框'},
-      {n:'穿雲箭',time:46,w:11,cl:4,rows:['grgrgr','e.gr.e','rgrgrg'],say:'4 朵雷雲',dlg:[['me','雷雲一直跟著我們……','shock'],['lan','有穿雲箭組合的話可以直接穿過去喔！','smug']]},
-      {n:'黑雲壓境',time:48,w:12,cl:3,rows:['rxrgxg','grgrgr','xgrgrx'],say:'黑燈籠不要打'},
-      {n:'風暴之眼',fl:12,w:12,cl:3,mods:['fade'],rows:['RgRgRg','gbgbgb','gRgRgR','rgrgrg'],say:'過了這關就是雷公燈'},
-      {n:'對決雷公燈',time:58,w:10,boss:'thunder',hp:46,rows:['r.g.r.']}]},
+      {n:'雷雲變多',time:31,w:10,cl:3,mods:['swift'],rows:['rgbgrg','grgrgr','rgbgrg'],say:'又晃又有雷雲',dlg:[['lan','雷雲越來越多了！天燈碰到會被吃掉！','shock'],['me','雲也太愛吃了吧。','meh']]},
+      {n:'閃電省著用',fl:6,w:11,cl:2,rows:['rgrgrg','gbgbgb','rgrgrg'],say:'只能甩 6 次'},
+      {n:'雷陣雨',time:39,w:11,cl:3,mods:['gust'],rows:['igigig','grgrgr','gigigi'],say:'冰燈籠要用冷風'},
+      {n:'鐵雲',time:57,w:11,cl:2,mods:['iron'],rows:['rgrgrg','grgrgr','rgrgrg'],say:'燈籠多一層外框'},
+      {n:'穿雲箭',time:50,w:11,cl:4,rows:['grgrgr','e.gr.e','rgrgrg'],say:'4 朵雷雲',dlg:[['me','雷雲一直跟著我們……','shock'],['lan','有穿雲箭組合的話可以直接穿過去喔！','smug']]},
+      {n:'黑雲壓境',time:37,w:12,cl:3,rows:['rxrgxg','grgrgr','xgrgrx'],say:'黑燈籠不要打'},
+      {n:'風暴之眼',fl:19,w:12,cl:3,rows:['RgRgRg','gbgbgb','gRgRgR','rgrgrg'],say:'過了這關就是雷公燈'},
+      {n:'對決雷公燈',time:60,w:10,boss:'thunder',hp:38,rows:['r.g.r.']}]},
  {boss:'lion',sc:'festival',t:'元宵燈會大決戰',rw:'story10',
   intro:[['lan','台灣燈會主場到了！今天就是元宵節！','happy'],['me','可是主燈還沒亮……','shock'],['lan','舞獅燈占據了主燈台，說他才是今年的主燈！','shock'],['me','又來一個想當主角的……','meh'],['lan','而且之前的燈籠王們都來幫忙了！','happy'],['me','什麼？他們都來了？','shock']],
   pre:[['lion','吼！！誰敢上我的主燈台！','a'],['me','是我們！我們來點亮今年的元宵！','smug'],['lion','哼，舞獅要配鑼鼓！你們有嗎？'],['lan','雷公燈！','shock'],['me','……他真的在後面打鼓耶。','meh'],['lion','好！那就來真的吧！吼——！','a']],
   outro:[['lion','吼……嗚……輸了……','d'],['me','你為什麼想當主燈？','meh'],['lion','因為每年大家只跟主燈拍照，舞獅只能在旁邊跳……','d'],['lan','燈籠王也說過一樣的話耶。','smug'],['me','那今年就大家一起當主燈吧！','happy'],['lion','……一起？'],['lan','小風，你看！所有燈籠都亮起來了！','happy'],['me','元宵節快樂！','happy']],
-  st:[{n:'燈會開幕',time:44,w:11,rows:['rgrgrg','gbgbgb','rgrgrg','grgrgr'],say:'最終章開始'},
-      {n:'人山人海',time:46,w:11,rows:['3G3G3G','grgrgr','G3G3G3'],say:'燈籠都很硬'},
-      {n:'全台燈籠',fl:10,w:11,rows:['igrigr','gbgbgb','rigrig'],say:'只能甩 10 次',dlg:[['me','這關的燈籠好多……','shock'],['lan','因為是燈會，全台灣的燈籠都在這！','smug']]},
-      {n:'冰火交加',time:46,w:12,mods:['iron'],rows:['iiiggg','gggiii','iiiggg'],say:'冷暖要切換'},
-      {n:'花車遊行',time:48,w:12,mods:['swift'],cl:2,rows:['rbgbrg','grgrgr','gbrbgr'],say:'又晃又有雷雲'},
+  st:[{n:'燈會開幕',time:24,w:11,rows:['rgrgrg','gbgbgb','rgrgrg','grgrgr'],say:'最終章開始'},
+      {n:'人山人海',time:51,w:11,rows:['3G3G3G','grgrgr','G3G3G3'],say:'燈籠都很硬'},
+      {n:'全台燈籠',fl:9,w:11,rows:['igrigr','gbgbgb','rigrig'],say:'只能甩 9 次',dlg:[['me','這關的燈籠好多……','shock'],['lan','因為是燈會，全台灣的燈籠都在這！','smug']]},
+      {n:'冰火交加',time:44,w:12,mods:['iron'],rows:['iiiggg','gggiii','iiiggg'],say:'冷暖要切換'},
+      {n:'花車遊行',time:27,w:12,mods:['swift'],cl:2,rows:['rbgbrg','grgrgr','gbrbgr'],say:'又晃又有雷雲'},
       {n:'燈籠王應援團',time:48,w:12,rows:['e.ee.e','rgrgrg','grgrgr'],say:'精英燈籠一次 4 個',dlg:[['lan','燈籠王他們在旁邊幫你加油喔！','happy'],['me','……他們只是在吃雞排吧。','meh']]},
-      {n:'黑燈籠搗蛋',fl:11,w:12,mods:['gust'],rows:['xgrgrx','grgrgr','rxgrxg'],say:'只能甩 11 次'},
-      {n:'主燈台前',time:50,w:13,mods:['fade'],cl:2,rows:['RGRGRG','gbgbgb','GRGRGR','rgrgrg'],say:'點亮 8 秒後會熄',dlg:[['me','快到主燈台了！','smug'],['lan','小心，舞獅燈一吼，你吸住的天燈都會被吹散！','shock']]},
-      {n:'最後的考驗',fl:12,w:13,mods:['iron','swift'],rows:['3g3g3g','gegege','g3g3g3'],say:'過了這關就是舞獅燈'},
-      {n:'對決舞獅燈',time:60,w:11,boss:'lion',hp:50,rows:['b.r.g.']}]}];
+      {n:'黑燈籠搗蛋',fl:9,w:12,mods:['gust'],rows:['xgrgrx','grgrgr','rxgrxg'],say:'只能甩 9 次'},
+      {n:'主燈台前',time:60,w:13,mods:['fade'],cl:2,rows:['RGRGRG','gbgbgb','GRGRGR','rgrgrg'],say:'點亮 8 秒後會熄',dlg:[['me','快到主燈台了！','smug'],['lan','小心，舞獅燈一吼，你吸住的天燈都會被吹散！','shock']]},
+      {n:'最後的考驗',fl:20,w:13,mods:['swift'],rows:['3g3g3g','gegege','g3g3g3'],say:'過了這關就是舞獅燈'},
+      {n:'對決舞獅燈',time:58,w:11,boss:'lion',hp:50,rows:['b.r.g.']}]}];
 const mkScene=(n,sky,gnd,deco)=>({n,sky,css:`linear-gradient(${sky[0]},${sky[1]} 55%,${sky[2]})`,draw(){g.fillStyle=gnd;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=20)g.lineTo(x,600-Math.sin(x/60+n.length)*14);g.lineTo(W,H);g.fill();deco&&deco()}});
 Object.assign(SCN,{
  parade:mkScene('廟會遊行',['#2a0a1a','#7a1a2a','#e0603a'],'rgba(40,8,16,.85)',()=>{for(let i=0;i<8;i++){g.fillStyle=`rgba(255,${150+(i%2)*80},60,.7)`;g.beginPath();g.arc(30+i*50,560+Math.sin(T*3+i)*6,7,0,7);g.fill()}}),
@@ -1492,7 +1536,7 @@ const chStars=c=>STORY[c].st.reduce((b,_,i)=>b+stStar(c,i),0);
 function storyInfo(){const n=STORY.reduce((a,_,c)=>a+chStars(c),0),tot=STORY.reduce((a,ch)=>a+ch.st.length*3,0);const el=$('stInfo');if(el)el.textContent=`已拿 ${n} / ${tot} 顆星`}
 function storyOpen(){S=null;mode='start';$('dlgw').classList.remove('on');
   $('chlist').innerHTML=STORY.map((ch,c)=>{const o=chOpen(c),n=chStars(c),cl=ch.st.filter((_,i)=>stStar(c,i)).length;
-    return`<div class="${o?'':'lock'}"><img class="skp" src="${bossPic(ch.boss)}" alt=""><span><b>第 ${c+1} 章　${o?ch.t:'？？？'}</b><small>${SCN[ch.sc].n}・${ch.st.length} 關・過了 ${cl} 關</small><small>★ ${n} / ${ch.st.length*3}${chDone(c)?'　✓ 已通關，獎勵：'+SKIN[ACH.find(a=>a.id===ch.rw).sk].n:''}</small></span>${o?`<button data-ch="${c}">選關</button>`:'<small>先通關上一章</small>'}</div>`}).join('')+
+    return`<div class="${o?'':'lock'}"><img class="skp" src="${bossPic(ch.boss)}" alt=""><span><b>第 ${c+1} 章　${o?ch.t:'？？？'}</b><small>${SCN[ch.sc].n}・${ch.st.length} 關・過了 ${cl} 關<br>★ ${n} / ${ch.st.length*3}${chDone(c)?'　✓ 已通關':''}<br>${got[ch.rw]?'已獲得':'通關且 20 顆星送'}「${SKIN[ACH.find(a=>a.id===ch.rw).sk].n}」</small></span>${o?`<button data-ch="${c}">選關</button>`:'<small>先通關上一章</small>'}</div>`}).join('')+
     CHN.map((n,i)=>`<div class="lock"><img class="skp" src="${bossPic(BORD[i+2])}" alt=""><span><b>第 ${i+3} 章　？？？</b><small>製作中，敬請期待</small></span><small>即將推出</small></div>`).join('');
   show('storyv')}
 function mapArt(c,w,h,pos,done){const ch=STORY[c],sc=ch.sc,cv2=document.createElement('canvas'),dp=Math.min(2,devicePixelRatio||1);cv2.width=w*dp;cv2.height=h*dp;const x=cv2.getContext('2d');x.scale(dp,dp);
@@ -1537,17 +1581,18 @@ function storyStage(){const ch=STORY[S.story.ch],st=ch.st[S.story.st];
   S.time=st.fl?60:st.time;S.t0=S.time;S.flLeft=st.fl??null;S.fl0=st.fl||0;S.en=.5;
   const y0=st.boss?270:80;st.rows.forEach((row,r)=>{for(let c=0;c<6;c++){const m=SMAP[row[c]];if(m)S.tg.push(sT(m[0],m[1],40+c*64+(r%2?16:0),y0+r*46,m[2]))}});
   if(MD('iron'))for(const t of S.tg)if(t.k==='n'){t.hp++;t.mhp++}
+  {const c=S.story.ch,i=S.story.st;if(!st.boss)addGuards(c>=2&&i>=1?2+Math.floor((c-2)/2):0,c>=4&&i>=1?1+Math.floor((c-4)/3):0)}
   if(st.boss)sBoss(st.boss,st.hp);for(let i=0;i<(st.cl||0);i++)S.cl.push({x:60+i*150,y:240+i*30,s:(i%2?-1:1)*(40+st.w*8)});
   $('wv').textContent=`第 ${S.story.ch+1} 章・第 ${S.story.st+1} 關　${st.n}`;
   if(!st.boss){texts.push({x:W/2,y:300,s:(st.fl?`限 ${st.fl} 甩・`:'')+st.n,l:2,c:'#ffe066',big:1});if(st.say)texts.push({x:W/2,y:328,s:st.say,l:2.6,c:'#fff3d0'})}}
 function stStars(){if(S.flLeft!=null){const r=S.flLeft/S.fl0;return r>=.34?3:r>=.15?2:1}const r=S.time/S.t0;return r>=.5?3:r>=.25?2:1}
 function storyClear(){mode='story';down=false;V.s=0;V.heat=0;humSet(0);S.F=[];const c=S.story.ch,i=S.story.st,ch=STORY[c],n=stStars(),k=c+'-'+i,last=i===ch.st.length-1,firstDone=last&&!SDATA['d'+c];
-  SDATA[k]=Math.max(SDATA[k]||0,n);store.set('vortex_story2',SDATA);tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);setTimeout(()=>tone(1046,.6,'sine',.12),260);
+  SDATA[k]=Math.max(SDATA[k]||0,n);store.set('vortex_story2',SDATA);if(last&&!SDATA['d'+c]){SDATA['d'+c]=1;store.set('vortex_story2',SDATA)}const newRw=chDone(c)&&chStars(c)>=20&&!got[ch.rw];if(newRw)ach(ch.rw);tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);setTimeout(()=>tone(1046,.6,'sine',.12),260);
   const fin=()=>{$('stT').textContent=last?`第 ${c+1} 章通關！`:`第 ${i+1} 關過關！`;$('stS').innerHTML='★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
-    $('stP').innerHTML=(S.flLeft!=null?`還剩 ${S.flLeft} 甩（剩三分之一以上 3 星）`:`剩 ${Math.ceil(S.time)} 秒（剩一半以上 3 星，四分之一以上 2 星）`)+(firstDone?`<br>獲得天燈外觀：<b>${SKIN[ACH.find(a=>a.id===ch.rw).sk].n}</b>（在收藏換上）`:'')+(last&&!chOpen(c+1)?'<br>下一章製作中，敬請期待！':'');
+    $('stP').innerHTML=(S.flLeft!=null?`還剩 ${S.flLeft} 甩（剩三分之一以上 3 星）`:`剩 ${Math.ceil(S.time)} 秒（剩一半以上 3 星，四分之一以上 2 星）`)+(newRw?`<br>獲得天燈外觀：<b>${SKIN[ACH.find(a=>a.id===ch.rw).sk].n}</b>（在收藏換上）`:last&&!got[ch.rw]?`<br>本章 ${chStars(c)} 顆星，拿到 20 顆就送「${SKIN[ACH.find(a=>a.id===ch.rw).sk].n}」天燈`:'')+(last&&!chOpen(c+1)?'<br>下一章製作中，敬請期待！':'');
     $('stB').innerHTML=(last?(chOpen(c+1)?`<button class="pri" data-sg="${c+1}:0">下一章</button>`:''):`<button class="pri" data-sg="${c}:${i+1}">下一關</button>`)+`<button class="sec" data-sg="${c}:${i}">重玩這關</button><button class="sec" data-sg="map:${c}">關卡地圖</button>`;
     show('stv')};
-  if(last){if(firstDone){SDATA['d'+c]=1;store.set('vortex_story2',SDATA)}ach(ch.rw);setTimeout(()=>firstDone?playDlg(ch.outro,fin):fin(),900)}else setTimeout(fin,600)}
+  if(last){if(firstDone){SDATA['d'+c]=1;store.set('vortex_story2',SDATA)}setTimeout(()=>firstDone?playDlg(ch.outro,fin):fin(),900)}else setTimeout(fin,600)}
 function storyFail(why){mode='story';down=false;V.s=0;humSet(0);const c=S.story.ch,i=S.story.st;buzz(80);
   $('stT').textContent=why||'時間到…';$('stS').innerHTML='<i>★★★</i>';$('stP').textContent=['天燈仔：沒關係，再轉一次！','天燈仔：我相信你，你是最會轉的風！','天燈仔：轉慢一點，看準了再放手！','天燈仔：吸多一點再甩，比較划算喔！'][Math.floor(Math.random()*4)];
   $('stB').innerHTML=`<button class="pri" data-sg="${c}:${i}">再試一次</button><button class="sec" data-sg="map:${c}">關卡地圖</button>`;show('stv')}
@@ -1632,7 +1677,7 @@ $('cardShare').addEventListener('click',()=>{if(!cardCv)return;cardCv.toBlob(asy
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'畫圈颳颱風',text:`我拿到 ${S?S.score:''} 分，你能颳得比我高嗎？`});else toast('這個瀏覽器不支援直接分享，請長按圖片存下來')}catch(e){if(!e||e.name!=='AbortError')toast('分享失敗，請長按圖片存下來')}},'image/png')});
 $('share').addEventListener('click',async()=>{if(!S)return;
   const cards=S.taken.map(id=>CN[id].n).join('、')||'無',syn=SYN.filter(x=>S.syn[x.id]).map(x=>x.n).join('、');
-  const t=S.tut?'我剛學會「畫圈颳颱風」，來比一場？':`畫圈颳颱風 ${S.daily?mmdd()+' 每日挑戰':S.vs?'好友對戰':'自由練習'}：${S.score} 分\n打到第 ${S.wave} 波｜一次甩 ${S.maxFling} 盞｜最長連中 ${S.bestStreak}\n技能：${ACT[act].n} ${lvName(act)}｜能力：${cards}${syn?'\n隱藏組合：'+syn:''}\n${S.daily?'同一天大家都是同一局，換你來颳！':''}`;
+  const t=S.tut?'我剛學會「畫圈颳颱風」，來比一場？':`畫圈颳颱風 ${S.daily?mmdd()+' 每日挑戰':S.vs?'好友對戰':'自由練習'}：${S.score} 分\n打到第 ${S.wave} 關｜一次甩 ${S.maxFling} 盞｜最長連中 ${S.bestStreak}\n技能：${ACT[act].n} ${lvName(act)}｜能力：${cards}${syn?'\n隱藏組合：'+syn:''}\n${S.daily?'同一天大家都是同一局，換你來颳！':''}`;
   try{await navigator.clipboard.writeText(t);toast('戰績已複製，貼給朋友挑戰！')}catch(e){toast('複製失敗，可以直接截圖分享')}});
 $('vsNick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME);$('nick').value=NAME});
 $('nick').value=NAME;$('nick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME)});
