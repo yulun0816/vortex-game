@@ -1,9 +1,9 @@
 """自動玩一局無限模式，看分數、關數和 JS 錯誤。
-用法：python3 tools/bot.py [god] [github]（先跑 harness.py；god = 全卡全技能，最長約 4 分鐘）"""
+用法：python3 tools/bot.py [god]（先跑 harness.py；god = 全卡全技能，最長約 4 分鐘）"""
 import asyncio,math,random,time,sys
 from playwright.async_api import async_playwright
 GOD='god' in sys.argv
-VER='github' if 'github' in sys.argv else 'claude'
+VER='github'
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':420,'height':780})

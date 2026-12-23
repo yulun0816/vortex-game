@@ -1,5 +1,5 @@
-"""把兩個版本做成可測試的頁面（加上測試用掛鉤），並檢查 JS 語法。
-用法：python3 tools/harness.py   → 產生 /tmp/vortex-test/{claude,github}.html
+"""把遊戲做成可測試的頁面（加上測試用掛鉤），並檢查 JS 語法。
+用法：python3 tools/harness.py   → 產生 /tmp/vortex-test/github.html
 掛鉤：__x(code) 在遊戲作用域執行程式、__S() 取得目前局面、__give([卡片 id])"""
 import re, shutil, subprocess, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -11,7 +11,7 @@ HOOK = ("window.__x=c=>eval(c);window.__S=()=>S;"
 def build():
     OUT.mkdir(exist_ok=True)
     shutil.copytree(ROOT / 'art', OUT / 'art', dirs_exist_ok=True)
-    for name, src in (('claude', ROOT / 'claude/index.html'), ('github', ROOT / 'index.html')):
+    for name, src in (('github', ROOT / 'index.html'),):
         s = src.read_text()
         js = OUT / f'{name}.js'
         js.write_text(re.findall(r'<script>(.*?)</script>', s, re.S)[-1])

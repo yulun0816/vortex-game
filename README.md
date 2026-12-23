@@ -15,7 +15,7 @@
 ```
 index.html            遊戲本體（放到 GitHub Pages）
 art/                  遊戲圖片
-claude/index.html     claude.ai 版本（玩法相同，成績存在 claude.ai）
+claude/index.html     claude.ai 版本（停在 4.5.3，不再更新）
 tools/                測試與切圖工具
 manifest.json, sw.js  加到手機主畫面（PWA）與離線快取
 icon-*.png, og.png    App 圖示、LINE／FB 分享時的預覽圖
@@ -93,7 +93,7 @@ const API_URL='https://script.google.com/macros/s/xxxxxxxx/exec';
 
 - **排行榜**：每日挑戰結束後，遊戲用 POST 把成績送到 Apps Script，Apps Script 寫進試算表並回傳你今天的名次。打開排行榜時用 GET 讀取前 50 名。回傳資料不含其他玩家的 player_id，只標出哪一列是你。
 - **好友對戰**：同一個房間的玩家每秒向 Apps Script 回報一次自己的狀態和分數，房間資料放在 Apps Script 的快取（CacheService），不寫進試算表，10 分鐘沒動靜就自動消失。開局時間用伺服器時間對齊，所有人用同一個亂數種子，所以圖和能力卡完全一樣。
-- **身分**：沒有登入系統。每位玩家第一次打開時，瀏覽器會產生一個隨機編號存在 localStorage；暱稱也存在那裡。換瀏覽器或清除資料會變成新玩家，除非輸入「收藏 → 雲端存檔」裡的存檔代碼。
+- **身分**：沒有登入系統。每位玩家第一次打開時，瀏覽器會產生一個隨機編號存在 localStorage；暱稱也存在那裡。換瀏覽器或清除資料會變成新玩家，除非輸入「更多 → 雲端存檔」裡的存檔代碼。
 
 ## 限制
 

@@ -20,9 +20,9 @@ async def main():
         chk('老玩家打開就上傳',len(d.get('saves',[]))==2 and d['saves'][1][1]=='倫',d['saves'][1][:5]);chk('狀態乾淨',not await A.x('CLD.dirty'))
         await A.x("begin('daily');S.wave=11;S.lit=50;S.score=30000;end()");await A.wait_for_timeout(1200);chk('遊戲結束福氣',True,await A.x(st))
         await A.x("cldLast=0");await A.wait_for_timeout(3800);d=json.loads(G('/dump'));chk('玩完自動上傳',await A.x('CLD.dirty')==0 and json.loads(json.loads(d['saves'][1][10])['vortex_cult'])['f']==await A.x('CUL.f'));chk('排行榜有成績',len(d['scores'])==2)
-        await A.x("startMenu();achRender();cldUI();show('achv')");await A.locator('#cldN').scroll_into_view_if_needed();await A.wait_for_timeout(200);await A.screenshot(path='/tmp/vortex-test/cloud_a.png')
+        await A.x("startMenu();cldUI();show('savev')");await A.wait_for_timeout(200);await A.screenshot(path='/tmp/vortex-test/cloud_a.png')
         # 換手機
-        N=await phone();chk('全新玩家不上傳',await N.x('CLD')is None);await N.x("show('achv')");await N.fill('#cldIn','ABCD');await N.click('#cldGo');chk('錯代碼有說明','格式' in await N.inner_text('#cldN'))
+        N=await phone();chk('全新玩家不上傳',await N.x('CLD')is None);await N.click('#goMore');await N.wait_for_timeout(200);await N.screenshot(path='/tmp/vortex-test/cloud_more.png');await N.click('#goSave');await N.fill('#cldIn','ABCD');await N.click('#cldGo');chk('錯代碼有說明','格式' in await N.inner_text('#cldN'))
         await N.fill('#cldIn','ABCDEFGHJKLM');await N.click('#cldGo');await N.wait_for_timeout(300);chk('不存在的代碼','找不到' in await N.inner_text('#cldN'))
         await N.fill('#cldIn',code.lower().replace('風-',''));await N.click('#cldGo');await N.wait_for_timeout(300);print('  ',await N.inner_text('#cldN'));await N.click('#cldGo');await N.wait_for_timeout(1500)
         chk('換手機載入',await N.x(st)==await A.x(st) and await N.x('PID')=='pLUN',await N.x(st))

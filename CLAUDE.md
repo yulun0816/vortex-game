@@ -3,35 +3,29 @@
 手指畫圈颳起龍捲風、吸住天燈、甩出去點亮燈籠的 60 秒比分遊戲。另有兩個手勢：劃一下砍斷繩子、點一下戳破風泡泡。新的對話請先讀完這份再動手。
 一律用**繁體中文**回覆使用者；使用者不是工程師，說明時講玩法和畫面，少講程式細節。
 
-## 兩個版本，要一起改
+## 只維護 GitHub 版
 
-| | GitHub 版 | claude.ai 版 |
-|---|---|---|
-| 原始碼 | `index.html` | `claude/index.html` |
-| 上線方式 | push 到 `main`，GitHub Pages 自動更新 | 更新使用者帳號裡名為「畫圈颳颱風」的 artifact |
-| 成績、對戰 | Apps Script + Google Sheet（`API_URL`、`api()`） | artifact 的 `db`、`user`、`room` |
-| 玩家身分 | localStorage 的 `vortex_pid` + 暱稱 | claude.ai 帳號 |
-
-- 遊戲玩法兩邊完全相同，只有「online」區塊、`<head>`、暱稱欄和意見回饋視窗不同。改玩法時兩個檔案都要改，不要拿其中一個覆蓋另一個。
-- 判斷是哪一版：檔案裡有 `const API_URL=` 的是 GitHub 版。
-- 圖片共用 `art/`。更新 artifact 時，`claude/index.html` 要以 `index.html` 發布，新增或改過的圖以 `art/檔名` 一起發布；沒列出的檔案會保留。先查目前版本號再發布，不要另開新的 artifact。
+- 原始碼是 `index.html`，push 到 `main` 後 GitHub Pages 自動更新。成績、對戰、雲端存檔用 Apps Script + Google Sheet（`API_URL`、`api()`）。玩家身分是 localStorage 的 `vortex_pid` + 暱稱。
+- claude.ai 版（`claude/index.html` 和使用者帳號裡的 artifact「畫圈颳颱風」）停在 4.5.3，**不再更新**（使用者 2026-12-23 決定：玩家不用那一版）。檔案留著，不要改、不要刪、不用測，也不用更新 artifact。
+- 圖片在 `art/`。
 - repo 是公開的：不要放密碼、金鑰或玩家資料。
 
 ## 每次改完的流程
 
-1. 兩個 `index.html` 都改好。建議用「比對到剛好一處才取代」的腳本，避免只改到一邊。
+1. 改 `index.html`。建議用「比對到剛好一處才取代」的腳本。
 2. 在 `CL` 陣列最上面加一筆更新紀錄（版本、日期、給玩家看的白話說明）。玩家會自動看到。
 3. 測試：
    ```
    python3 tools/harness.py              # 語法檢查 + 產生測試頁（不會連到正式成績表）
-   python3 tools/bot.py                  # 自動玩一局；加 god = 全卡全技能，加 github = 測 GitHub 版
+   python3 tools/bot.py                  # 自動玩一局；加 god = 全卡全技能
    python3 tools/story_test.py           # 有動到故事模式時：跑完 100 關
-   python3 tools/gesture_test.py         # 用真的滑鼠事件測教學、劃、點、王身上的繩子、組合格；加 github = 測 GitHub 版
+   python3 tools/gesture_test.py         # 用真的滑鼠事件測教學、劃、點、王身上的繩子、組合格
+   python3 tools/cloud_test.py           # 有動到雲端存檔或 Code.gs 時
    python3 tools/sim.py                  # 改數值時：模擬一般玩家和高手各 24 局；加 story = 故事 100 關各 6 次
    ```
    需要 `pip install playwright pillow numpy scipy`。畫面有變時一定要截圖看過（手機尺寸 390×760）。
    `story_test.py` 是直接把燈籠設成點亮，只驗流程，**不代表難度合理**；難度看 `sim.py`（只是模擬，仍以真人回饋為準）。
-4. commit、push，再更新 artifact。
+4. commit、push。
 5. 數值有變時，同步「說明表」（使用者帳號裡的 Sheets artifact，分頁：技能等級、各技能強化、燈籠王、風暴等級、關卡詞綴）。說明表只是參考，改它不會影響遊戲。
 6. 改到 `apps-script/Code.gs` 時，提醒使用者到 Apps Script 重新部署新版本，否則不會生效。
 
@@ -73,7 +67,7 @@
 - 存檔點只有自由玩有（`CPT`、`FCP`、`S.cp`、`cpStart()`，存 `vortex_cp`）；每日挑戰不可以有。從存檔點開始的局不計最高分、解鎖紀錄和成就。
 - 小風修行（4.2）：`CUD`（六種能力，每種 20 級）、`CU('id')` 取等級；有效的模式由 `GROW()` 決定：每日挑戰、自由玩、故事都有，只有對戰沒有（使用者決定：玩得久分數高才有動力，所以每日挑戰也套用）；不加分數倍率。福氣由 `cuRun()`（自由玩、每日、對戰）和 `storyClear()` 發，存 `vortex_cult`。
 - 主動技能（4.3）：最高 `SKM`=26 級，門檻 `LVX`；`L()` 只到 5（Lv3 強化、Lv5 覺醒），Lv6 起的加成用 `PW()`（一樣看 `GROW()`，對戰固定 0），每級效果的說明寫在 `ACT[k].up`，要和 `cast()` 的數字一致；輔助型技能另有餘波 `after()`。解鎖靠打倒指定的王（`BK()`），`LOCKO` 是舊條件，只用來保留舊玩家的技能。改完用 `sim.py` 比較不同等級走到的關數。
-- iPhone 主畫面 App（只有 GitHub 版）：`.pwatop` 是給 iOS 26 以後的系統取色用的隱形橫條，拿掉的話頂端會被系統蓋一層模糊；不要加 `apple-mobile-web-app-status-bar-style` 的 `black-translucent`。顏色要和 `.hud` 一致（#120a28）。
+- iPhone 主畫面 App：`.pwatop` 是給 iOS 26 以後的系統取色用的隱形橫條，拿掉的話頂端會被系統蓋一層模糊；不要加 `apple-mobile-web-app-status-bar-style` 的 `black-translucent`。顏色要和 `.hud` 一致（#120a28）。
 - 遊戲中上方資訊列（`.hud`）用實色底，不要用模糊效果；福氣顯示在左上角（`fuUI()`）。
 - 天燈停留高度 `BAND` 會隨螢幕長度往下移（`resize()`），離燈籠變遠的部分由 `fling()` 的 `far` 補回（速度、散開角度、輕微瞄準修正）。改位置後要用長螢幕（390×844）截圖，並比較長螢幕和標準螢幕的模擬結果。
 - 熄燈提示（4.5.1）：「熄燈」詞綴和故事「防熄」關，快熄的燈籠閃爍加黃色倒數圈，熄掉或剩 3 盞以內的用藍色虛線圈標出來（`drawFade()`），詞綴關上方顯示剩幾盞（`fadeUI()`）。玩家曾因為看不出有燈籠又熄了，以為過關判定壞掉。
@@ -106,7 +100,7 @@
 
 備份碼（`bkMake()`／`bkRead()`）約 4,000 字，經過備忘錄或 LINE 常多出換行、空格、全形冒號，讀之前先用 `bkClean()` 清掉；讀不出來要用 `bkWhy()` 說明原因，而且不能動到目前進度。
 
-雲端存檔（4.6，只有 GitHub 版，程式在 `index.html` 最後面的「雲端存檔」區塊，後端是 `Code.gs` 的 `cloud_()`）：進度先存手機，每局結束後上傳到試算表的 `saves` 工作表，一個存檔代碼一列。`vortex_cloud` 存代碼、裝置、`rev` 版本、`ep` 管理者重置／還原次數、`ra` 重置時間，不放進備份碼。`ep` 比手機新就強制換成雲端那份（空的＝歸零）；別台裝置有新版本而這台也有沒上傳的進度，才跳出選擇。玩到一半不換，等回主選單。管理者在「指令」欄選「重置／還原」由 `onEdit()` 執行。後端還是舊版時回 `unknown action`，遊戲照常、顯示尚未開通。改這塊一定要跑 `python3 tools/cloud_test.py`。claude.ai 版還沒有雲端存檔（之後可用 Claude 帳號做）。
+雲端存檔（4.6，入口在「更多 → 雲端存檔」`savev`，程式在 `index.html` 最後面的「雲端存檔」區塊，後端是 `Code.gs` 的 `cloud_()`）：進度先存手機，每局結束後上傳到試算表的 `saves` 工作表，一個存檔代碼一列。`vortex_cloud` 存代碼、裝置、`rev` 版本、`ep` 管理者重置／還原次數、`ra` 重置時間，不放進備份碼。`ep` 比手機新就強制換成雲端那份（空的＝歸零）；別台裝置有新版本而這台也有沒上傳的進度，才跳出選擇。玩到一半不換，等回主選單。管理者在「指令」欄選「重置／還原」由 `onEdit()` 執行。後端還是舊版時回 `unknown action`，遊戲照常、顯示尚未開通。改這塊一定要跑 `python3 tools/cloud_test.py`。「收藏」裡的「存檔備份」（備份碼）已決定拿掉，要等使用者確認正式的雲端存檔已啟用才動手。
 
 ## 已知待辦
 

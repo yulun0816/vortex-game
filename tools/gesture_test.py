@@ -1,7 +1,7 @@
-"""用真的滑鼠事件測「畫圈、劃、點」和 7 步教學，截圖存到 /tmp/vortex-test/。用法：python3 tools/gesture_test.py [github]"""
+"""用真的滑鼠事件測「畫圈、劃、點」和 7 步教學，截圖存到 /tmp/vortex-test/。用法：python3 tools/gesture_test.py"""
 import asyncio, math, sys
 from playwright.async_api import async_playwright
-VER='github' if 'github' in sys.argv else 'claude'
+VER='github'
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':760})

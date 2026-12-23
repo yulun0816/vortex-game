@@ -53,7 +53,7 @@ window.__sim=(o)=>{
  return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完|打下來|掉到地上/)&&(!!S.goal||S.tg.every(t=>t.lit||t.k==='bad')):0,best:S?S.gK||0:0,hp:S&&S.es?S.es.hp:-1,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
 """
 CH = [int(x) for x in next((a[3:] for a in sys.argv if a.startswith('ch=')),'0,1,2,3,4,5,6,7,8,9').split(',')]
-PAGE = next((a for a in sys.argv if a.endswith('.html')), '/tmp/vortex-test/claude.html')
+PAGE = next((a for a in sys.argv if a.endswith('.html')), '/tmp/vortex-test/github.html')
 async def page(b):
     pg = await b.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))

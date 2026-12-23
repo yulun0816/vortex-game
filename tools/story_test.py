@@ -1,13 +1,13 @@
 """跑完故事模式 100 關，列出不能過關的關卡。約 4 分鐘。
 這個測試是直接把燈籠設成點亮，只檢查流程會不會壞，不代表難度合理。
-用法：python3 tools/story_test.py [github]（先跑 harness.py）"""
+用法：python3 tools/story_test.py（先跑 harness.py）"""
 import asyncio,sys
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();pg=await b.new_page(viewport={'width':390,'height':760})
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto('file:///tmp/vortex-test/%s.html'%('github' if 'github' in sys.argv else 'claude'));await pg.wait_for_timeout(500)
+        await pg.goto('file:///tmp/vortex-test/%s.html'%'github');await pg.wait_for_timeout(500)
         print('chapters',await pg.evaluate("__x('STORY.length+\":\"+STORY.map(c=>c.st.length).join()')"))
         bad=[]
         for c in range(10):
