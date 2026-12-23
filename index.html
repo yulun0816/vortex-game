@@ -179,6 +179,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 .picks small.may{color:var(--soft);font-size:12px}
 .toast{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:#2d1a33;color:#fff;padding:6px 14px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:92%;text-align:center}
 .toast.on{opacity:1}
+input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .cug{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;font-size:15px}.cug b{color:var(--red)}
 .cug button{background:#ffe6a8;color:#5a3a08;border:0;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
 .cui{flex:none;width:38px;height:38px;border-radius:10px;color:#fff;font:900 18px/38px "Noto Sans TC",sans-serif;text-align:center}
@@ -358,6 +359,10 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
   <div class="ov" id="setv"><div class="card">
     <h2>設定</h2>
     <div class="ach" id="setlist"></div>
+    <h2 style="font-size:19px;margin-top:16px">重新開始</h2>
+    <p>把這台裝置上的福氣、修行、技能、故事星星、收藏、最高分全部歸零。排行榜上已經上傳的成績不會刪除。</p>
+    <div class="row"><button class="sec" id="rsBtn" style="color:var(--red)">清除全部進度</button></div>
+    <p id="rsNote" style="color:var(--red)" role="status"></p>
     <div class="row"><button class="sec" data-close>返回</button></div>
   </div></div>
 
@@ -403,7 +408,7 @@ const W=400,LR=13,TOP=26;let H=640,BAND=490; // BAND：天燈停留的高度，�
 const $=i=>document.getElementById(i);
 const cv=$('cv');let g=cv.getContext('2d');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let NOSAVE=0;/* 清除進度後、重新載入前，不准再寫入 */const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){if(NOSAVE)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function today(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
 const mmdd=()=>String(today()).replace(/(\d{4})(\d\d)(\d\d)/,'$2/$3');
 function mk(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1470,16 +1475,17 @@ $('goDaily').addEventListener('click',()=>begin('daily'));$('goCult').addEventLi
 $('culist').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const k=b.dataset.c,c=cuCost(k),r=cuRank();if(cuLv(k)>=CUM||CUL.f<c)return;CUL.f-=c;CUL.lv[k]=cuLv(k)+1;store.set('vortex_cult',CUL);tone(660,.15,'triangle',.1);setTimeout(()=>tone(990,.25,'triangle',.1),90);cuUI();if(cuRank()!==r)toast(`境界提升：${cuRank()}！`)});
 $('goFree').addEventListener('click',()=>{if(CPT>0)cpOpen();else{FCP=0;begin('free')}});$('cplist').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FCP=+b.dataset.cp;begin('free')}});
 $('goTut').addEventListener('click',()=>begin('tut'));$('goTut2').addEventListener('click',()=>begin('tut'));
-function saveSet(){try{localStorage.setItem('vortex_set',JSON.stringify(SET))}catch(e){}}
+function saveSet(){if(NOSAVE)return;try{localStorage.setItem('vortex_set',JSON.stringify(SET))}catch(e){}}
 const SETS=[['sfx','音效','畫圈、甩燈、點亮的聲音'],['bgm','背景音樂','五聲音階的輕快配樂'],['cb','色盲輔助','金色天燈和金燈籠加上 ◆ 記號，紅金好分辨'],['lite','省電模式','降低特效與解析度，舊手機比較順']];
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}</b><small>${d}</small></span><button data-k="${k}" class="${SET[k]?'cur':''}">${SET[k]?'開':'關'}</button></div>`).join('')
   +(standalone()?'':`<div><span><b>加到主畫面</b><small>${instEv?'像 App 一樣全螢幕開啟':/iP(hone|ad|od)/.test(navigator.userAgent)?'iPhone：用 Safari 打開，按下方「分享」→「加入主畫面」':'用 Chrome 打開，選單裡按「安裝應用程式」或「加到主畫面」'}</small></span>${instEv?'<button data-x="inst">安裝</button>':''}</div>`)
   +`<div><span><b>意見回饋</b><small>直接告訴開發者你的想法</small></span><button data-x="fb">寫意見</button></div>`}
-$('goSet').addEventListener('click',()=>{setUI();show('setv')});
+$('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'4.5.2',d:'12/23',t:'可以清除進度重新開始',i:['「更多 → 設定」最下面新增「清除全部進度」，想從頭玩的人可以用','修正部分手機的輸入框不好貼上文字的問題']},
  {v:'4.5.1',d:'12/23',t:'熄燈關看得更清楚',i:['燈籠快熄掉前會閃爍，並出現倒數圈','熄掉的燈籠會用藍色虛線圈標出來，剩 3 盞以內時全部標出來','每日挑戰和自由玩的「熄燈」關，上方會顯示還剩幾盞','故事「防熄」關會先預告 1 秒，哪幾盞快要熄了']},
  {v:'4.5',d:'12/23',t:'完美放手更好抓',i:['進入綠色區時，整個龍捲風會變綠，還有清楚的提示音，眼睛可以留在燈籠上','後面關卡的綠色區會自動變寬，不會再快到按不到','每日挑戰、自由玩和對戰：變綠時吸入範圍變大，而且完美放手就算沒打中也不扣秒','完美放手的加秒，改成有打中才給','差一點點放手會得到「不錯」：天燈多穿 1 盞，也不會中斷完美連續']},
  {v:'4.4.1',d:'12/23',t:'天燈位置與燈籠王圖片修正',i:['天燈改停在比較下面的地方，不再跟燈籠擠在一起，手指也比較好畫圈','修正燈籠王有時會閃出舊圖的問題，圖片會提早下載好','故事對話裡的燈籠王也換成新圖','修正第 21 關以後，完美放手顯示的加秒數不對']},
@@ -1563,8 +1569,16 @@ $('bkCopy').addEventListener('click',async()=>{const code=bkMake();$('bkBox').st
 $('bkShow').addEventListener('click',()=>{$('bkBox').style.display='';$('bkIn').value='';$('bkIn').focus();$('bkNote').textContent='';$('bkGo').textContent='還原';$('bkGo').dataset.arm=''});
 $('bkGo').addEventListener('click',()=>{const d=bkRead($('bkIn').value);if(!d){$('bkNote').textContent='備份碼不正確，請確認有完整貼上';return}
   if(!$('bkGo').dataset.arm){$('bkGo').dataset.arm='1';$('bkGo').textContent='確定覆蓋目前進度';$('bkNote').textContent='這台裝置目前的進度會被備份碼取代，再按一次確認。';return}
-  try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))del.push(k)}del.forEach(k=>localStorage.removeItem(k));for(const k in d)localStorage.setItem(k,d[k])}catch(e){$('bkNote').textContent='這個瀏覽器不允許存檔，無法還原';return}
+  NOSAVE=1;try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))del.push(k)}del.forEach(k=>localStorage.removeItem(k));for(const k in d)localStorage.setItem(k,d[k])}catch(e){NOSAVE=0;$('bkNote').textContent='這個瀏覽器不允許存檔，無法還原';return}
   $('bkNote').textContent='還原完成，重新載入中…';setTimeout(()=>{try{location.reload()}catch(e){$('bkNote').textContent='還原完成，請重新整理頁面'}},600)});
+/* 清除全部進度：按兩次才會執行，清完檢查有沒有清乾淨 */
+const vxKeys=()=>{const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))a.push(k)}}catch(e){}return a};
+function rsReset(){const b=$('rsBtn');b.dataset.arm='';b.disabled=false;b.textContent='清除全部進度';$('rsNote').textContent=''}
+$('rsBtn').addEventListener('click',()=>{const b=$('rsBtn'),n=$('rsNote');
+  if(!b.dataset.arm){b.dataset.arm='1';b.textContent='確定清除，全部歸零';n.textContent='清掉就救不回來。想留後路的話，先到「收藏 → 存檔備份」複製備份碼。確定要清，再按一次。';return}
+  b.disabled=true;const c=vxKeys().length;NOSAVE=1;try{vxKeys().forEach(k=>localStorage.removeItem(k))}catch(e){}const left=vxKeys().length;
+  if(left){NOSAVE=0;b.disabled=false;n.textContent=`清除失敗，還剩 ${left} 筆，請截圖回報。`;return}
+  n.textContent=`已清除 ${c} 筆，重新載入中…`;setTimeout(()=>{try{location.reload()}catch(e){n.textContent='已清除，請把遊戲完全關掉再打開'}},900)});
 $('goAch').addEventListener('click',()=>{achRender();show('achv')});
 const BPK={};function bossPic(id){const n='boss_'+id+'_n';IMG(n);if((IMT[n]||0)<4)return 'art/'+n+'.webp';if(BPK[id])return BPK[id];const c=document.createElement('canvas');c.width=c.height=120;const old=g,o2=S;try{g=c.getContext('2d');g.translate(60,64);const k=id==='dragon'?1.1:id==='mother'?.72:.8;g.scale(k,k);drawBoss({k:'boss',bt:id,x:0,y:0,bx:0,by:0,r:id==='dragon'?32:id==='mother'?48:44,hp:10,mhp:10,lit:0,glow:0,sh:false,seg:0,side:0,roar:5})}catch(e){}finally{g=old;S=o2}return BPK[id]=c.toDataURL()}
 function bcRender(){const ks=BORD.filter(id=>BST[id]&&BST[id].k).length;$('bcnote').textContent=`每 5 關出現一隻燈籠王，已打倒 ${ks} / ${BORD.length} 種。`;
