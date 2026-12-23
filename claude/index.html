@@ -266,7 +266,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
     <p>成就、技能、組合、最高分都存在這台裝置的瀏覽器。換手機或清除資料前，先複製備份碼存起來。</p>
     <div class="row"><button class="sec" id="bkCopy">複製備份碼</button><button class="sec" id="bkShow">從備份碼還原</button></div>
     <div id="bkBox" style="display:none;margin-top:8px"><textarea id="bkIn" rows="3" placeholder="貼上備份碼（VTX1: 開頭）" aria-label="備份碼" style="width:100%;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:8px;font-size:14px;resize:vertical"></textarea>
-      <div class="row"><button class="pri" id="bkGo">還原</button></div></div>
+      <div class="row"><button class="sec" id="bkPaste">貼上</button><button class="pri" id="bkGo">還原</button></div></div>
     <p id="bkNote" style="color:var(--red)"></p>
     <div class="row"><button class="sec" data-close>返回</button></div>
   </div></div>
@@ -1463,6 +1463,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'4.5.3',d:'12/23',t:'備份碼更好還原',i:['備份碼中間多了換行或空格，也能正常還原','新增「貼上」按鈕，會先檢查備份碼完不完整','讀不出來時會說明哪裡有問題，而且不會動到目前的進度']},
  {v:'4.5.2',d:'12/23',t:'可以清除進度重新開始',i:['「更多 → 設定」最下面新增「清除全部進度」，想從頭玩的人可以用','修正部分手機的輸入框不好貼上文字的問題']},
  {v:'4.5.1',d:'12/23',t:'熄燈關看得更清楚',i:['燈籠快熄掉前會閃爍，並出現倒數圈','熄掉的燈籠會用藍色虛線圈標出來，剩 3 盞以內時全部標出來','每日挑戰和自由玩的「熄燈」關，上方會顯示還剩幾盞','故事「防熄」關會先預告 1 秒，哪幾盞快要熄了']},
  {v:'4.5',d:'12/23',t:'完美放手更好抓',i:['進入綠色區時，整個龍捲風會變綠，還有清楚的提示音，眼睛可以留在燈籠上','後面關卡的綠色區會自動變寬，不會再快到按不到','每日挑戰、自由玩和對戰：變綠時吸入範圍變大，而且完美放手就算沒打中也不扣秒','完美放手的加秒，改成有打中才給','差一點點放手會得到「不錯」：天燈多穿 1 盞，也不會中斷完美連續']},
@@ -1537,12 +1538,16 @@ $('sklist').addEventListener('click',e=>{const sp=e.target.closest('button[data-
 /* ---------- save backup ---------- */
 function bkMake(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))d[k]=localStorage.getItem(k)}}catch(e){}
   const j=JSON.stringify({v:1,t:Date.now(),d}),b=btoa(unescape(encodeURIComponent(j)));let c=0;for(const ch of b)c=(c*31+ch.charCodeAt(0))%46656;return'VTX1:'+b+':'+c.toString(36)}
-function bkRead(code){const m=String(code).trim().match(/^VTX1:([A-Za-z0-9+/=]+):([a-z0-9]+)$/);if(!m)return null;let c=0;for(const ch of m[1])c=(c*31+ch.charCodeAt(0))%46656;if(c.toString(36)!==m[2])return null;
+/* 經過備忘錄、LINE 之後常多出換行、空格、引號或全形冒號，先清乾淨再讀；內容解得開就算完整，結尾檢查碼不見也沒關係 */
+const bkClean=s=>String(s).replace(/：/g,':').replace(/[^A-Za-z0-9+/=:]/g,'');
+function bkWhy(code){const s=bkClean(code),i=s.search(/VTX1:/i);if(!s)return'還沒貼上備份碼';if(i<0)return`找不到開頭的「VTX1:」，前面可能沒複製到（收到 ${s.length} 個字）`;return/VTX1:[A-Za-z0-9+/=]+:[a-z0-9]+/i.test(s)?`中間有缺字或被改過（收到 ${s.length} 個字）`:`後半段不見了，沒有完整複製（收到 ${s.length} 個字）`}
+function bkRead(code){const m=bkClean(code).match(/VTX1:([A-Za-z0-9+/=]+)/i);if(!m)return null;
   try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!o||o.v!==1||typeof o.d!=='object')return null;const out={};let n=0;for(const k in o.d){const v=o.d[k];if(!/^vortex_[a-z0-9_]{1,40}$/.test(k)||typeof v!=='string'||v.length>50000)continue;try{JSON.parse(v)}catch(e){continue}out[k]=v;n+=v.length}return n<300000?out:null}catch(e){return null}}
 $('bkCopy').addEventListener('click',async()=>{const code=bkMake();$('bkBox').style.display='';$('bkIn').value=code;$('bkNote').textContent='';
-  try{await navigator.clipboard.writeText(code);toast('備份碼已複製，貼到記事本或傳給自己保存')}catch(e){$('bkIn').select();$('bkNote').textContent='自動複製失敗，請手動複製上面那串文字'}});
+  try{await navigator.clipboard.writeText(code);toast(`備份碼已複製（共 ${code.length} 個字），貼到備忘錄保存`)}catch(e){$('bkIn').select();$('bkNote').textContent='自動複製失敗，請手動複製上面那串文字'}});
 $('bkShow').addEventListener('click',()=>{$('bkBox').style.display='';$('bkIn').value='';$('bkIn').focus();$('bkNote').textContent='';$('bkGo').textContent='還原';$('bkGo').dataset.arm=''});
-$('bkGo').addEventListener('click',()=>{const d=bkRead($('bkIn').value);if(!d){$('bkNote').textContent='備份碼不正確，請確認有完整貼上';return}
+$('bkPaste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();$('bkIn').value=t;$('bkGo').textContent='還原';$('bkGo').dataset.arm='';$('bkNote').textContent=bkRead(t)?`備份碼完整（${bkClean(t).length} 個字），可以按還原`:'讀不出這組備份碼：'+bkWhy(t)}catch(e){$('bkNote').textContent='自動貼上失敗，請長按上面的框，選「貼上」'}});
+$('bkGo').addEventListener('click',()=>{const d=bkRead($('bkIn').value);if(!d){$('bkNote').textContent='讀不出這組備份碼：'+bkWhy($('bkIn').value)+'。目前的進度沒有被改動。';return}
   if(!$('bkGo').dataset.arm){$('bkGo').dataset.arm='1';$('bkGo').textContent='確定覆蓋目前進度';$('bkNote').textContent='這台裝置目前的進度會被備份碼取代，再按一次確認。';return}
   NOSAVE=1;try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))del.push(k)}del.forEach(k=>localStorage.removeItem(k));for(const k in d)localStorage.setItem(k,d[k])}catch(e){NOSAVE=0;$('bkNote').textContent='這個瀏覽器不允許存檔，無法還原';return}
   $('bkNote').textContent='還原完成，重新載入中…';setTimeout(()=>{try{location.reload()}catch(e){$('bkNote').textContent='還原完成，請重新整理頁面'}},600)});
