@@ -375,7 +375,7 @@ canvas{display:block;width:100%;aspect-ratio:5/8;touch-action:none;cursor:crossh
 </div>
 <script>
 {
-const W=400,LR=13,BAND=480,TOP=26;let H=640;
+const W=400,LR=13,TOP=26;let H=640,BAND=490; // BAND：天燈停留的高度，螢幕越長停得越低，才不會跟燈籠擠在一起
 const $=i=>document.getElementById(i);
 const cv=$('cv');let g=cv.getContext('2d');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -386,7 +386,7 @@ function mk(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=
 const SET=Object.assign({sfx:1,bgm:1,cb:0,lite:0},(()=>{try{return JSON.parse(localStorage.getItem('vortex_set'))||{}}catch(e){return{}}})());
 let dpr=1,sc=1,T=0,last=0,S=null,parts=[],texts=[],mode='start',shake=0,actx=null,muted=!SET.sfx,slow=0,RW=Math.random,RL=Math.random,RC=Math.random;
 let pts=[],down=false,vx0={x:0,y:-1},V={x:W/2,y:400,R:70,s:0,w:0,dir:1,heat:0,cool:0};
-function resize(){dpr=SET.lite?1:Math.min(devicePixelRatio||1,2.5);const w=cv.clientWidth||1,vh=(window.visualViewport&&visualViewport.height)||innerHeight;H=Math.round(Math.max(640,Math.min(900,vh/w*W)));const ar=W+'/'+H;if(cv.style.aspectRatio!==ar)cv.style.aspectRatio=ar;sc=w/W;cv.width=Math.round(w*dpr);cv.height=Math.round(w*H/W*dpr)}
+function resize(){dpr=SET.lite?1:Math.min(devicePixelRatio||1,2.5);const w=cv.clientWidth||1,vh=(window.visualViewport&&visualViewport.height)||innerHeight;H=Math.round(Math.max(640,Math.min(900,vh/w*W)));BAND=Math.round(490+(H-640)*.35);const ar=W+'/'+H;if(cv.style.aspectRatio!==ar)cv.style.aspectRatio=ar;sc=w/W;cv.width=Math.round(w*dpr);cv.height=Math.round(w*H/W*dpr)}
 addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 new ResizeObserver(resize).observe(cv);
 
@@ -713,7 +713,7 @@ function begin(kind){
   ac();
 }
 const LN=()=>11+U('supply')+(Y('galaxy')?3:0); // 場上天燈基本數量
-function spawnL(init,x,y,c){if(S.L.length>=26)return;S.L.push({x:x??30+RL()*340,y:y??(init?BAND-60+RL()*160:H+20),vx:(RL()-.5)*20,vy:init||y!=null?0:-240-(H-640)*1.3,ph:RL()*6,rot:0,c:c||(S.tut&&S.tut.i===3?(RL()<.7?'g':'r'):RL()<.5&&!RU('gold')?'r':'g')})}
+function spawnL(init,x,y,c){if(S.L.length>=26)return;S.L.push({x:x??30+RL()*340,y:y??(init?BAND-60+RL()*160:H+20),vx:(RL()-.5)*20,vy:init||y!=null?0:-(H+20-BAND)*1.35,ph:RL()*6,rot:0,c:c||(S.tut&&S.tut.i===3?(RL()<.7?'g':'r'):RL()<.5&&!RU('gold')?'r':'g')})}
 /* ---------- 存檔點（只有自由玩） ---------- 打倒第 5、10、15… 關的王，下次可以從下一關開始；不計最高分和解鎖紀錄 */
 const BT=()=>S.wave>30?15:S.wave>20?25:40; // 打倒燈籠王後，時間至少補回幾秒；越後面越少，要靠修行才走得遠
 const CPICK=5; // 從存檔點開始時自己挑幾張卡，其餘隨機補到每關一張
@@ -724,7 +724,7 @@ function cpStart(){S.wave=S.cp;S.slot=S.cp/5;for(let i=0;i<S.cp-CPICK;i++){const
 function newWave(){
   const n=S.wave++;S.mx=pickMx(n);S.sk=0;S.kin=pickKin(n);S.fm=null;S.tg=[];S.cl=[];S.ev=null;S.drop=1;S.waveT=0;S.refill=1.2;S.mods=[];S.sway={a:Math.min(45,12+n*8),sp:(.6+n*.08)*(1+.3*(S.tier||0)),ph:RW()*6};
   $('wv').textContent=`第 ${n+1} 關`;{const tr=Math.max(0,Math.floor((n+1-21)/10));if(tr>(S.tier||0)){S.tier=tr;const TT=['','燈籠晃得更快、熱度累積更快','雷雲變多又變快','燈籠變得更硬'];texts.push({x:W/2,y:260,s:`風暴等級 ${tr}`,l:2.4,c:'#ff9a9a',big:1});texts.push({x:W/2,y:290,s:TT[tr]||'全部再加強一級',l:2.4,c:'#ffd0d0'});noise(1,80,600,.3);shake=10}}if(!S.cp){if(n>=9)ach('wave6');dm('wave',n+1,1)}
-  const BE=RU('boss')?3:5;if(n%BE===BE-1){S.mx=[];S.subN=0;
+  const BE=RU('boss')?3:5;preBoss(BORD[Math.floor(n/BE)%BORD.length]);if(n%BE===BE-1){S.mx=[];S.subN=0;
     const B=BOSS.find(b=>b.id===BORD[Math.floor(n/BE)%BORD.length]),hp=Math.round((12+n*4+Math.max(0,n-9)*3)*(B.id==='ice'?.7:B.id==='horse'?.6:B.id==='mother'?.8:1));
     if(B.id==='twins')[-1,1].forEach(side=>{const h=Math.round(hp*.55);S.tg.push({k:'boss',bt:B.id,side,bx:W/2,by:150,x:W/2,y:150,r:34,hp:h,mhp:h,lit:0,glow:0,ps:150,ts:8})});
     else if(B.id==='dragon')for(let i=5;i>=0;i--){const h=Math.round(hp*(i?.22:.3));S.tg.push({k:'boss',bt:'dragon',seg:i,bx:W/2,by:150,x:W/2,y:150,r:i?24:32,hp:h,mhp:h,lit:0,glow:0,ps:i?50:100,ts:i?2:5})}
@@ -927,7 +927,7 @@ function cast(x,y){
     texts.push({x,y:340,s:L5?'落雷・雙擊！':'落雷！',l:1.1,c:'#ffe08a',big:1})}
   else if(act==='fire'){S.castT=3;const c=S.tg.filter(t=>!t.lit&&!t.rope&&!t.bub&&t.k!=='bad'&&t.k!=='boss'&&t.k!=='boom').sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,(L3?4:3)+(P?Math.floor((P+1)/3):0));c.forEach(t=>{t.k='boom';t.hp=1;t.mhp=1;t.glow=1;burst(t.x,t.y,'#ffd2a0',10)});if(L5)setTimeout(()=>{if(mode==='play')c.slice(0,1).forEach(t=>{if(!t.lit)light(t,2)})},400);texts.push({x:W/2,y:300,s:'鞭炮連發！',l:1.2,c:'#ff9a4a',big:1});noise(.5,600,2400,.2)}
   else if(act==='frost'){S.frost=(L3?9:7)+P*.35;S.castT=S.frost;texts.push({x:W/2,y:300,s:'冰封！',l:1.2,c:'#bfe8ff',big:1});noise(.8,4000,800,.15)}
-  else if(act==='rain'){S.castT=4;for(let i=0;i<(L3?8:6)+Math.ceil(P/2);i++)spawnL(false,Math.max(20,Math.min(380,x+(Math.random()-.5)*120)),Math.max(320,Math.min(600,y+(Math.random()-.5)*80)),L5?'g':undefined);texts.push({x,y:y-40,s:'天燈雨！',l:1.2,c:'#fff3b0',big:1});tone(660,.4,'triangle',.12)}
+  else if(act==='rain'){S.castT=4;for(let i=0;i<(L3?8:6)+Math.ceil(P/2);i++)spawnL(false,Math.max(20,Math.min(380,x+(Math.random()-.5)*120)),Math.max(320,Math.min(BAND+120,y+(Math.random()-.5)*80)),L5?'g':undefined);texts.push({x,y:y-40,s:'天燈雨！',l:1.2,c:'#fff3b0',big:1});tone(660,.4,'triangle',.12)}
   else if(act==='mirror'){S.mirror=1+(P?Math.floor((P+4)/5):0);texts.push({x:W/2,y:300,s:'鏡像風：下一甩有分身',l:1.3,c:'#d9c2ff',big:1});tone(880,.3,'sine',.12)}
   else if(act==='midas'){S.midas=(L3?5.5:4)+P*.3;S.castT=S.midas;texts.push({x:W/2,y:300,s:'金手指！全部算同色',l:1.3,c:'#ffe066',big:1});tone(1046,.4,'triangle',.12)}
   else if(act==='rewind'){const rs=+((L3?8:6)+P*.4).toFixed(1);S.time+=rs;V.heat=0;if(L5)S.cl.forEach(c=>{c.off=6});texts.push({x:W/2,y:300,s:`時光倒流 +${rs} 秒`,l:1.3,c:'#bfe8ff',big:1});noise(.6,2500,300,.15)}
@@ -940,7 +940,7 @@ function cast(x,y){
     noise(.5,4000,1500,.25);texts.push({x,y:y-30,s:`連鎖閃電 ×${hitN.length}`,l:1.1,c:'#bfe8ff',big:1})}
   else if(act==='blaze'){S.blaze=(L3?7:5)+P*.35;S.castT=S.blaze;texts.push({x:W/2,y:300,s:'烈焰天燈！',l:1.2,c:'#ff9a4a',big:1});noise(.8,200,1200,.2)}
   else if(act==='laser'){S.laser=1;texts.push({x:W/2,y:300,s:'雷射充能：下一甩變光束',l:1.3,c:'#ff7ad9',big:1});tone(1500,.3,'sawtooth',.06)}
-  else{if(P)for(let i=0;i<2+Math.floor(P/2);i++)spawnL(false,40+Math.random()*320,420+Math.random()*160);S.vac=L3?2:1.5;S.castT=4.5;V.x=x;V.y=Math.max(300,Math.min(560,y));V.R=70;V.dir=1;V.heat=0;texts.push({x:V.x,y:V.y-100,s:'吸塵龍捲！',l:1.3,c:'#fff3b0',big:1});noise(1.4,150,1800,.25)}
+  else{if(P)for(let i=0;i<2+Math.floor(P/2);i++)spawnL(false,40+Math.random()*320,BAND-60+Math.random()*160);S.vac=L3?2:1.5;S.castT=4.5;V.x=x;V.y=Math.max(300,Math.min(BAND+80,y));V.R=70;V.dir=1;V.heat=0;texts.push({x:V.x,y:V.y-100,s:'吸塵龍捲！',l:1.3,c:'#fff3b0',big:1});noise(1.4,150,1800,.25)}
 }
 function fling(auto){
   if(mode!=='play'||(S.vac>0&&!auto))return;const C=S.L.filter(caught);if(!C.length){V.s=0;V.heat=0;return}if(S.flLeft!=null&&!auto){if(S.flLeft<=0){V.s=0;V.heat=0;return}S.flLeft--;if(S.flLeft<=2)texts.push({x:W/2,y:380,s:S.flLeft?`剩 ${S.flLeft} 甩`:'最後一甩！',l:1,c:'#ffb3b3',big:1})}
@@ -948,8 +948,11 @@ function fling(auto){
     for(const t of S.tg){if(t.lit)continue;if(dSeg(t.x,t.y,x1,y1,x2,y2)>wd+(t.r||14))continue;hits++;if(t.k==='boss'){if(t.bt==='ice'||t.sh)continue;if(t.rope){t.rope--;continue}t.hp=Math.max(1,t.hp-lb);t.glow=1;texts.push({x:t.x,y:t.y,s:`-${lb}`,l:.8,c:'#ff7ad9'})}else dmgT(t,Math.min(n,8),2+Math.floor(lp/4),'bolt')}
     for(const c of S.cl)if(dSeg(c.x,c.y,x1,y1,x2,y2)<wd+20)c.off=4;
     noise(.6,5000,300,.3);shake=10;buzz(60);texts.push({x:V.x,y:V.y-V.R-20,s:`雷射 ${n} 盞 ×${Math.min(n,8)}・命中 ${hits}`,l:1.2,c:'#ff7ad9',big:1});if(hits)S.streak++;V.s=0;V.heat=0;return}
-  S.flLit=0;const n=C.length,sp=(650+V.s*450)*(1+.2*U('wind')),spread=.11*Math.pow(.7,U('wind'));S.maxFling=Math.max(S.maxFling,n);
-  const pure=n>=2&&(S.fever>0||EV('gold')||C.every(l=>l.c===C[0].c)||(Y('swirl')&&n>=8)||(auto&&act==='vac'&&L()>=5)),cold=V.dir<0,pf=!auto&&inPZ(),grp={hits:0,alive:n,hot:pf||!!(S.tut&&S.tut.i===4&&(S.tut.tr=(S.tut.tr||0)+1)>4)};if(pf){S.pf=(S.pf||0)+1;S.pfN=(S.pfN||0)+1;S.pfM=Math.max(S.pfM||0,S.pf);if(!S.tut&&!S.story)S.time+=PFB();parts.push({ring:1,x:V.x,y:V.y,vx:0,vy:0,l:.6,c:'#7dffb0',r0:V.R});tone(1046,.12,'triangle',.12);setTimeout(()=>tone(1568,.25,'triangle',.12),70);buzz([15,20,30]);texts.push({x:V.x,y:V.y-V.R-38,s:'完美放手！'+(S.pf>1?` ×${S.pf}`:'')+(S.tut||S.story?'':`　+${S.wave>5?.5:1} 秒`),l:1.2,c:'#7dffb0',big:1})}else if(!auto)S.pf=0;
+  S.flLit=0;const n=C.length,far=(BAND-180)/310,/* 螢幕長、天燈離得遠：飛快一點、散得集中一點，難度才會一樣 */sp=(650+V.s*450)*(1+.2*U('wind'))*far,spread=.11*Math.pow(.7,U('wind'))/far;S.maxFling=Math.max(S.maxFling,n);
+  const pure=n>=2&&(S.fever>0||EV('gold')||C.every(l=>l.c===C[0].c)||(Y('swirl')&&n>=8)||(auto&&act==='vac'&&L()>=5)),cold=V.dir<0,pf=!auto&&inPZ(),grp={hits:0,alive:n,hot:pf||!!(S.tut&&S.tut.i===4&&(S.tut.tr=(S.tut.tr||0)+1)>4)};if(pf){S.pf=(S.pf||0)+1;S.pfN=(S.pfN||0)+1;S.pfM=Math.max(S.pfM||0,S.pf);if(!S.tut&&!S.story)S.time+=PFB();parts.push({ring:1,x:V.x,y:V.y,vx:0,vy:0,l:.6,c:'#7dffb0',r0:V.R});tone(1046,.12,'triangle',.12);setTimeout(()=>tone(1568,.25,'triangle',.12),70);buzz([15,20,30]);texts.push({x:V.x,y:V.y-V.R-38,s:'完美放手！'+(S.pf>1?` ×${S.pf}`:'')+(S.tut||S.story||!PFB()?'':`　+${PFB()} 秒`),l:1.2,c:'#7dffb0',big:1})}else if(!auto)S.pf=0;
+  if(far>1.02&&!S.tut){ // 距離變遠，同樣的手抖會歪得更多：往最接近的燈籠修正一點點，剛好抵銷變遠的部分
+    const A=Math.atan2(vx0.y,vx0.x);let bd=.35;for(const t of S.tg){if(t.lit||t.k==='bad'||t.lk||hid(t))continue;let d=Math.atan2(t.y-V.y,t.x-V.x)-A;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<Math.abs(bd))bd=d}
+    if(Math.abs(bd)<.35){const q=A+bd*(1-1/far);vx0={x:Math.cos(q),y:Math.sin(q)}}}
   C.forEach((l,i)=>{const a=(i-(n-1)/2)*spread,c=Math.cos(a),s=Math.sin(a),dx=vx0.x*c-vx0.y*s,dy=vx0.x*s+vx0.y*c,k=.9+Math.random()*.2;
     S.F.push({x:l.x,y:l.y,vx:dx*sp*k*(pf?1.15:1),vy:dy*sp*k*(pf?1.15:1),m:Math.min(n,8)+(pf?1+Math.min(S.pf,3):0),pf,c:l.c,cold,pure,life:2.2,rot:0,tr:[],grp,fire:S.blaze>0})});
   if(S.mirror){S.mirror--;S.castT=4;const add=S.F.slice(-n).filter((f,i)=>i%2===0).map(f=>({...f,x:W-f.x,vx:-f.vx,tr:[],grp,pen:(L()>=3?2:1)+Math.floor(PW()/8),m:L()>=5?f.m:Math.max(1,Math.round(f.m/2))}));grp.alive+=add.length;S.F.push(...add);texts.push({x:W/2,y:V.y-V.R-40,s:'鏡像！',l:.9,c:'#d9c2ff'})}
@@ -1145,7 +1148,11 @@ async function end(){
 }
 
 /* ---------- render ---------- */
-const IMC={};function IMG(n){let i=IMC[n];if(!i){i=IMC[n]=new Image();i.decoding='async';i.src='art/'+n+'.webp'}return i.complete&&i.naturalWidth?i:null}
+const IMC={},IMT={};function IMG(n){let i=IMC[n];if(!i){i=IMC[n]=new Image();i.decoding='async';i.onerror=()=>{IMT[n]=(IMT[n]||0)+1;if(IMT[n]<4)setTimeout(()=>{i.src='art/'+n+'.webp?r='+IMT[n]},1200*IMT[n])};i.src='art/'+n+'.webp'}return i.complete&&i.naturalWidth?i:null}
+/* 王的圖要提早下載：先抓下一隻，開場後再慢慢把全部抓好，才不會換表情時露出舊圖 */
+const bossImgs=id=>(id==='twins'?['twinsL','twinsR']:[id]).flatMap(b=>['_n','_a','_d'].map(x=>'boss_'+b+x)).concat(id==='dragon'?['dragon_body','dragon_tail']:[]);
+const preBoss=id=>bossImgs(id).forEach(IMG);
+{const q=BORD.flatMap(bossImgs),go=()=>{const n=q.shift();if(!n)return;IMG(n);const i=IMC[n],nx=()=>setTimeout(go,120);if(i.complete)nx();else{i.addEventListener('load',nx,{once:true});i.addEventListener('error',nx,{once:true})}};setTimeout(go,2500)}
 ['bg_pingxi','bg_temple','bg_moon','bg_parade','bg_snow','bg_oldstreet','bg_market','bg_sakura','bg_storm','bg_festival','sky_r','sky_g','sky_b','lan_r0','lan_r1','lan_g0','lan_g1','obj_ice','obj_elite','obj_bad','obj_boom','obj_cloud'].forEach(IMG);
 function bg(){
   const SC=S&&S.story?SCN[STORY[S.story.ch].sc]:null,TQ=SC||THM;
@@ -1235,8 +1242,10 @@ function drawBoss(t){
   const r=t.r,B=BOSS.find(b=>b.id===t.bt)||BOSS[0],id=B.id,hpF=Math.max(0,t.hp)/t.mhp;
   g.rotate(Math.sin(T*1.8+t.bx*.01+(t.side||0))*.05);g.scale(1+t.glow*.07,1-t.glow*.05);
   const lanternPath=()=>{g.beginPath();g.ellipse(0,0,r,r*.82,0,0,7)};
-  const bn='boss_'+id+(id==='twins'?(t.side>0?'R':'L'):''),IM=id==='dragon'&&t.seg?IMG(t.seg===5?'dragon_tail':'dragon_body'):(IMG(bn+(hpF<.5?'_a':'_n'))||IMG(bn));
-  if(IM){const sz=r*(id==='twins'?2.4:id==='dragon'?(t.seg?3.1:3):id==='mother'?2.6:2.9),oy=0;
+  const bn='boss_'+id+(id==='twins'?(t.side>0?'R':'L'):''),IM=id==='dragon'&&t.seg?IMG(t.seg===5?'dragon_tail':'dragon_body'):(IMG(bn+(hpF<.5?'_a':'_n'))||IMG(bn+(hpF<.5?'_n':'_a')));
+  const wait=!IM&&(IMT[id==='dragon'&&t.seg?(t.seg===5?'dragon_tail':'dragon_body'):bn+'_n']||0)<4; // 圖還在下載：先畫一團光，不要畫舊圖；真的抓不到才用程式畫的版本
+  if(wait){const gl=g.createRadialGradient(0,0,2,0,0,r*1.4);gl.addColorStop(0,'rgba(255,225,150,.9)');gl.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,r*1.4,0,7);g.fill()
+  }else if(IM){const sz=r*(id==='twins'?2.4:id==='dragon'?(t.seg?3.1:3):id==='mother'?2.6:2.9),oy=0;
     if(!SET.lite){const gl=g.createRadialGradient(0,0,r*.3,0,0,r*1.8);gl.addColorStop(0,id==='ice'?'rgba(150,210,255,.4)':id==='thunder'?'rgba(190,140,255,.4)':'rgba(255,180,90,.4)');gl.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,r*1.8,0,7);g.fill()}
     const closed=id==='horse'&&t.sh;if(closed)g.globalAlpha=.55;
     g.drawImage(IM,-sz/2,-sz/2+oy,sz,sz);g.globalAlpha=1;
@@ -1433,6 +1442,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'4.4.1',d:'12/23',t:'天燈位置與燈籠王圖片修正',i:['天燈改停在比較下面的地方，不再跟燈籠擠在一起，手指也比較好畫圈','修正燈籠王有時會閃出舊圖的問題，圖片會提早下載好','故事對話裡的燈籠王也換成新圖','修正第 21 關以後，完美放手顯示的加秒數不對']},
  {v:'4.4',d:'12/23',t:'每日挑戰也算修行和技能等級',i:['小風修行現在每日挑戰也有效，練得越久，分數越高','每日挑戰的技能等級也全部算，不再只算到 Lv5','每天的關卡一樣是全部玩家同一局','第 19 關以後補的時間逐關變少，精英燈籠和燈籠王補的時間也變少：練得越高，才能推得越遠','好友對戰維持不套用修行、技能最多算到 Lv5，大家公平比']},
  {v:'4.3.1',d:'12/23',t:'主畫面 App 上方模糊修正',i:['修正把遊戲加到 iPhone 主畫面後，最上方會蓋一層模糊的問題','上方資訊列改成完全不透明，數字更清楚']},
  {v:'4.3',d:'12/23',t:'技能重做、遊戲中看得到福氣',i:['主動技能 Lv6 以後每級都真的變強，最高 Lv26；升級需要的經驗也變多，你現在的等級不變','新技能改成打倒指定的燈籠王才能解鎖，已經解鎖的都保留','每日挑戰和對戰，技能效果最多算到 Lv5，大家公平比','遊戲中左上角看得到福氣，過關時也會顯示拿到多少','修行越後面升級需要越多福氣，已經升的等級不變','上方改成清楚的深色資訊列，不再有模糊效果']},
@@ -1513,7 +1523,7 @@ $('bkGo').addEventListener('click',()=>{const d=bkRead($('bkIn').value);if(!d){$
   try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))del.push(k)}del.forEach(k=>localStorage.removeItem(k));for(const k in d)localStorage.setItem(k,d[k])}catch(e){$('bkNote').textContent='這個瀏覽器不允許存檔，無法還原';return}
   $('bkNote').textContent='還原完成，重新載入中…';setTimeout(()=>{try{location.reload()}catch(e){$('bkNote').textContent='還原完成，請重新整理頁面'}},600)});
 $('goAch').addEventListener('click',()=>{achRender();show('achv')});
-const BPK={};function bossPic(id){IMG('boss_'+id);if(IMC['boss_'+id])return 'art/boss_'+id+'.webp';if(BPK[id])return BPK[id];const c=document.createElement('canvas');c.width=c.height=120;const old=g,o2=S;try{g=c.getContext('2d');g.translate(60,64);const k=id==='dragon'?1.1:id==='mother'?.72:.8;g.scale(k,k);drawBoss({k:'boss',bt:id,x:0,y:0,bx:0,by:0,r:id==='dragon'?32:id==='mother'?48:44,hp:10,mhp:10,lit:0,glow:0,sh:false,seg:0,side:0,roar:5})}catch(e){}finally{g=old;S=o2}return BPK[id]=c.toDataURL()}
+const BPK={};function bossPic(id){const n='boss_'+id+'_n';IMG(n);if((IMT[n]||0)<4)return 'art/'+n+'.webp';if(BPK[id])return BPK[id];const c=document.createElement('canvas');c.width=c.height=120;const old=g,o2=S;try{g=c.getContext('2d');g.translate(60,64);const k=id==='dragon'?1.1:id==='mother'?.72:.8;g.scale(k,k);drawBoss({k:'boss',bt:id,x:0,y:0,bx:0,by:0,r:id==='dragon'?32:id==='mother'?48:44,hp:10,mhp:10,lit:0,glow:0,sh:false,seg:0,side:0,roar:5})}catch(e){}finally{g=old;S=o2}return BPK[id]=c.toDataURL()}
 function bcRender(){const ks=BORD.filter(id=>BST[id]&&BST[id].k).length;$('bcnote').textContent=`每 5 關出現一隻燈籠王，已打倒 ${ks} / ${BORD.length} 種。`;
   $('bclist').innerHTML=BORD.map((id,i)=>{const B=BOSS.find(b=>b.id===id),r=BST[id]||{},seen=r.s||r.k;
     return`<div class="${r.k?'':'lock'}"><img class="skp" src="${bossPic(id)}" alt=""><span><b>${seen?B.n:'？？？'}</b><small>${seen?B.tip:'還沒遇過'}</small>${r.k?`<small>打倒 ${r.k} 次・最快 ${r.f} 秒</small>`:''}</span><small>第 ${i*5+5} 關</small></div>`}).join('')}
