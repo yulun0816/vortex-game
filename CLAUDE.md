@@ -22,6 +22,7 @@
    python3 tools/gesture_test.py         # 用真的滑鼠事件測教學、劃、點、王身上的繩子、組合格
    python3 tools/newbie_test.py          # 新玩家分批開放、「變強」入口、組合提示
    python3 tools/skill_test.py           # 有動到主動技能、解鎖條件、收藏時
+   python3 tools/daily_test.py           # 有動到關卡生成時：同一天大家一樣、不同天不一樣
    python3 tools/cloud_test.py           # 有動到雲端存檔或 Code.gs 時
    python3 tools/sim.py                  # 改數值時：模擬一般玩家和高手各 24 局；加 story = 故事 100 關各 6 次
    ```
@@ -86,7 +87,7 @@
 - 技能和收藏要靠解鎖，不要一開始全開。提高門檻時，玩家已經拿到的要保留（`SKO`、`vortex_mig35`）。故事外觀要通關該章且拿 20 顆星。
 - 新手勢不能和畫圈互相干擾：直線不颳風，畫圈不會砍到東西。改 pointermove 後一定要跑 `gesture_test.py`。
 - 故事模式走輕鬆搞笑路線，過關不加時間；打王也不加時間。
-- 每日挑戰全部玩家同一局：會影響關卡的亂數只能用 `RW`、`RL`、`RC`，不要用 `Math.random()`。
+- 每日挑戰全部玩家同一局：會影響關卡的亂數只能用 `RW`、`RL`、`RC`，不要用 `Math.random()`。4.8.3 起每一組開始前用 `setSeed(關, 組)` 重設 `RW`（日期＋第幾關第幾組），打王快慢、拿什麼卡都不會影響排法；玩家的卡如果要改燈籠（例如鞭炮卡 `moreBoom()`），一定要等全部排好之後再換，不能在排的途中多抽或少抽亂數。改到關卡生成後跑 `tools/daily_test.py`。故事和教學維持舊的方式。
 - 視窗的標題和關閉按鈕固定在畫面上，不用滑到底。
 
 ## 圖片
