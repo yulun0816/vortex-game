@@ -44,7 +44,7 @@ async def main():
         print('完美放手次數',await x('S.pfN||0'))
         print('教學走過的步驟',[i+1 for i in seen],'結束狀態',await x("mode"))
         # 一般關卡
-        await x("$('tip').classList.remove('on');begin('free');for(let i=0;i<200;i++){S.wave=11;newWave();if(S.tg.some(t=>t.rope)&&S.tg.some(t=>t.bub))break}S.time=60");await settle();await shot('play')
+        await x("$('tip').classList.remove('on');begin('free');for(let i=0;i<200;i++){SEED=i+1;S.wave=11;newWave();if(S.tg.some(t=>t.rope)&&S.tg.some(t=>t.bub))break}S.time=60");await settle();await shot('play')
         n0=await x("[S.tg.filter(t=>t.rope).length,S.tg.filter(t=>t.bub).length]")
         await x("(()=>{const t=S.tg.find(t=>t.rope);hit(t,{x:t.x,y:t.y,grp:{hits:0},m:1,c:'r'});})()")
         for _ in range(14):

@@ -20,11 +20,14 @@
 const SHEET = 'scores';
 const HEAD = ['date', 'player_id', 'name', 'score', 'wave', 'max_fling', 'best_streak', 'cards', 'updated_at'];
 
-function sheet_() {
+// 極速模式獨立工作表，沿用原有的欄位、鎖、個人最佳與重置流程。
+const SPRINT = 'sprint60';
+function sheet_(fast) {
+  const name = fast ? SPRINT : SHEET;
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(SHEET);
+  let sh = ss.getSheetByName(name);
   if (!sh) {
-    sh = ss.insertSheet(SHEET);
+    sh = ss.insertSheet(name);
     sh.appendRow(HEAD);
     sh.setFrozenRows(1);
   }
@@ -50,6 +53,7 @@ function int_(x, max) {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
+    if (p.a === 'sprint') return out_(board_('day', int_(p.d, 99999999), clean_(p.me, 40), true));
     if (p.a === 'board') return out_(board_(p.kind, int_(p.d, 99999999), clean_(p.me, 40)));
     return out_({ ok: true, ver: 2, cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
   } catch (err) {
@@ -62,6 +66,7 @@ function doPost(e) {
   let b = {};
   try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ error: 'bad json' }); }
   try {
+    if (b.a === 'sprint') return out_(submit_(b, true));
     if (b.a === 'submit') return out_(submit_(b));
     if (b.a === 'room') return out_(room_(b));
     if (b.a === 'log') return out_(log_(b));
@@ -73,20 +78,20 @@ function doPost(e) {
   }
 }
 
-function submit_(b) {
+function submit_(b, fast) {
   const id = clean_(b.id, 40), name = safe_(b.name, 16) || '匿名';
   const d = int_(b.d, 99999999), s = int_(b.s, 10000000);
   if (!id || !d) return { error: 'missing id or date' };
   const cache = CacheService.getScriptCache();
-  if (cache.get('sub_' + id)) return { error: 'too fast' };
-  cache.put('sub_' + id, '1', 5);
+  if (cache.get((fast ? 'sprint_' : 'sub_') + id)) return { error: 'too fast' };
+  cache.put((fast ? 'sprint_' : 'sub_') + id, '1', 5);
   const cards = Array.isArray(b.c) ? b.c.slice(0, 12).map(c => clean_(c, 12).replace(/[^a-z]/g, '')).join(',') : '';
   const rec = [d, safe_(id, 40), name, s, int_(b.w, 999), int_(b.f, 99), int_(b.k, 999), cards, new Date()];
 
   const lock = LockService.getScriptLock();
   lock.waitLock(8000);
   try {
-    const sh = sheet_();
+    const sh = sheet_(fast);
     if (sh.getLastRow() > 50000) return { error: 'sheet full' };
     const vals = sh.getDataRange().getValues();
     let row = -1;
@@ -99,7 +104,7 @@ function submit_(b) {
   } finally {
     lock.releaseLock();
   }
-  const bd = board_('day', d, id);
+  const bd = board_('day', d, id, fast);
   const i = bd.rows.findIndex(r => r.me);
   return { ok: true, rank: i + 1, total: bd.total };
 }
@@ -121,8 +126,8 @@ function bestIn_(vals, lo, hi) {
   return Object.keys(m).map(k => m[k]);
 }
 
-function board_(kind, d, me) {
-  const vals = sheet_().getDataRange().getValues().slice(1);
+function board_(kind, d, me, fast) {
+  const vals = sheet_(fast).getDataRange().getValues().slice(1);
   let rows, champ = '';
   if (kind === 'week') {
     const ws = weekStart_(d), we = new Date(ws); we.setDate(we.getDate() + 6);
@@ -259,17 +264,17 @@ const writeSave_ = (sh, row, v) => sh.getRange(row, 1, 1, SVH.length).setValues(
 const when_ = () => Utilities.formatDate(new Date(), SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'M/d HH:mm');
 const pidOf_ = v => String(v == null ? '' : v).replace(/^'/, '');
 
-function takeScores_(pid) { // 拿掉這位玩家的排行榜成績，回傳留底
+function takeScores_(pid, name = SHEET) { // 拿掉這位玩家的排行榜成績，回傳留底
   const out = [];
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
   if (!pid || !sh) return out;
   const vals = sh.getDataRange().getValues();
   for (let i = vals.length - 1; i >= 1; i--) if (pidOf_(vals[i][1]) === pid) { out.unshift(vals[i].slice(0, HEAD.length)); sh.deleteRow(i + 1); }
   return out;
 }
-function putScores_(rows) {
+function putScores_(rows, fast) {
   if (!rows.length) return;
-  const sh = sheet_(), have = {};
+  const sh = sheet_(fast), have = {};
   sh.getDataRange().getValues().slice(1).forEach(v => { have[v[0] + '|' + pidOf_(v[1])] = 1; });
   rows.forEach(r => { if (!have[r[0] + '|' + pidOf_(r[1])]) { r[8] = new Date(r[8]); sh.appendRow(r); } });
 }
@@ -277,7 +282,8 @@ function doCmd_(sh, row) { // 執行「指令」欄
   const v = readSave_(sh, row), cmd = String(v[C_.cmd]).trim();
   if (!v[C_.code] || (cmd !== '重置' && cmd !== '還原')) return v;
   if (cmd === '重置') {
-    const sc = takeScores_(pidOf_(v[C_.pid]));
+    const pid = pidOf_(v[C_.pid]);
+    const sc = {daily:takeScores_(pid), sprint:takeScores_(pid, SPRINT)};
     if (v[C_.data]) { v[C_.bak] = v[C_.data]; v[C_.bsc] = JSON.stringify(sc).slice(0, 45000); }
     v[C_.data] = ''; v[C_.sum] = '（已重置）'; v[C_.ra] = Date.now();
     v[C_.st] = '已重置 ' + when_() + '，玩家下次打開會歸零';
@@ -288,7 +294,11 @@ function doCmd_(sh, row) { // 執行「指令」欄
     const now = v[C_.data];
     v[C_.data] = v[C_.bak]; v[C_.bak] = now; v[C_.ra] = 0; v[C_.sum] = '（已還原）';
     try { const p = JSON.parse(JSON.parse(v[C_.data]).vortex_pid || '""'); if (p) v[C_.pid] = safe_(p, 40); } catch (x) {}
-    try { putScores_(JSON.parse(v[C_.bsc] || '[]')); } catch (x) {}
+    try {
+      const saved = JSON.parse(v[C_.bsc] || '[]');
+      putScores_(Array.isArray(saved) ? saved : saved.daily || []);
+      putScores_(saved.sprint || [], true);
+    } catch (x) {}
     v[C_.bsc] = ''; v[C_.st] = '已還原 ' + when_() + '，玩家下次打開會恢復';
   }
   v[C_.cmd] = ''; v[C_.dev] = 'admin';
