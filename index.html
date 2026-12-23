@@ -230,7 +230,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 
   <div class="ov" id="savev"><div class="card">
     <h2>雲端存檔</h2>
-    <p>進度會自動存一份到開發者的 Google 試算表。換手機或重裝時，輸入存檔代碼就能接著玩。代碼就像鑰匙，不要給別人。</p>
+    <p>進度會自動存到雲端。換手機或重裝時，輸入存檔代碼就能接著玩。代碼就像鑰匙，不要給別人。</p>
     <p id="cldS" role="status" style="font-weight:700"></p>
     <div class="row" style="align-items:center"><b id="cldC" style="font-size:18px;letter-spacing:1px;user-select:text;-webkit-user-select:text"></b><button class="sec" id="cldCopy" style="display:none">複製代碼</button></div>
     <div class="row"><input id="cldIn" placeholder="輸入別台的存檔代碼" aria-label="存檔代碼" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:10px;font-size:16px"><button class="sec" id="cldGo">查詢</button></div>
@@ -297,12 +297,6 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
     <h2>成就與天燈外觀</h2>
     <p>達成成就解鎖新外觀，只改樣子，不影響分數。</p>
     <div class="ach" id="alist"></div>
-    <h2 style="font-size:19px;margin-top:16px">存檔備份</h2>
-    <p>成就、技能、組合、最高分都存在這台裝置的瀏覽器。換手機或清除資料前，先複製備份碼存起來。</p>
-    <div class="row"><button class="sec" id="bkCopy">複製備份碼</button><button class="sec" id="bkShow">從備份碼還原</button></div>
-    <div id="bkBox" style="display:none;margin-top:8px"><textarea id="bkIn" rows="3" placeholder="貼上備份碼（VTX1: 開頭）" aria-label="備份碼" style="width:100%;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:8px;font-size:14px;resize:vertical"></textarea>
-      <div class="row"><button class="sec" id="bkPaste">貼上</button><button class="pri" id="bkGo">還原</button></div></div>
-    <p id="bkNote" style="color:var(--red)"></p>
     <div class="row"><button class="sec" data-close>返回</button></div>
   </div></div>
 
@@ -689,7 +683,7 @@ async function submit(){
 }
 async function loadBoard(kind){
   const L=$('blist'),note=$('bnote');L.innerHTML='';
-  if(!API_URL){note.textContent='還沒接上成績表（Google Sheet），目前是離線模式。';return}
+  if(!API_URL){note.textContent='目前是離線模式，看不到排行榜。';return}
   note.textContent='載入中…';
   try{const r=await apiGet({a:'board',kind,d:today(),me:PID});const champ=kind==='week'&&r.champ?`上週冠軍：${String(r.champ).slice(0,16)}　`:'';const rows=(r.rows||[]).slice(0,30);
     if(!rows.length){note.textContent=(kind==='week'&&r.champ?`上週冠軍：${r.champ}　`:'')+(kind==='day'?'今天還沒有人上榜，玩一場每日挑戰搶第一！':kind==='week'?'本週還沒有人上榜':'還沒有紀錄');return}
@@ -1505,8 +1499,9 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'4.6.2',d:'12/23',t:'存檔更簡單',i:['拿掉「收藏」裡的備份碼，進度改由「更多 → 雲端存檔」自動保存','換手機時只要輸入存檔代碼']},
  {v:'4.6.1',d:'12/23',t:'雲端存檔換位置',i:['「雲端存檔」從收藏移到「更多」，換新手機時一打開遊戲就找得到']},
- {v:'4.6',d:'12/23',t:'雲端存檔',i:['進度除了存在手機，也會自動存一份到開發者的 Google 試算表','「更多 → 雲端存檔」有你的存檔代碼，換手機、重裝時輸入就能接著玩','兩台裝置的進度不一樣時，會讓你選要用哪一份','存檔代碼就像鑰匙，請收好，不要給別人']},
+ {v:'4.6',d:'12/23',t:'雲端存檔',i:['進度除了存在手機，也會自動存到雲端','「更多 → 雲端存檔」有你的存檔代碼，換手機、重裝時輸入就能接著玩','兩台裝置的進度不一樣時，會讓你選要用哪一份','存檔代碼就像鑰匙，請收好，不要給別人']},
  {v:'4.5.3',d:'12/23',t:'備份碼更好還原',i:['備份碼中間多了換行或空格，也能正常還原','新增「貼上」按鈕，會先檢查備份碼完不完整','讀不出來時會說明哪裡有問題，而且不會動到目前的進度']},
  {v:'4.5.2',d:'12/23',t:'可以清除進度重新開始',i:['「更多 → 設定」最下面新增「清除全部進度」，想從頭玩的人可以用','修正部分手機的輸入框不好貼上文字的問題']},
  {v:'4.5.1',d:'12/23',t:'熄燈關看得更清楚',i:['燈籠快熄掉前會閃爍，並出現倒數圈','熄掉的燈籠會用藍色虛線圈標出來，剩 3 盞以內時全部標出來','每日挑戰和自由玩的「熄燈」關，上方會顯示還剩幾盞','故事「防熄」關會先預告 1 秒，哪幾盞快要熄了']},
@@ -1556,7 +1551,7 @@ function logUI(){const seen=store.get('vortex_seenver','');$('loglist').innerHTM
 function logBadge(){$('goLog').innerHTML='更新紀錄'+(store.get('vortex_seenver','')!==CUR?'<span class="dot"></span>':'')}
 function openLog(){logUI();show('logv');store.set('vortex_seenver',CUR);logBadge()}
 $('goLog').addEventListener('click',openLog);$('goMore').addEventListener('click',()=>show('morev'));$('goSave').addEventListener('click',()=>{cldUI();show('savev')});
-$('fbGo').addEventListener('click',async()=>{const t=$('fbIn').value.trim();if(t.length<2){$('fbNote').textContent='寫多一點點吧';return}if(!API_URL){$('fbNote').textContent='還沒接上成績表，暫時送不出去';return}
+$('fbGo').addEventListener('click',async()=>{const t=$('fbIn').value.trim();if(t.length<2){$('fbNote').textContent='寫多一點點吧';return}if(!API_URL){$('fbNote').textContent='目前是離線模式，暫時送不出去';return}
   $('fbGo').disabled=true;$('fbNote').textContent='送出中…';try{const r=await api({a:'feedback',id:PID,name:NAME||'匿名',text:t});$('fbNote').textContent=r&&r.ok?'收到了，謝謝你！':r&&r.error==='too fast'?'剛剛才送過，等一下再送':'送出失敗，稍後再試';if(r&&r.ok)$('fbIn').value=''}catch(er){$('fbNote').textContent='送出失敗，稍後再試'}$('fbGo').disabled=false});
 $('goMiss').addEventListener('click',()=>{missUI();show('missv')});
 $('setlist').addEventListener('click',async e=>{const x=e.target.closest('button[data-x]');if(x){if(x.dataset.x==='fb'){$('fbNote').textContent='';show('fbv')}else if(instEv){instEv.prompt();try{await instEv.userChoice}catch(er){}instEv=null;setUI()}return}
@@ -1583,27 +1578,11 @@ $('cxSyn').addEventListener('click',()=>codex('syn'));$('cxCard').addEventListen
 $('goSkill').addEventListener('click',()=>{skList();show('skov')});
 $('sklist').addEventListener('click',e=>{const sp=e.target.closest('button[data-sp]');if(sp){const[k,v]=sp.dataset.sp.split(':');SPEC[k]=SPEC[k]===v?undefined:v;store.set('vortex_spec',SPEC);skList();return}const b=e.target.closest('button[data-a]');if(!b)return;act=b.dataset.a;store.set('vortex_act',act);skList();skUI()});
 /* ---------- save backup ---------- */
-function bkMake(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_')&&k!=='vortex_cloud')d[k]=localStorage.getItem(k)}}catch(e){}
-  const j=JSON.stringify({v:1,t:Date.now(),d}),b=btoa(unescape(encodeURIComponent(j)));let c=0;for(const ch of b)c=(c*31+ch.charCodeAt(0))%46656;return'VTX1:'+b+':'+c.toString(36)}
-/* 經過備忘錄、LINE 之後常多出換行、空格、引號或全形冒號，先清乾淨再讀；內容解得開就算完整，結尾檢查碼不見也沒關係 */
-const bkClean=s=>String(s).replace(/：/g,':').replace(/[^A-Za-z0-9+/=:]/g,'');
-function bkWhy(code){const s=bkClean(code),i=s.search(/VTX1:/i);if(!s)return'還沒貼上備份碼';if(i<0)return`找不到開頭的「VTX1:」，前面可能沒複製到（收到 ${s.length} 個字）`;return/VTX1:[A-Za-z0-9+/=]+:[a-z0-9]+/i.test(s)?`中間有缺字或被改過（收到 ${s.length} 個字）`:`後半段不見了，沒有完整複製（收到 ${s.length} 個字）`}
-function bkRead(code){const m=bkClean(code).match(/VTX1:([A-Za-z0-9+/=]+)/i);if(!m)return null;
-  try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!o||o.v!==1||typeof o.d!=='object')return null;bkRead.t=o.t||0;const out={};let n=0;for(const k in o.d){const v=o.d[k];if(!/^vortex_[a-z0-9_]{1,40}$/.test(k)||typeof v!=='string'||v.length>50000)continue;try{JSON.parse(v)}catch(e){continue}out[k]=v;n+=v.length}return n<300000?out:null}catch(e){return null}}
-$('bkCopy').addEventListener('click',async()=>{const code=bkMake();$('bkBox').style.display='';$('bkIn').value=code;$('bkNote').textContent='';
-  try{await navigator.clipboard.writeText(code);toast(`備份碼已複製（共 ${code.length} 個字），貼到備忘錄保存`)}catch(e){$('bkIn').select();$('bkNote').textContent='自動複製失敗，請手動複製上面那串文字'}});
-$('bkShow').addEventListener('click',()=>{$('bkBox').style.display='';$('bkIn').value='';$('bkIn').focus();$('bkNote').textContent='';$('bkGo').textContent='還原';$('bkGo').dataset.arm=''});
-$('bkPaste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();$('bkIn').value=t;$('bkGo').textContent='還原';$('bkGo').dataset.arm='';$('bkNote').textContent=bkRead(t)?`備份碼完整（${bkClean(t).length} 個字），可以按還原`:'讀不出這組備份碼：'+bkWhy(t)}catch(e){$('bkNote').textContent='自動貼上失敗，請長按上面的框，選「貼上」'}});
-$('bkGo').addEventListener('click',()=>{const d=bkRead($('bkIn').value);if(!d){$('bkNote').textContent='讀不出這組備份碼：'+bkWhy($('bkIn').value)+'。目前的進度沒有被改動。';return}
-  if(CLD&&CLD.ra&&bkRead.t<=CLD.ra){$('bkNote').textContent='這組備份碼是重置之前的，已經失效';return}
-  if(!$('bkGo').dataset.arm){$('bkGo').dataset.arm='1';$('bkGo').textContent='確定覆蓋目前進度';$('bkNote').textContent='這台裝置目前的進度會被備份碼取代，再按一次確認。';return}
-  NOSAVE=1;try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))del.push(k)}del.forEach(k=>localStorage.removeItem(k));for(const k in d)if(k!=='vortex_cloud')localStorage.setItem(k,d[k]);if(CLD)localStorage.setItem('vortex_cloud',JSON.stringify({...CLD,dirty:1}))}catch(e){NOSAVE=0;$('bkNote').textContent='這個瀏覽器不允許存檔，無法還原';return}
-  $('bkNote').textContent='還原完成，重新載入中…';setTimeout(()=>{try{location.reload()}catch(e){$('bkNote').textContent='還原完成，請重新整理頁面'}},600)});
 /* 清除全部進度：按兩次才會執行，清完檢查有沒有清乾淨 */
 const vxKeys=()=>{const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))a.push(k)}}catch(e){}return a};
 function rsReset(){const b=$('rsBtn');b.dataset.arm='';b.disabled=false;b.textContent='清除全部進度';$('rsNote').textContent=''}
 $('rsBtn').addEventListener('click',()=>{const b=$('rsBtn'),n=$('rsNote');
-  if(!b.dataset.arm){b.dataset.arm='1';b.textContent='確定清除，全部歸零';n.textContent=CLD&&CLD.at?`雲端還會留著舊進度，想找回來就輸入代碼 ${CLD.code}（請先截圖）。確定要清，再按一次。`:'清掉就救不回來。想留後路的話，先到「收藏 → 存檔備份」複製備份碼。確定要清，再按一次。';return}
+  if(!b.dataset.arm){b.dataset.arm='1';b.textContent='確定清除，全部歸零';n.textContent=CLD&&CLD.at?`雲端還會留著舊進度，想找回來就輸入代碼 ${CLD.code}（請先截圖）。確定要清，再按一次。`:'這台的進度還沒存到雲端，清掉就救不回來。確定要清，再按一次。';return}
   b.disabled=true;const c=vxKeys().length;NOSAVE=1;try{vxKeys().forEach(k=>localStorage.removeItem(k))}catch(e){}const left=vxKeys().length;
   if(left){NOSAVE=0;b.disabled=false;n.textContent=`清除失敗，還剩 ${left} 筆，請截圖回報。`;return}
   n.textContent=`已清除 ${c} 筆，重新載入中…`;setTimeout(()=>{try{location.reload()}catch(e){n.textContent='已清除，請把遊戲完全關掉再打開'}},900)});
@@ -1994,7 +1973,7 @@ $('nick').value=NAME;$('nick').addEventListener('input',e=>{NAME=e.target.value.
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ---------- 雲端存檔（只有 GitHub 版） ----------
    進度先存手機，每局結束後再傳一份到試算表的 saves 工作表。一個存檔代碼一列。
-   rev 版本、ep 管理者重置／還原的次數、ra 重置時間（早於它的備份碼失效）、dirty 有還沒上傳的進度 */
+   rev 版本、ep 管理者重置／還原的次數、ra 重置時間、dirty 有還沒上傳的進度 */
 const CKEY='vortex_cloud',CSKIP=[CKEY,'vortex_set','vortex_seenver'];
 let CLD=store.get(CKEY,null),cldOff='',cldBusy=0,cldLast=0,cldFail=0,cldWait=null,cldAsk=null,cldTxt='';
 const cldRand=n=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint8Array(n);crypto.getRandomValues(u);return[...u].map(x=>A[x%32]).join('')};
@@ -2017,13 +1996,13 @@ function cldShow(r){cldAsk=r;$('cldA').textContent=cldSum();$('cldB').textConten
 const cldTime=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 async function cldPush(o={}){if(!API_URL||cldOff||cldBusy||NOSAVE||cldWait||(cldAsk&&!o.force)||!cldInit())return;cldBusy=1;cldLast=Date.now();const data=cldData();
   try{const r=await fetch(API_URL,{method:'POST',keepalive:!!o.bye&&data.length<50000,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'save',code:CLD.code,dev:CLD.dev,rev:CLD.rev,ep:CLD.ep,id:PID,name:NAME||'匿名',sum:cldSum(),data,force:o.force?1:0})}).then(r=>r.json());
-    cldFail=0;if(r.error==='unknown action')cldOff='成績表還沒更新，雲端存檔尚未開通';else if(r.error)throw r.error;
+    cldFail=0;if(r.error==='unknown action')cldOff='雲端存檔暫時無法使用，進度先存在手機';else if(r.error)throw r.error;
     else if(r.forced)await cldPull();else if(r.conflict){if(mode==='start')cldShow(r);else cldLast=0}
     else{CLD.rev=r.rev;CLD.ep=r.ep;CLD.at=Date.now();if(cldData()===data)CLD.dirty=0;cldKeep()}
   }catch(e){cldFail++}cldBusy=0;cldUI()}
 async function cldSync(){if(!API_URL)return;if(!cldInit())return;cldBusy=1;
   try{const r=await api({a:'sync',code:CLD.code,dev:CLD.dev});cldFail=0;
-    if(r.error==='unknown action')cldOff='成績表還沒更新，雲端存檔尚未開通';else if(r.error)throw r.error;
+    if(r.error==='unknown action')cldOff='雲端存檔暫時無法使用，進度先存在手機';else if(r.error)throw r.error;
     else if(r.none)CLD.dirty=1;
     else if(r.ep>CLD.ep)await cldPull();
     else if(r.rev>CLD.rev&&r.dev!==CLD.dev){if(!CLD.dirty)await cldPull();else if(mode==='start')cldShow(r)}

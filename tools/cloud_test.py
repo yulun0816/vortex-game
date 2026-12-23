@@ -33,10 +33,9 @@ async def main():
         await N.x("CUL.f=2222;store.set('vortex_cult',CUL);cldLast=0");await N.wait_for_timeout(3800);await A.reload();await A.wait_for_timeout(1500);chk('兩邊都有新進度→跳出選擇',await A.is_visible('#cldv'));await A.screenshot(path='/tmp/vortex-test/cloud_b.png')
         await A.click('#cldUp');await A.wait_for_timeout(1500);d=json.loads(G('/dump'));chk('選這台的',json.loads(json.loads(d['saves'][1][10])['vortex_cult'])['f']==7);await N.reload();await N.wait_for_timeout(1800);chk('另一台跟著更新',await N.x('CUL.f')==7)
         # 重置
-        bk=await A.x('bkMake()');await A.x("begin('free')");print('  ',G('/cmd',c=code,x='重置')[:200]);d=json.loads(G('/dump'));chk('重置立刻清雲端和排行榜',d['saves'][1][10]=='' and d['saves'][1][11]!='' and len(d['scores'])==1)
+        await A.x("begin('free')");print('  ',G('/cmd',c=code,x='重置')[:200]);d=json.loads(G('/dump'));chk('重置立刻清雲端和排行榜',d['saves'][1][10]=='' and d['saves'][1][11]!='' and len(d['scores'])==1)
         await A.x("CUL.f+=5;store.set('vortex_cult',CUL)");await A.x("end()");await A.x('cldLast=0');await A.wait_for_timeout(3800);chk('結算中先不打斷',await A.x('!!cldWait'));await A.x('startMenu()');await A.wait_for_timeout(4500);chk('手機歸零',await A.x(st)=='0,0,0,' and await A.x('PID')!='pLUN',await A.x(st)+' '+await A.x('CLD.code'))
         d=json.loads(G('/dump'));chk('沒有把舊進度傳回去',d['saves'][1][10]=='' or 'pLUN' not in d['saves'][1][10])
-        await A.x("show('achv')");await A.click('#bkShow');await A.fill('#bkIn',bk);await A.click('#bkGo');chk('重置前備份碼失效','失效' in await A.inner_text('#bkNote'))
         await N.reload();await N.wait_for_timeout(1800);chk('第二台也歸零',await N.x('CUL.f')==0)
         # 還原
         print('  ',G('/cmd',c=code,x='還原')[:200]);d=json.loads(G('/dump'));chk('成績還原',len(d['scores'])==2 and d['scores'][1][1]=='pLUN');await A.reload();await A.wait_for_timeout(1800);chk('手機恢復',await A.x('CUL.f')==7 and await A.x('PID')=='pLUN',await A.x(st))
@@ -44,8 +43,6 @@ async def main():
         G('/cmd',c=code,x='重置',e=0);await A.reload();await A.wait_for_timeout(1800);chk('沒觸發 onEdit 也會重置',await A.x('CUL.f')==0);print('  ',G('/cmd',c=code,x='還原')[:120]);await A.reload();await A.wait_for_timeout(1800)
         G('/del',c=code);await A.reload();await A.wait_for_timeout(5000);d=json.loads(G('/dump'));chk('只刪列會再傳回來',len(d['saves'])==2)
         G('/cmd',c=code,x='重置');await A.reload();await A.wait_for_timeout(1800);chk('刪列後再重置仍有效',await A.x('CUL.f')==0)
-        # 備份碼還原（重置後新做的）
-        await A.x("CUL.f=55;store.set('vortex_cult',CUL)");bk=await A.x('bkMake()');await A.x("CUL.f=1;store.set('vortex_cult',CUL)");await A.x("show('achv')");await A.click('#bkShow');await A.fill('#bkIn',bk);await A.click('#bkGo');await A.click('#bkGo');await A.wait_for_timeout(1900);chk('新備份碼可還原、代碼不變',await A.x('CUL.f')==55 and await A.x('CLD.code')==code)
         # 自己清除
         await A.wait_for_timeout(4000);await A.x("rsReset();show('setv')");await A.click('#rsBtn');print('  ',await A.inner_text('#rsNote'));await A.click('#rsBtn');await A.wait_for_timeout(2200);chk('自己清除→全新、不連舊代碼',await A.x('CUL.f')==0 and await A.x('CLD') is None)
         # 舊後端
