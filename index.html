@@ -1478,12 +1478,18 @@ const SKD=(()=>{const I='#4a2a1c',fl=(c,f)=>{g.fillStyle=c;g.beginPath();f();g.f
  crown(){fl('#ffcf3a',()=>{g.moveTo(-13,9);g.lineTo(-15,-7);g.lineTo(-7,0);g.lineTo(0,-13);g.lineTo(7,0);g.lineTo(15,-7);g.lineTo(13,9);g.closePath()});fl('#e8a51e',()=>g.rect(-13,8,26,4.5));d(-15,-8,2.2,'#ff6a6a');d(15,-8,2.2,'#ff6a6a');d(0,-14,2.5,'#6ad0ff');ey(3.6,2.5,1.5);bl(7,5);sm(3.6,1.8)},
  galax(){const q=g.createLinearGradient(-10,-14,10,14);q.addColorStop(0,'#2a1a6a');q.addColorStop(.55,'#7a3ac0');q.addColorStop(1,'#ff8ac0');g.strokeStyle='#d9c8ff';fl(q,()=>{g.moveTo(-12.4,-11.7);g.quadraticCurveTo(0,-19.5,12.4,-11.7);g.lineTo(8,13.6);g.quadraticCurveTo(0,15.6,-8,13.6);g.closePath()});g.strokeStyle='rgba(255,235,180,.95)';g.lineWidth=1.6;g.save();g.rotate(-.4);g.beginPath();g.ellipse(0,1,8.4,2.8,0,0,7);g.stroke();g.restore();d(0,1,4,'#ffd98a');for(const[a,b,w]of[[-6,-9,1.1],[5,-11,.9],[7,-3,1.2],[-5,9,1],[4,9,.8],[-8,-2,.7]])d(a,b,w*(.75+.35*Math.sin(T*5+a)),'#fff')},
  phx(){for(const[a,c]of[[-.55,'#ff8a3a'],[0,'#ffd45a'],[.55,'#ff8a3a']])fl(c,()=>{g.moveTo(-3,5);g.quadraticCurveTo(Math.sin(a)*13-4,12,Math.sin(a)*15,17);g.quadraticCurveTo(Math.sin(a)*8+5,11,3,5);g.closePath()});for(const u of[-1,1])fl('#ff6a2a',()=>{g.moveTo(u*4,4);g.quadraticCurveTo(u*12,5,u*17,-9);g.quadraticCurveTo(u*10,-5,u*5,-5);g.closePath()});fl('#ffb03a',()=>E(0,0,7.5,9));fl('#ffe08a',()=>E(0,3.5,4.5,5));for(const a of[-3.5,0,3.5])fl('#ff5a3a',()=>{g.moveTo(a*.5-1.5,-8);g.lineTo(a*1.3,-15+Math.abs(a)*.5);g.lineTo(a*.5+1.5,-8);g.closePath()});ey(3,-3,1.4);fl('#ffdc4a',()=>{g.moveTo(-1.8,-1);g.lineTo(1.8,-1);g.lineTo(0,2);g.closePath()})}}})();
+/* 造型外觀分不出紅天燈和金天燈，所以下面掛流蘇標顏色（冷風時跟經典款一樣變藍）；畫在圖的後面，線從中間拉下來，矮的造型也接得上 */
+function tassel(r,c,cold){const y=r*1.24,h=r*.86,w=r*.3,[a,b]=cold?['#8fd8ff','#2f7fc4']:c==='g'?['#ffe04a','#b87a00']:['#ff3b30','#8c0f12'];g.lineCap=g.lineJoin='round';
+  g.strokeStyle=b;g.lineWidth=1.6;g.beginPath();g.moveTo(0,0);g.lineTo(0,y);g.stroke();
+  g.fillStyle=a;g.lineWidth=1.3;g.beginPath();g.moveTo(-w*.55,y);g.lineTo(w*.55,y);g.lineTo(w*1.15,y+h);g.lineTo(-w*1.15,y+h);g.closePath();g.fill();g.stroke();
+  g.lineWidth=.8;g.beginPath();g.moveTo(-w*.15,y+h*.35);g.lineTo(-w*.38,y+h);g.moveTo(w*.15,y+h*.35);g.lineTo(w*.38,y+h);g.stroke();
+  g.lineWidth=1.3;g.beginPath();g.arc(0,y,w*.72,0,7);g.fill();g.stroke();if(SET.cb&&c==='g'&&!cold){g.fillStyle='#fff';g.fillRect(-2.2,y+h*.4,4.4,4.4)}}
 function drawLantern(x,y,rot,c,state,sk){
   sk=sk||skin;const K=SKIN[sk]||SKIN.def,sh=K.sh;g.save();g.translate(x,y);g.rotate(rot);const r=LR,cold=state==='cold',ink='#3a2418';
   if(!SET.lite){const gl=g.createRadialGradient(0,0,2,0,0,r*2.6);gl.addColorStop(0,cold?'rgba(150,210,255,.55)':c==='g'?'rgba(255,215,80,.45)':'rgba(255,130,70,.45)');gl.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,r*2.6,0,7);g.fill()}
-  if(sk==='def'||SKART.has(sk)){const im=IMG(sk==='def'?(cold?'sky_b':c==='g'?'sky_g':'sky_r'):'skin_'+sk);if(im){const z=r*(state==='in'?2.9:2.6);g.drawImage(im,-z/2,-z/2,z,z);const LK={fu:'福',cai:'財',xi:'囍',an:'安'}[sk];if(LK){g.fillStyle='#ffd45a';g.font=`900 ${z*.2}px "Noto Sans TC",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(LK,0,-z*.02);g.textBaseline='alphabetic'}g.restore();return}}
-  if(SKD[sk]){g.save();g.scale(1.12,1.12);if(state==='in'){g.shadowColor='#fff';g.shadowBlur=SET.lite?0:6}g.strokeStyle=ink;g.lineWidth=1.3;g.lineJoin='round';SKD[sk]();g.restore();
-    g.fillStyle=cold?'#8fd8ff':c==='g'?'#ffe14a':'#ff5a3a';g.strokeStyle='rgba(60,20,10,.6)';g.lineWidth=.8;g.beginPath();g.moveTo(0,r*1.12);g.quadraticCurveTo(5,r*1.5,0,r*1.72);g.quadraticCurveTo(-5,r*1.5,0,r*1.12);g.fill();g.stroke();if(SET.cb&&c==='g'&&!cold){g.fillStyle='#fff';g.fillRect(-2,r*1.3,4,4)}g.restore();return}
+  if(sk==='def'||SKART.has(sk)){const im=IMG(sk==='def'?(cold?'sky_b':c==='g'?'sky_g':'sky_r'):'skin_'+sk);if(im){const z=r*(state==='in'?2.9:2.6);if(sk!=='def')tassel(r,c,cold);g.drawImage(im,-z/2,-z/2,z,z);const LK={fu:'福',cai:'財',xi:'囍',an:'安'}[sk];if(LK){g.fillStyle='#ffd45a';g.font=`900 ${z*.2}px "Noto Sans TC",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(LK,0,-z*.02);g.textBaseline='alphabetic'}g.restore();return}}
+  if(SKD[sk]){tassel(r,c,cold);g.save();g.scale(1.12,1.12);if(state==='in'){g.shadowColor='#fff';g.shadowBlur=SET.lite?0:6}g.strokeStyle=ink;g.lineWidth=1.3;g.lineJoin='round';SKD[sk]();g.restore();
+    g.restore();return}
   const bd=g.createLinearGradient(0,-r*1.2,0,r*1.1);bd.addColorStop(0,cold?'#eef8ff':'#fff6dc');bd.addColorStop(1,cold?'#6cb8ff':c==='g'?'#ffd24a':'#ff6a3a');g.fillStyle=bd;
   if(sh==='dog'||sh==='cat'){g.beginPath();g.moveTo(-r*.95,-r*.2);g.lineTo(-r*.72,-r*1.35);g.lineTo(-r*.12,-r*.78);g.closePath();g.moveTo(r*.95,-r*.2);g.lineTo(r*.72,-r*1.35);g.lineTo(r*.12,-r*.78);g.closePath();g.fill()}
   if(sh==='bear'){g.fillStyle=ink;g.beginPath();g.arc(-r*.72,-r*.74,r*.38,0,7);g.arc(r*.72,-r*.74,r*.38,0,7);g.fill();g.fillStyle=bd}
@@ -1601,6 +1607,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'4.8.2',d:'12/23',t:'造型天燈分得出顏色了',i:['換上造型外觀後，紅天燈下面掛紅流蘇、金天燈掛金流蘇，湊純紅、純金更清楚']},
  {v:'4.8.1',d:'12/23',t:'新外觀換上手繪圖',i:['樹蛙、菇菇、貓頭鷹、西瓜、鳳梨、糖葫蘆、雲朵、鯨魚、水母、彩虹、皇冠、星空、鳳凰，13 款天燈都換成手繪版']},
  {v:'4.8',d:'12/23',t:'新技能、新收藏、雷射變強',i:['新增 6 個主動技能：剪刀風、風盾、流星雨、萬燈齊飛，還有傳說級的火鳳凰和黑洞','雷射光束大改：天燈照樣甩出去，另外多射一道雷射，碰到牆會反彈，傷害也變高；Lv5 連續 2 甩都有','超級颶風變強：期間每一甩都有完美放手的威力','傳說技能變得更難拿，要同時達成兩個條件；你已經拿到的都保留','新增 13 款天燈外觀和成就，收藏會顯示目前進度']},
  {v:'4.7',d:'12/23',t:'更好上手',i:['「小風修行」和「主動技能」合併成首頁的「變強」，裡面分兩頁','挑能力卡時，直接告訴你選哪張能湊成什麼組合、有什麼效果','還沒啟動的組合會顯示在能力卡下面，打倒下一隻燈籠王就會啟動','新玩家會一步一步開放：玩完 3 局開放修行，打倒第一隻燈籠王開放技能選擇；已經玩過的人不受影響']},
