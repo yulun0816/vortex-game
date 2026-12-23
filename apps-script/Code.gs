@@ -10,6 +10,9 @@
  * 5.「saves」工作表是雲端存檔，一個存檔代碼一列；在「指令」欄選「重置」可以清掉玩家的進度。
  * 6.「runs」工作表：5.0.1 起每局一筆遊玩摘要，沒有暱稱和玩家編號，玩家可以在設定關掉。
  * 7.「flags」工作表：分數高得不尋常的成績，只做記號給你看，不會擋下來。
+ * 8.「world_」開頭的四張：5.3.0 起的每週世界王。world_runs 是帳本，血量和貢獻都從它加總，不要改也不要刪；
+ *    world_weeks、world_totals 是方便你看的，弄壞了會自己重算；world_claims 是領獎紀錄。
+ *    想調這週的血量，改 world_weeks 的 max_hp 那一格就好。
  *
  * 安全設計：
  * - @OnlyCurrentDoc：這支程式只能碰「這一份」試算表，碰不到你雲端硬碟裡的其他檔案。
@@ -78,8 +81,10 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.a === 'sprint') return out_(board_('day', int_(p.d, 99999999), clean_(p.me, 40), true));
+    if (p.a === 'worldStatus') return out_(worldStatus_(clean_(p.me, 40)));
+    if (p.a === 'worldBoard') return out_(worldBoard_(int_(p.weekId, 99999999), clean_(p.me, 40)));
     if (p.a === 'board') return out_(board_(p.kind, int_(p.d, 99999999), clean_(p.me, 40)));
-    return out_({ ok: true, ver: 3, feat: ['sprint', 'myRank', 'stat'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
+    return out_({ ok: true, ver: 4, feat: ['sprint', 'myRank', 'stat', 'world'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
   } catch (err) {
     return out_({ error: String(err) });
   }
@@ -95,6 +100,7 @@ function doPost(e) {
     if (b.a === 'room') return out_(room_(b));
     if (b.a === 'log') return out_(log_(b));
     if (b.a === 'stat') return out_(stat_(b));
+    if (b.a === 'worldStart' || b.a === 'worldFinish' || b.a === 'worldClaim') return out_(world_(b));
     if (b.a === 'feedback') return out_(feedback_(b));
     if (b.a === 'sync' || b.a === 'load' || b.a === 'save') return out_(cloud_(b));
     return out_({ error: 'unknown action' });
@@ -264,6 +270,176 @@ function stat_(b) {
     int_(b.s, 10000000), int_(b.sec, 86400), int_(b.w, 999), Number(b.fh) < 0 ? -1 : int_(b.fh, 1e7), int_(b.step, 9), int_(b.re, 1), int_(b.ra, 999), int_(b.rf, 999),
     list(b.off), list(b.pick), int_(b.nat, 4), w(b.by, 8), int_(b.lite, 1), int_(b.due, 999), int_(b.ack, 999), w(b.err, 40)]);
   return { ok: true };
+}
+
+/* ---------- 每週世界王 ----------
+ * 每週一台北時間 00:00 換週，每人每天三場，一律看伺服器時間。
+ * 開局先登記一列（started），打完再把同一列改成 done。王的血量 = max_hp 減去所有 done 的認列傷害。
+ * 傷害是玩家手機回報的，只檢查合不合理，所以獎勵只放收藏品，不放福氣。 */
+const WR = ['run_id', 'request_id', 'week', 'day', 'player_id', 'name', 'start_at', 'expires_at', 'phase', 'status', 'damage', 'credited', 'hits', 'perfect', 'counter', 'elapsed_ms', 'receipt', 'finished_at'];
+const W_ = {}; WR.forEach((k, i) => { W_[k] = i; });
+const WWH = ['week', 'boss', 'max_hp', 'hp_cache', 'start_at', 'end_at', 'rules', 'updated_at'];
+const WTH = ['week', 'player_id', 'name', 'credited', 'runs', 'updated_at'];
+const WCH = ['week', 'player_id', 'reward', 'receipt', 'claimed_at'];
+const WORLD_HP = 100000;           // 第一週的血量（一場大約打 1200～2100），之後依前兩週自動調整（每週最多上下 25%）
+const WORLD_BOSS = ['king'];       // 第一隻穩定後再往後加，每週輪一隻
+const WORLD_DAILY = 3, WORLD_MS = 60000, WORLD_LATE = 120000, WORLD_RULES = 1;
+const WORLD_CAP = 20000;           // 一場最多認列的傷害
+const WORLD_TOP = 0.03;            // 貢獻達到總血量的 3% 就有主力徽章（大約兩場）
+
+const dayYmd_ = n => { const d = new Date(n * 864e5); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+const monday_ = n => n - (n + 3) % 7;                      // 1970-01-01 是星期四
+const dayMs_ = n => n * 864e5 - 8 * 3600e3;                // 台北那天 00:00
+const wErr_ = (code, more) => Object.assign({ ok: false, code, serverNow: Date.now() }, more || {});
+function rowsFrom_(sh, week) { // 同一週的紀錄都連在一起，只讀那一段
+  const n = sh ? sh.getLastRow() : 0;
+  if (n < 2) return { at: 2, v: [] };
+  const w = sh.getRange(2, W_.week + 1, n - 1, 1).getValues();
+  let i = 0; while (i < w.length && Number(w[i][0]) < week) i++;
+  return { at: i + 2, v: i < w.length ? sh.getRange(i + 2, 1, w.length - i, WR.length).getValues() : [] };
+}
+const ssSheet_ = n => SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n);
+/* 從帳本加總一週：剩多少血、每個人貢獻多少 */
+function worldSum_(week) {
+  const pl = {}; let used = 0, runs = 0, lastHit = 0; const dmg = [];
+  for (const v of rowsFrom_(ssSheet_('world_runs'), week).v) {
+    if (Number(v[W_.week]) !== week || v[W_.status] !== 'done') continue;
+    const id = pidOf_(v[W_.player_id]), c = Number(v[W_.credited]) || 0, t = Number(v[W_.finished_at]) || 0;
+    const q = pl[id] || (pl[id] = { id, n: '', c: 0, d: 0, r: 0, t: 0 });
+    q.n = v[W_.name]; q.c += c; q.d += Number(v[W_.damage]) || 0; q.r++; if (c) { q.t = Math.max(q.t, t); lastHit = Math.max(lastHit, t); }
+    used += c; runs++; dmg.push(Number(v[W_.damage]) || 0);
+  }
+  dmg.sort((a, b) => a - b);
+  const rank = Object.keys(pl).map(k => pl[k]).sort((a, b) => b.c - a.c || a.t - b.t); // 同分先達成的排前面
+  rank.forEach((q, i) => { q.k = i && rank[i - 1].c === q.c ? rank[i - 1].k : i + 1; });
+  return { used, runs, lastHit, med: dmg.length ? dmg[dmg.length >> 1] : 0, pl, rank };
+}
+function weekRow_(week) {
+  const sh = ssSheet_('world_weeks'), n = sh ? sh.getLastRow() : 0;
+  if (n < 2) return null;
+  const v = sh.getRange(2, 1, n - 1, WWH.length).getValues();
+  for (let i = v.length - 1; i >= 0; i--) if (Number(v[i][0]) === week) return { row: i + 2, boss: String(v[i][1]), max: Math.max(1, Number(v[i][2]) || WORLD_HP) };
+  return null;
+}
+/* 新的一週要多少血：前兩週平均場次 × 單場中位傷害 × 0.8；提早打倒的話，照打完的速度推算整週 */
+function nextHp_(mon) {
+  const prev = [1, 2].map(k => { const w = dayYmd_(mon - 7 * k), r = weekRow_(w); return r ? { r, s: worldSum_(w), at: mon - 7 * k } : null; }).filter(x => x);
+  if (!prev.length) return WORLD_HP;
+  const last = prev[0].r.max, est = prev.map(x => {
+    const span = x.s.used >= x.r.max ? Math.max(0.15, Math.min(1, (x.s.lastHit - dayMs_(x.at)) / (7 * 864e5))) : 1;
+    return x.s.runs * x.s.med * 0.8 / span;
+  }), avg = est.reduce((a, b) => a + b, 0) / est.length;
+  return Math.max(5000, Math.round(Math.max(last * 0.75, Math.min(last * 1.25, avg)) / 1000) * 1000);
+}
+function week_(mon) { // 只讀；還沒有人開局的週先算給玩家看
+  const id = dayYmd_(mon), r = weekRow_(id);
+  return { id, mon, row: r ? r.row : 0, boss: r ? r.boss : WORLD_BOSS[Math.floor(mon / 7) % WORLD_BOSS.length], max: r ? r.max : nextHp_(mon), end: dayMs_(mon + 7) };
+}
+// 血量階段：75% 以上 0、50% 以上 1、25% 以上 2、其餘 3
+const phase_ = (hp, max) => hp >= max * 0.75 ? 0 : hp >= max * 0.5 ? 1 : hp >= max * 0.25 ? 2 : 3;
+const usedToday_ = (rows, id, day) => rows.filter(v => Number(v[W_.day]) === day && pidOf_(v[W_.player_id]) === id).length;
+function rewards_(w, sum, id) { // 這位玩家在這一週達成哪些
+  const q = sum.pl[id]; if (!q) return [];
+  return ['join'].concat(sum.used >= w.max ? ['win'] : [], q.c >= w.max * WORLD_TOP ? ['top'] : []);
+}
+function worldStatus_(me) {
+  const day = taipeiDay_(), mon = monday_(day), w = week_(mon), sum = worldSum_(w.id), hp = Math.max(0, w.max - sum.used), q = sum.pl[me];
+  const claimed = {}, cs = ssSheet_('world_claims');
+  if (me && cs && cs.getLastRow() > 1) cs.getDataRange().getValues().slice(1).forEach(v => { if (pidOf_(v[1]) === me) claimed[v[0] + '|' + v[2]] = 1; });
+  const claimable = [], got = [];
+  let prev = null;
+  if (me) for (const m of [mon, mon - 7]) {
+    const x = m === mon ? w : week_(m), s = m === mon ? sum : worldSum_(x.id);
+    if (m !== mon && x.row) prev = { weekId: x.id, bossId: x.boss, defeated: s.used >= x.max };
+    rewards_(x, s, me).forEach(r => (claimed[x.id + '|' + r] ? got : claimable).push({ weekId: x.id, rewardId: r, bossId: x.boss }));
+  }
+  return {
+    ok: true, feature: 'world', rulesVersion: WORLD_RULES, serverNow: Date.now(), weekId: w.id, bossId: w.boss, hp, maxHp: w.max, endAt: w.end, defeated: hp <= 0, topAt: Math.ceil(w.max * WORLD_TOP), players: sum.rank.length,
+    left: me ? Math.max(0, WORLD_DAILY - usedToday_(rowsFrom_(ssSheet_('world_runs'), w.id).v, me, dayYmd_(day))) : WORLD_DAILY,
+    mine: q ? { credited: q.c, damage: q.d, runs: q.r, rank: q.k } : { credited: 0, damage: 0, runs: 0, rank: 0 }, claimable, got, prev
+  };
+}
+function worldBoard_(week, me) {
+  const sum = worldSum_(week || dayYmd_(monday_(taipeiDay_()))), q = sum.pl[me];
+  return { ok: true, total: sum.rank.length, myRank: q ? q.k : 0, updatedAt: Date.now(),
+    rows: sum.rank.slice(0, 30).map(r => ({ rank: r.k, name: clean_(pidOf_(r.n), 16), s: r.c, me: !!me && r.id === me })) };
+}
+const RID = /^[\w-]{6,40}$/;
+function world_(b) {
+  const id = clean_(b.id, 40);
+  if (!id) return wErr_('INVALID_RUN');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(6000)) return wErr_('BUSY', { retryAfterMs: 3000 });
+  try {
+    return b.a === 'worldStart' ? worldStart_(b, id) : b.a === 'worldFinish' ? worldFinish_(b, id) : worldClaim_(b, id);
+  } finally {
+    SpreadsheetApp.flush(); // 放開鎖之前先寫完，下一個人才讀得到
+    lock.releaseLock();
+  }
+}
+const runOut_ = (v, left) => ({ ok: true, runId: v[W_.run_id], weekId: Number(v[W_.week]), startAt: Number(v[W_.start_at]), expiresAt: Number(v[W_.expires_at]), phase: Number(v[W_.phase]), left, rulesVersion: WORLD_RULES, serverNow: Date.now() });
+function worldStart_(b, id) {
+  if (!RID.test(String(b.requestId || ''))) return wErr_('INVALID_RUN');
+  const now = Date.now(), day = taipeiDay_(), today = dayYmd_(day), w = week_(monday_(day)), sh = sheetOf_('world_runs', WR), cur = rowsFrom_(sh, dayYmd_(monday_(day) - 7)).v;
+  const mine = cur.filter(v => pidOf_(v[W_.player_id]) === id), used = usedToday_(mine, id, today), left = WORLD_DAILY - used;
+  const sum = worldSum_(w.id), hp = Math.max(0, w.max - sum.used);
+  const same = mine.find(v => v[W_.request_id] === b.requestId);
+  if (same) return Object.assign(runOut_(same, Math.max(0, left)), { hp, maxHp: w.max, bossId: w.boss, seed: Number(same[W_.week]) });
+  if (Number(b.weekId) !== w.id) return wErr_('WEEK_CHANGED', { weekId: w.id });
+  if (hp <= 0) return wErr_('DEFEATED');
+  const open = mine.find(v => v[W_.status] === 'started' && now < Number(v[W_.start_at]) + WORLD_MS);
+  if (open) return wErr_('IN_RUN', { retryAfterMs: Number(open[W_.start_at]) + WORLD_MS - now });
+  if (left <= 0) return wErr_('NO_TICKETS');
+  if (sh.getLastRow() > 100000) return wErr_('BUSY', { retryAfterMs: 60000 });
+  if (!w.row) sheetOf_('world_weeks', WWH).appendRow([w.id, w.boss, w.max, w.max, new Date(dayMs_(w.mon)), new Date(w.end), WORLD_RULES, new Date()]);
+  const v = WR.map(() => '');
+  v[W_.run_id] = 'w' + now.toString(36) + Math.random().toString(36).slice(2, 10); v[W_.request_id] = b.requestId; v[W_.week] = w.id; v[W_.day] = today;
+  v[W_.player_id] = safe_(id, 40); v[W_.name] = safe_(b.name, 16) || '匿名'; v[W_.start_at] = now; v[W_.expires_at] = now + WORLD_MS + WORLD_LATE; v[W_.phase] = phase_(hp, w.max); v[W_.status] = 'started';
+  sh.appendRow(v); // 登記成功才算用掉一次
+  return Object.assign(runOut_(v, left - 1), { hp, maxHp: w.max, bossId: w.boss, seed: w.id });
+}
+function badWorld_(b, run) {
+  const el = b.elapsedMs, h = b.hitCount, d = b.damage;
+  if (!whole_(el, 0, WORLD_MS) || !whole_(h, 0, 700) || !whole_(d, 0, WORLD_CAP) || d % 5) return true;
+  if (!whole_(b.perfectCount, 0, h) || !whole_(b.counterCount, 0, 20)) return true;
+  if (h > el / 1000 * 12 + 8) return true;                                     // 打得比手快太多
+  if (d < h * 10 || d > h * 25 + b.counterCount * 30) return true;             // 傷害和命中數對不起來
+  return Date.now() - Number(run[W_.start_at]) < el - 3000;                    // 時間還沒到就說打完了
+}
+function worldFinish_(b, id) {
+  const sh = ssSheet_('world_runs'), from = rowsFrom_(sh, dayYmd_(monday_(taipeiDay_()) - 7)), i = from.v.findIndex(v => v[W_.run_id] === b.runId), v = from.v[i];
+  if (!v || pidOf_(v[W_.player_id]) !== id) return wErr_('INVALID_RUN');
+  const week = Number(v[W_.week]), r = weekRow_(week), max = r ? r.max : WORLD_HP;
+  const done = (sum, again) => ({ ok: true, accepted: true, damage: Number(v[W_.damage]), credited: Number(v[W_.credited]), hp: Math.max(0, max - sum.used), maxHp: max, defeated: sum.used >= max, weekId: week,
+    mine: { credited: sum.pl[id].c, damage: sum.pl[id].d, runs: sum.pl[id].r, rank: sum.pl[id].k }, receiptId: v[W_.receipt], again: !!again, serverNow: Date.now() });
+  if (v[W_.status] === 'done') return done(worldSum_(week), true); // 已經收過：回原本那張回執，跨週也一樣
+  if (Date.now() > Number(v[W_.expires_at])) return wErr_('EXPIRED');
+  if (badWorld_(b, v)) return wErr_('INVALID_RESULT');
+  const left = Math.max(0, max - worldSum_(week).used), now = Date.now(); // 血量每次都從帳本重算，不信快取
+  v[W_.status] = 'done'; v[W_.damage] = b.damage; v[W_.credited] = Math.min(b.damage, left); v[W_.hits] = b.hitCount; v[W_.perfect] = b.perfectCount; v[W_.counter] = b.counterCount;
+  v[W_.elapsed_ms] = b.elapsedMs; v[W_.receipt] = 'f' + String(b.runId).slice(1); v[W_.finished_at] = now; if (b.name) v[W_.name] = safe_(b.name, 16) || v[W_.name];
+  v[W_.player_id] = safe_(id, 40);
+  sh.getRange(from.at + i, 1, 1, WR.length).setValues([v]); // 一次寫完整列，要嘛成功要嘛沒有
+  const sum = worldSum_(week);
+  try { worldCache_(week, r, sum, id); } catch (e) {}       // 給人看的快取，失敗不影響結果
+  return done(sum);
+}
+function worldCache_(week, r, sum, id) {
+  if (r) { const s = ssSheet_('world_weeks'); s.getRange(r.row, 4).setValue(Math.max(0, r.max - sum.used)); s.getRange(r.row, 8).setValue(new Date()); }
+  const sh = sheetOf_('world_totals', WTH), q = sum.pl[id], n = sh.getLastRow(), rec = [week, safe_(id, 40), safe_(pidOf_(q.n), 16), q.c, q.r, new Date()];
+  const k = n > 1 ? sh.getRange(2, 1, n - 1, 2).getValues().findIndex(v => Number(v[0]) === week && pidOf_(v[1]) === id) : -1;
+  if (k < 0) sh.appendRow(rec); else sh.getRange(k + 2, 1, 1, WTH.length).setValues([rec]);
+}
+function worldClaim_(b, id) {
+  const mon = monday_(taipeiDay_()), m = [mon, mon - 7].find(x => dayYmd_(x) === Number(b.weekId)); // 上週的留七天
+  if (m === undefined || ['join', 'win', 'top'].indexOf(b.rewardId) < 0) return wErr_('NOT_ELIGIBLE');
+  const w = week_(m), sh = sheetOf_('world_claims', WCH), out = (rec, at, old) => ({ ok: true, receiptId: rec, weekId: w.id, reward: b.rewardId, bossId: w.boss, claimedAt: Number(at), alreadyClaimed: old });
+  const old = sh.getDataRange().getValues().slice(1).find(v => Number(v[0]) === w.id && pidOf_(v[1]) === id && v[2] === b.rewardId);
+  if (old) return out(old[3], old[4], true);
+  if (rewards_(w, worldSum_(w.id), id).indexOf(b.rewardId) < 0) return wErr_('NOT_ELIGIBLE');
+  const now = Date.now(), rec = 'c' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+  sh.appendRow([w.id, safe_(id, 40), b.rewardId, rec, now]);
+  return out(rec, now, false);
 }
 
 /* ---------- 意見回饋 ---------- */

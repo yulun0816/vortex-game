@@ -33,6 +33,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #board .tabs button{font-size:14px;padding:0 8px}
 #racePick button{background:#30204d;color:#ffe393;border-radius:16px}
 #racePick button small{color:#fff}
+.hBtns .wban{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 8px;align-items:center;min-height:50px;padding:3px 12px 3px 6px;text-align:left;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(90deg,#7a1f52,#43206f);border:2px solid #ffcf6b}
+.wban img{width:42px;height:42px;object-fit:contain;grid-row:1/3}.wban .hpb{height:7px}.hpb{display:block;height:14px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden}.hpb i{display:block;height:100%;background:linear-gradient(90deg,#ff6a4a,#ffcf5a);border-radius:9px}
+.wban small{display:inline!important;color:#ffe6b8;margin-left:4px}
+#wTop{background:#241a42;color:#fff;border-radius:20px;padding:10px 14px 14px;text-align:center}#wTop img{width:132px;height:132px;object-fit:contain;display:block;margin:0 auto}#wTop img.dead{filter:grayscale(.8) brightness(.8)}#wTop b{font-size:18px}#wTop p{color:#e8dcff;margin:6px 0 0}
+#wRew .cug button{min-width:64px}
 canvas.revc{width:100%;height:auto;aspect-ratio:5/3;touch-action:auto;cursor:default;border-radius:16px;margin-top:8px}
 #shelf{margin:10px 0;text-align:left}#shelf summary{cursor:pointer;font-weight:800}
 #windResult:not(:empty){display:flex;align-items:center;text-align:left;gap:10px;line-height:1.55;background:#241943;border:1px solid #665590;border-radius:17px;padding:9px;margin-top:10px;color:#fff;font-size:13px}
@@ -229,7 +234,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 <div class="stage">
   <div class="dlgw" id="dlgw"><button class="dlgSkip" id="dlgSkip">跳過劇情</button><div class="dlg"><img id="dlgP" alt=""><div class="bx"><b id="dlgN"></b><p id="dlgT"></p><small>點一下繼續 ▸</small></div></div></div>
   <canvas id="cv" aria-label="遊戲畫面：手指畫圈颳起龍捲風，放開把天燈甩出去"></canvas>
-  <div class="hud"><div><small>分數</small><b id="sc">0</b></div><div class="t"><small id="wv">第 1 關</small><b id="tm">60</b></div><div class="r"><small id="bl">最高</small><b id="bs">0</b></div></div>
+  <div class="hud"><div><small id="slb">分數</small><b id="sc">0</b></div><div class="t"><small id="wv">第 1 關</small><b id="tm">60</b></div><div class="r"><small id="bl">最高</small><b id="bs">0</b></div></div>
   <div class="fuq" id="fuq"></div>
   <div class="vsbar" id="vsbar"></div>
   <button class="pbtn" id="pauseBtn" aria-label="暫停" style="display:none"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1h4v16H2zM10 1h4v16h-4z" fill="currentColor"/></svg></button>
@@ -248,6 +253,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
     <div class="hBtns">
       <button class="main" id="goTut" style="display:none">跟小風學畫圈<small>大約 1 分鐘</small></button>
       <button class="main" id="goRace"><span id="raceT">極速挑戰 · 60 秒</span><small id="raceI"></small></button>
+      <button class="wban" id="goWorld" style="display:none"></button>
       <div class="two"><button class="card2" id="goDaily">每日挑戰<small id="dInfo"></small></button><button class="card2" id="goStory"><span id="stT0">故事模式</span><small id="stInfo"></small></button></div>
       <div class="two" id="hMore"><button class="thin" id="goFree">自由玩</button><button class="thin" id="goVs">好友對戰</button></div>
       <button class="skip" id="goSkip" style="display:none">略過教學，直接玩 ▸</button>
@@ -281,6 +287,17 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
     <div class="ach" id="culist"></div>
     <p>每玩一局都有福氣，走越遠、打倒越多燈籠王拿越多。<br>修行在每日挑戰、自由玩和故事都有效；只有好友對戰不套用，大家公平比。</p>
     <div class="row"><button class="sec" id="cuX" data-close>關閉</button></div>
+  </div></div>
+
+  <div class="ov" id="worldv"><div class="card">
+    <h2>每週世界王</h2>
+    <div id="wTop"></div>
+    <p id="wTip"></p>
+    <div class="row"><button class="pri" id="wGo">出戰</button><button class="sec" id="wPrac">練習一場</button></div>
+    <p id="wMsg" role="status" style="font-weight:700"></p>
+    <div id="wRew"></div>
+    <div class="list" id="wList"></div>
+    <div class="row"><button class="sec" data-close>返回</button></div>
   </div></div>
 
   <div class="ov" id="budv"><div class="card">
@@ -350,7 +367,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
     <p id="netS" role="status" style="font-weight:700;margin:4px 0"></p>
     <div class="row" style="margin-top:4px"><button class="sec" id="netR" style="display:none">點此重試</button></div>
     <p id="why" style="color:var(--ink);font-weight:700"></p>
-    <div class="stats"><div><b id="s1">0</b>點亮燈籠</div><div><b id="s2">0</b>一甩吸入</div><div><b id="s3">0</b><span id="stat3">到達關數</span></div></div>
+    <div class="stats"><div><b id="s1">0</b><span id="stat1">點亮燈籠</span></div><div><b id="s2">0</b>一甩吸入</div><div><b id="s3">0</b><span id="stat3">到達關數</span></div></div>
     <div class="goals" id="goals"></div>
     <div class="list" id="vsres" style="margin-top:10px"></div>
     <div class="row"><button class="pri" id="again">再颳一次</button><button class="sec" id="home">回主選單</button></div>
@@ -911,7 +928,7 @@ addEventListener('online',sqRetry);
 function sqPaint(){
   const p=$('netS'),b=$('netR');if(mode!=='over'||!S)return;
   const n=S.nk?NET[S.nk]:null,race=!!S.fast,bn=race?'極速榜':'排行榜';let t=S.netMsg||'';
-  if(n)t=n.st==='send'?`正在更新${bn}…`:n.st==='wait'?'連線不太順，等一下自動再送':n.st==='off'?'目前沒有網路，分數先留著，連上後會自動再送':
+  if(n&&n.txt)t=n.txt;else if(n)t=n.st==='send'?`正在更新${bn}…`:n.st==='wait'?'連線不太順，等一下自動再送':n.st==='off'?'目前沒有網路，分數先留著，連上後會自動再送':
     n.st==='fail'?'尚未上榜，分數先留著':n.st==='none'?'本局只計個人紀錄':n.st==='bad'?'這局的成績沒有通過檢查，只計個人紀錄':
     (n.rank?`今日第 ${n.rank} 名`+(n.total?`（共 ${n.total} 人）`:''):'已更新今日最佳')+(n.best>S.score?`　今日最佳 ${n.best} 分`:'');
   p.textContent=t;b.style.display=n&&(n.st==='fail'||n.st==='off'||n.st==='wait')?'':'none'
@@ -968,7 +985,7 @@ const ST={lobby:'等待中',play:'對戰中',done:'完成'};
 const pn=p=>p.me?'你':(p.n||'匿名');
 function vsRender(){if(!VS)return;$('vsList').innerHTML=VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span><b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>'}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
-function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv'].forEach(i=>$(i).classList.remove('on'));mode='count';
+function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
   VS.t=setTimeout(()=>{clearInterval(VS.ci);cd.textContent='颳！';setTimeout(()=>cd.classList.remove('on'),500);begin('vs')},Math.max(0,VS.go-sNow()))}
 function vsBar(){if(!VS||!S||!S.vs||mode!=='play'){$('vsbar').innerHTML='';return}
@@ -1005,7 +1022,7 @@ const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
 function skUI(){grUI()}
 function skList(){$('sklist').innerHTML=Object.keys(TIER).map(k=>[k,ACT[k]]).map(([k,v])=>{const o=open(k),L0=LOCK[k],lv=skLv(k),x=SKX[k]||0,base=LVX[lv-1],hi=lv<SKM?LVX[lv]:LVX[lv-1]+1,pct=Math.min(100,(x-base)/(hi-base)*100);
   return`<div class="${o?'':'lock'}"><span><b>${v.n}</b> <small class="tier t-${TIER[k]}" style="display:inline">${TIER[k]}</small>${o?` <small class="ok" style="display:inline;margin-right:6px">${lvName(k)}</small>`:''}<small>${v.d}${o?'':`<br>解鎖：${L0.t}${L0.prog?`（${L0.prog()}）`:''}`}</small>${o?`<div class="bar"><i style="width:${pct}%"></i></div>${lv>5?`<small>現在：${lvText(k,lv)}</small>`:''}<small>${lv<SKM?`經驗 ${x}/${hi}・下一級：${lvText(k,lv+1)}`:'已經滿級'}</small>${lv>=5?`<div class="spec"><small>專精路線（可隨時切換）</small><button data-sp="${k}:a" class="${SPEC[k]==='a'?'cur':''}">充能：風能量 +20%</button><button data-sp="${k}:b" class="${SPEC[k]==='b'?'cur':''}">爆發：放完 4 秒分數 ×1.5</button></div>`:'<small>Lv5 可以選專精路線</small>'}`:''}</span>${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
-function startMenu(){skUI();$('fuq').style.display='none';if(typeof logBadge==='function')logBadge();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';endStroke();S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
+function startMenu(){skUI();$('fuq').style.display='none';if(typeof logBadge==='function')logBadge();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';endStroke();S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
   homeUI();$('bl').textContent='最高';$('bs').textContent=store.get('vortex_best',0);$('sc').textContent=0;$('tm').textContent=60;$('wv').textContent='第 1 關'}
 /* ---------- 首頁 ----------
    最大的按鈕只有一顆：新手學畫圈、收到挑戰就超越好友，其他人直接極速。 */
@@ -1028,7 +1045,7 @@ function homeUI(){
   $('stT0').textContent=at?'故事續玩':'故事模式';$('stInfo').textContent=at?`${at.c+1}-${at.i+1} ${STORY[at.c].st[at.i].n}`:'把燈籠一盞盞點回來';
   $('goMore').innerHTML='更多'+(store.get('vortex_seenver','')!==CUR&&!first?'<span class="dot"></span>':'')+(DM.done.length<3&&!first?`<small>任務 ${DM.done.length}/3</small>`:'');
   $('themeTag').textContent=THM.n.replace('主題：','・');
-  $('start').classList.toggle('still',reduced());$('start').scrollTop=0;sndUI();
+  $('start').classList.toggle('still',reduced());$('start').scrollTop=0;sndUI();worldPaint();if(!first)worldLoad();
   windSet('me',INV?'有人下戰帖，追上去！':budNew().length?'有燈籠王想跟你回家！去「變強」看看':first?'嗨，我是小風！畫個圈給我看看？':!b?'今天的每日挑戰還沒玩喔！':'今天想颳多大的風？')
 }
 /* 小風：慢慢漂浮、每 4～7 秒眨眼，點一下換表情說句話。省電或減少動態時不動，但還是會回話 */
@@ -1074,8 +1091,10 @@ const BRAVO=[[5,'漂亮'],[8,'好手感'],[12,'太神了'],[16,'完美一擊'],[
 let ticket=null,fastLoad=0;
 function titleShelf(){
   const have=store.get('vortex_titles',[]),list=TITLES.slice().reverse();
-  $('shelf').innerHTML='<summary>小風稱號　'+list.filter(t=>have.includes(t.n)).length+' / '+list.length+'</summary><div class="chips">'+list.map(t=>have.includes(t.n)?'<span class="syn">★ '+t.n+'</span>':'<span>'+t.h+'</span>').join('')+'</div>'
+  $('shelf').innerHTML='<summary>小風稱號　'+list.filter(t=>have.includes(t.n)).length+' / '+list.length+'</summary><div class="chips">'+list.map(t=>have.includes(t.n)?'<span class="syn">★ '+t.n+'</span>':'<span>'+t.h+'</span>').join('')+'</div>'+wShelf()
 }
+function wShelf(){const q=store.get('vortex_wbadge',{}),a=q&&typeof q==='object'&&!Array.isArray(q)?Object.keys(q).filter(w=>/^\d{8}$/.test(w)&&q[w]).sort().reverse():[];
+  return a.length?'<p style="margin:10px 0 4px"><b>世界王收藏</b></p><div class="chips">'+a.flatMap(w=>['win','top','join'].filter(r=>q[w][r]).map(r=>`<span class="syn">${r==='win'?'★ ':''}${esc(wTitle(+w,r,q[w].b))}</span>`)).join('')+'</div>':''}
 function raceMenu(invite=null){
   mode='start';endStroke();S=null;
   ticket={day:invite?.day||today(),goal:invite?.goal||0};
@@ -1124,7 +1143,7 @@ function raceClock(now){
   if(elapsed>=60){$('tm').textContent='0';end();return}
   const left=Math.ceil(S.time);if(left<=3&&r.cd!==left){r.cd=left;tone(660+(3-left)*110,.12,'square',.06)}
   const p=Math.floor(elapsed/10);
-  if(p<=r.phase)return;
+  if(r.world||p<=r.phase)return;
   // 剛過換場時間：等最後一甩落定。切到背景回來（畫面停超過一秒）就直接到當下的階段
   if(p===r.phase+1&&elapsed-p*10<RACE_GRACE&&gap<1000&&(S.F.length||S.pend>0)){r.settle=true;return}
   raceNext(p)
@@ -1150,12 +1169,154 @@ function raceFire(){
   r.fire=h;fling();r.fire=null;
   if(down)[V,vx0,S.fused,S.turn]=now // 玩家已經在畫下一圈了，還給他
 }
+/* ---------- 每週世界王 ----------
+   戰鬥沿用極速的純規則骨架（S.fast：不停表、不補秒、固定技能），用 S.fast.world 區分。
+   伺服器確認可以開局才開始倒數。手機只負責算自己的傷害，共同血量在結算時由伺服器扣。
+   vortex_world 只屬於這台裝置：打到一半的那場、還沒送出的結果。徽章在 vortex_wbadge，會跟著雲端走。 */
+const WKEY='vortex_world',WMS=60000,WDMG={hit:10,pf:5,fu:5,br:5,cnt:30,cap:8};
+const WPH=[['正常','金圈亮起時完美放手，可以反擊'],['召喚雷雲','雷雲會吃掉天燈，劃一下就散'],['紅光震盪','看到紅光先放手，不然天燈會被震散'],['暴走','攻擊變快，金圈也更常出現']];
+const wPhase=(h,m)=>h>=m*.75?0:h>=m*.5?1:h>=m*.25?2:3,wName=id=>BKN[id]||'燈籠王',wDay=w=>`${Math.floor(w/100)%100}/${w%100}`;
+let WS=null,wsAt2=0,wsOff=false,wOfs=0,wTimer=0,wBusy=false,wReq='',WQ=(()=>{const q=store.get(WKEY,null);return q&&q.id===PID&&typeof q==='object'?{id:PID,run:q.run&&typeof q.run.runId==='string'?q.run:null,fin:Array.isArray(q.fin)?q.fin.filter(f=>f&&typeof f.runId==='string').slice(-6):[]}:{id:PID,run:null,fin:[]}})();
+const wSave=()=>store.set(WKEY,WQ),wNow=()=>Date.now()+wOfs;
+function worldBegin(run){WRUN=run;begin('world')}
+let WRUN=null;
+function worldStart(){
+  const u=WRUN,gone=u.prac?0:Math.max(0,Math.min(WMS-1,Date.now()-u.at));
+  S.fast={world:u,start:performance.now()-gone,now:0,hold:null,settle:false,phase:-2,dmg:num(u.d),hits:num(u.h),pfh:num(u.p),cnt:num(u.c),sv:0,red:7,last:-9};
+  S.kin=[];S.mods=[];S.mx=[];S.sway={a:46,sp:.7,ph:0};S.fm=null;S.en=.5;S.wave=1;S.wind.wait=2;S.bossT=1e9;S.drop=.62;S.score=S.fast.dmg;
+  const hp=Math.max(1,u.hp);
+  S.tg=[{k:'boss',bt:u.boss,bx:200,by:128,r:52,hp:Math.max(1,hp-S.fast.dmg),hp0:hp,mhp:Math.max(hp,u.max),lit:0,glow:0,rage:true,pulse:5}];preBoss(u.boss);
+  $('wv').textContent=(u.prac?'練習・':'世界王・')+WPH[u.phase][0];
+  windNote(S.wind,WPH[u.phase][1]);raceClock(performance.now())
+}
+/* 王的招式：開局時的血量決定階段，中途不換。兩次干擾至少隔 3 秒 */
+function worldTick(dt){
+  const r=S.fast,ph=r.world.phase,b=S.tg[0];if(!b)return;const t=60-S.time,ok=()=>t-r.last>=3;
+  S.score=r.dmg;b.hp=Math.max(1,b.hp0-r.dmg);if(r.hs!==r.dmg){r.hs=r.dmg;$('bs').textContent=Math.max(0,b.hp0-r.dmg)}
+  if(!r.world.prac&&t-r.sv>2){r.sv=t;worldKeep()}
+  if(b.stun>0){b.stun-=dt;return}
+  b.pulse-=dt;
+  if(b.pulse<=0){
+    b.pulse=[7,6.5,6,4.8][ph];burst(b.x,b.y,'#ff7954',14);
+    if(ph>=1&&ok()&&!r.warn&&S.cl.filter(c=>!(c.off>0)).length<3){r.last=t;S.cl.push({x:b.x,y:230+RW()*70,s:(b.x>200?-1:1)*(70+RW()*50)});noise(.3,400,1500,.1)}
+  }
+  if(ph<2)return;
+  r.red-=dt;if(r.red<=1.2&&!r.warn){if(!ok()&&r.red>0){r.red=1.3;return}r.warn=1;tone(196,.35,'sawtooth',.07);windNote(S.wind,'紅光！先放手')}
+  if(r.red<=0){r.red=ph===3?6:8;r.warn=0;r.last=t;parts.push({ring:1,x:b.x,y:b.y,vx:0,vy:0,l:.7,c:'#ff6a6a',r0:b.r});noise(.4,90,500,.2);shake=reduced()?0:8;
+    for(const l of S.L)if(!l.held)l.vx+=(l.x<200?-1:1)*(V.s>.12?320:120);
+    if(V.s>.12){V.s=0;V.heat=0;V.cool=.6;pts=[];S.fused=false;S.turn=null;texts.push({x:V.x,y:V.y-60,s:'被震散了！',l:1,c:'#ff9a9a',big:1})}}
+}
+function worldHit(t,f){
+  const r=S.fast,q=f.grp;t.glow=.5;burst(f.x,f.y,'#ffb37a',8);
+  q.wn=(q.wn||0)+1;if(q.wn>WDMG.cap)return'block';// 一甩最多認列八盞
+  const d=WDMG.hit+(q.precise?WDMG.pf:0)+(q.fusion?WDMG.fu:0)+(t.stun>0?WDMG.br:0);
+  r.dmg+=d;r.hits++;if(q.precise)r.pfh++;S.lit++;S.recordLit=Math.max(S.recordLit||0,q.wn);S.en=Math.min(1,S.en+.03);
+  tone(180+q.wn*30,.08,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+d,l:.5,c:t.stun>0?'#87ffdd':'#fff3d0'});return'block'
+}
+function worldCounter(){const r=S.fast;if(r.cnt>=20)return;r.cnt++;r.dmg+=WDMG.cnt;S.tg[0].pulse=[7,6.5,6,4.8][r.world.phase];texts.push({x:S.tg[0].x,y:S.tg[0].y+80,s:'反擊 +30',l:1.2,c:'#87ffdd',big:1})}
+/* 每兩秒、切出畫面時記一次，重新整理還接得回同一場 */
+function worldKeep(){const r=S&&S.fast;if(!r||!r.world||r.world.prac||mode!=='play')return;WQ.run={...r.world,d:r.dmg,h:r.hits,p:r.pfh,c:r.cnt,el:Math.min(WMS,Math.round(performance.now()-r.start))};wSave()}
+addEventListener('pagehide',()=>worldKeep());
+const wFin=(u,d,h,p,c,el)=>({runId:u.runId,weekId:u.weekId,damage:d,hitCount:h,perfectCount:p,counterCount:c,elapsedMs:el,exp:u.exp,tr:0,at:0});
+function worldEnd(){
+  const r=S.fast,u=r.world,el=Math.max(0,Math.min(WMS,Math.round(r.now-r.start)));S.score=r.dmg;
+  $('ot').textContent=u.prac?'練習結束':'出戰結束！';$('of').textContent=fmt(r.dmg);$('om').textContent=u.prac?'練習不計入傷害':`你對${wName(u.boss)}造成的傷害`;
+  $('why').textContent=r.cnt?'':'金圈亮起時完美放手，反擊一次多 30';
+  $('s1').textContent=r.hits;$('s2').textContent=S.maxFling+' 盞';$('s3').textContent=r.cnt;$('stat1').textContent='命中';$('stat3').textContent='反擊成功';
+  $('goals').innerHTML=`<div>完美命中 <b>${r.pfh}</b> 盞　最高連續完美 <b>${S.wind.best}</b> 次</div>`;
+  $('vsres').replaceChildren();$('build').replaceChildren();$('mkCard').style.display='none';$('again').textContent='回世界王';$('share').textContent='複製戰績';
+  show('over');$('over').scrollTop=0;
+  if(u.prac)S.netMsg='';
+  else{WQ.run=null;WQ.fin.push(wFin(u,r.dmg,r.hits,r.pfh,r.cnt,el));wSave();S.nk='w|'+u.runId;NET[S.nk]={st:'send',txt:'正在把傷害送給大家…'};wSend()}
+  sqPaint();statSend('end')
+}
+/* 送出結果：同一個 runId 送幾次都只算一次，所以逾時就直接再送 */
+async function wSend(){
+  clearTimeout(wTimer);if(wBusy||!API_URL||NOSAVE||wsOff)return;
+  const now=Date.now(),e=WQ.fin.find(f=>f.tr<4&&f.at<=now);
+  if(!e){const w=WQ.fin.filter(f=>f.tr<4);if(w.length)wTimer=setTimeout(wSend,Math.max(100,Math.min(...w.map(f=>f.at))-now));return}
+  const k='w|'+e.runId,drop=()=>{WQ.fin=WQ.fin.filter(f=>f!==e);wSave()};
+  if(navigator.onLine===false){e.tr=4;NET[k]={st:'off',txt:'目前沒有網路，連上後會自動送出（結束後 2 分鐘內有效）'};sqPaint();return}
+  wBusy=true;const r=await wPost({a:'worldFinish',runId:e.runId,damage:e.damage,hitCount:e.hitCount,perfectCount:e.perfectCount,counterCount:e.counterCount,elapsedMs:e.elapsedMs});wBusy=false;
+  if(r&&r.ok){drop();NET[k]={st:'ok',txt:`認列 ${fmt(r.credited)} 傷害　`+(r.defeated?'王已經被打倒了！':`王還剩 ${fmt(r.hp)}`)+(r.mine?.rank?`　貢獻第 ${num(r.mine.rank)} 名`:'')};wsAt2=0}
+  else if(r&&['EXPIRED','INVALID_RUN','INVALID_RESULT'].includes(r.code)){drop();NET[k]={st:'bad',txt:r.code==='EXPIRED'?'超過補送時間，這場沒有計入':'這場的結果沒有通過檢查，沒有計入'}}
+  else if(r&&r.error==='unknown action'){drop();wsOff=true;NET[k]={st:'none',txt:'世界王暫停開放，這場沒有計入'}}
+  else{const w=Math.max(QW.wait[e.tr]||0,num(r&&r.retryAfterMs));e.tr++;e.at=Date.now()+w;NET[k]=e.tr>=4?{st:'fail',txt:'還沒送出，傷害先留著'}:{st:'wait',txt:'連線不太順，等一下自動再送'}}
+  sqPaint();wSend()
+}
+const wRetry=()=>{for(const f of WQ.fin){f.tr=0;f.at=0;NET['w|'+f.runId]={st:'send',txt:'正在把傷害送給大家…'}}sqPaint();wSend()};
+addEventListener('online',wRetry);
+async function wPost(b){const c=new AbortController(),t=setTimeout(()=>c.abort(),QW.abort);try{return await(await fetch(API_URL,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,id:PID,name:NAME||'匿名',clientVersion:CUR})})).json()}catch(e){return null}finally{clearTimeout(t)}}
+/* 上次沒打完：還在 60 秒內可以接著打，超過就把記到的傷害送出去 */
+function worldPending(){const u=WQ.run;if(!u||(mode==='play'&&S?.fast?.world))return null;if(Date.now()-u.at<WMS-1500)return u;WQ.run=null;WQ.fin.push(wFin(u,num(u.d),num(u.h),num(u.p),num(u.c),num(u.el)));wSave();wSend();return null}
+/* 首頁和活動頁才讀；活動頁每 30 秒最多一次，切到背景就停 */
+async function worldLoad(force){
+  if(!API_URL||wsOff||(!force&&Date.now()-wsAt2<30000))return WS;
+  wsAt2=Date.now();const r=await apiGet({a:'worldStatus',me:PID,clientVersion:CUR}).catch(()=>null);
+  if(!r){WS=WS?{...WS,stale:1}:null;worldPaint();return WS}
+  if(r.feature!=='world'){wsOff=true;WS=null;worldPaint();return null}// 舊後端：入口不出現
+  wOfs=num(r.serverNow,9e15)-Date.now();WS=r;for(const x of Array.isArray(r.got)?r.got:[])wGot(x.weekId,x.rewardId,x.bossId);worldPaint();return r
+}
+const wOpen=()=>$('worldv').classList.contains('on');
+setInterval(()=>{if(!document.hidden&&wOpen())worldLoad()},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)worldKeep();else if(wOpen()||$('start').classList.contains('on'))worldLoad()});
+const wLeftT=()=>{const s=Math.max(0,Math.floor((num(WS.endAt,9e15)-wNow())/1000)),d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;return d?`${d} 天 ${h} 小時`:h?`${h} 小時 ${m} 分`:`${m} 分`};
+const WB={join:'參與徽章',win:'討伐稱號',top:'主力徽章'},wTitle=(w,r,b)=>r==='win'?`${wName(b)}討伐隊 ${wDay(w)}`:`${wDay(w)} 週 ${wName(b)}・${r==='top'?'主力':'參與'}`;
+function wGot(w,r,b){w=num(w,99999999);if(!w||!WB[r])return;const q=store.get('vortex_wbadge',{}),o=q&&typeof q==='object'&&!Array.isArray(q)?q:{};if(o[w]&&o[w][r])return;o[w]={...(o[w]||{}),b:BKN[b]?b:'king',[r]:1};store.set('vortex_wbadge',o)}
+function worldPaint(){
+  const first=!got.tut&&!store.get('vortex_tutseen',0),b=$('goWorld'),pend=worldPending(),on=WS&&!first;b.style.display=on?'':'none';
+  if(on){const n=(WS.claimable||[]).length,pc=Math.max(0,Math.min(100,WS.hp/WS.maxHp*100));
+    b.innerHTML=`<img src="art/boss_${BKN[WS.bossId]?WS.bossId:'king'}_${WS.defeated?'d':pc<50?'a':'n'}.webp" alt=""><span>${WS.defeated?'世界王被打倒了！':'世界王來襲'}<small>${pend?'還有一場沒打完':n?'有獎勵可以領':WS.defeated?'下週一換新的王':`今天還能打 ${num(WS.left,3)} 次`}</small>${n||pend?'<span class="dot"></span>':''}</span><span class="hpb"><i style="width:${pc}%"></i></span>`}
+  if(!wOpen())return;
+  const go=$('wGo'),pr=$('wPrac');pr.disabled=false;
+  if(!WS){$('wTop').innerHTML=`<img src="art/boss_king_n.webp" alt=""><b>${wsOff?'世界王還沒開放':'連不上，等一下再試'}</b>`;$('wTip').textContent='可以先練習，不計入傷害。';go.style.display='none';$('wRew').innerHTML='';$('wList').innerHTML='';return}
+  const ph=wPhase(WS.hp,WS.maxHp),pc=Math.max(0,Math.min(100,WS.hp/WS.maxHp*100)),m=WS.mine||{};
+  $('wTop').innerHTML=`<img class="${WS.defeated?'dead':''}" src="art/boss_${BKN[WS.bossId]?WS.bossId:'king'}_${WS.defeated?'d':pc<50?'a':'n'}.webp" alt=""><b>${wName(WS.bossId)}${WS.defeated?'　已被打倒':''}</b><span class="hpb" style="margin-top:8px"><i style="width:${pc}%"></i></span><p>剩 ${fmt(WS.hp)} / ${fmt(WS.maxHp)}　${WS.defeated?'新的王':'還有'} ${wLeftT()}${WS.defeated?'後登場':''}</p>`;
+  $('wTip').innerHTML=WS.defeated?'大家一起把他打倒了！這週打過的人都有討伐稱號。':`<b>${WPH[ph][0]}</b>：${WPH[ph][1]}。<br>每人每天 3 場、每場 60 秒，大家能力一樣。<b>開打就算一次</b>，中途離開也不退，離開畫面仍會計時。`;
+  go.style.display='';go.disabled=!!wGoing||(!pend&&(WS.defeated||!(WS.left>0)));go.textContent=wGoing?'準備中…':pend?`回到戰鬥（剩 ${Math.ceil((WMS-(Date.now()-pend.at))/1000)} 秒）`:WS.defeated?'本週已討伐':WS.left>0?`出戰（今天剩 ${num(WS.left,3)} 場）`:'今天打完了';
+  const cl=WS.claimable||[],all=store.get('vortex_wbadge',{}),mine=all&&all[WS.weekId]||{};
+  $('wRew').innerHTML=cl.map(c=>`<div class="cug"><span><b>${WB[c.rewardId]||''}</b><br>${esc(wTitle(num(c.weekId,99999999),c.rewardId,c.bossId))}</span><button data-w="${num(c.weekId,99999999)}:${WB[c.rewardId]?c.rewardId:''}">領取</button></div>`).join('')+
+    `<div class="chips"><span${mine.join?' class="syn"':''}>打一場：參與徽章</span><span${mine.win?' class="syn"':''}>打倒王：討伐稱號</span><span${mine.top?' class="syn"':''}>貢獻 ${fmt(WS.topAt)}：主力徽章</span></div>`;
+  if(m.runs)$('wMsg').dataset.d=`你這週貢獻 ${fmt(m.credited)}，第 ${num(m.rank)} 名（${num(WS.players)} 人參戰）`;else $('wMsg').dataset.d='';
+  if(!$('wMsg').dataset.e)$('wMsg').textContent=$('wMsg').dataset.d
+}
+async function worldBoard(){if(!API_URL||wsOff)return;const b=await apiGet({a:'worldBoard',me:PID,weekId:WS?WS.weekId:0}).catch(()=>null);if(!wOpen()||!b||!Array.isArray(b.rows))return;
+  $('wList').innerHTML=b.rows.map(r=>`<div class="${r.me===true?'me':''}"><i>${num(r.rank)}</i><span>${esc((r.me===true?'你（':'')+String(r.name).slice(0,16)+(r.me===true?'）':''))}<small>貢獻傷害</small></span><b>${fmt(r.s)}</b></div>`).join('')}
+let wGoing=false;
+const wSay=s=>{const e=$('wMsg');e.dataset.e=s?1:'';e.textContent=s||e.dataset.d||''};
+function worldOpen(){ac();mode='start';endStroke();S=null;$('wMsg').dataset.d='';wSay('');show('worldv');worldPaint();worldLoad(WS?false:true).then(worldBoard)}
+const WERR={BUSY:'現在很多人在打，等幾秒再按一次',NO_TICKETS:'今天的三場打完了，明天再來',WEEK_CHANGED:'換新的一週了，再按一次就能出戰',DEFEATED:'王剛剛被打倒了！',IN_RUN:'另一個畫面還在打，等那場結束再來'};
+/* 同一個 requestId 重送不會多扣次數：沒收到回應就留著，下次按還是用同一個 */
+async function worldGo(){
+  const u=worldPending();if(u)return worldBegin(u);
+  if(wGoing||!WS)return;wGoing=true;wSay('');worldPaint();
+  if(!wReq)wReq='q'+Date.now().toString(36)+'-'+(performance.now()*1000|0).toString(36);
+  let r=null;for(let i=0;i<3&&!r;i++){const at=Date.now();r=await wPost({a:'worldStart',weekId:WS.weekId,requestId:wReq});if(!r&&i<2)await new Promise(q=>setTimeout(q,QW.wait[0]*(i+1)));else if(r)r.sent=at}
+  wGoing=false;
+  if(r&&r.ok){wReq='';wOfs=num(r.serverNow,9e15)-Date.now();
+    // 重送才拿到回應時，伺服器的場次可能已經開始一陣子
+    const run={runId:String(r.runId),weekId:num(r.weekId,99999999),at:Date.now()-Math.max(0,num(r.serverNow,9e15)-num(r.startAt,9e15)),exp:num(r.expiresAt,9e15),phase:num(r.phase,3),hp:num(r.hp,1e9),max:num(r.maxHp,1e9)||1,boss:BKN[r.bossId]?r.bossId:'king',seed:num(r.seed,99999999)};
+    if(WS)WS.left=num(r.left,3);WQ.run=run;wSave();
+    if(!wOpen())return;// 已經離開這一頁：那場留著，回來可以接著打
+    if(Date.now()-run.at>WMS-1500){worldPending();wSay('連線太慢，這場時間已經過了');worldLoad(true);return}
+    return worldBegin(run)}
+  if(r&&r.error==='unknown action'){wsOff=true;WS=null}
+  else if(r&&r.code)wReq='';
+  wSay(r?WERR[r.code]||'現在不能出戰，等一下再試':'連不上，還沒開打。再按一次試試');worldPaint();if(r)worldLoad(true)
+}
+$('goWorld').addEventListener('click',worldOpen);$('wGo').addEventListener('click',worldGo);
+$('wPrac').addEventListener('click',()=>worldBegin({prac:1,boss:WS&&BKN[WS.bossId]?WS.bossId:'king',hp:WS&&WS.hp>0?WS.hp:100000,max:WS?WS.maxHp:100000,phase:WS&&WS.hp>0?wPhase(WS.hp,WS.maxHp):0,seed:7}));
+$('wRew').addEventListener('click',async e=>{const b=e.target.closest('button[data-w]');if(!b||b.disabled)return;const[w,k]=b.dataset.w.split(':');b.disabled=true;b.textContent='領取中';
+  const r=await wPost({a:'worldClaim',weekId:+w,rewardId:k,requestId:'c'+w+k});
+  if(r&&r.ok){wGot(r.weekId,r.reward,r.bossId);if(WS)WS.claimable=WS.claimable.filter(c=>!(c.weekId===+w&&c.rewardId===k));toast('拿到「'+wTitle(+w,k,r.bossId)+'」！放在收藏裡');tone(784,.2,'triangle',.1);worldPaint()}
+  else{b.disabled=false;b.textContent='領取';wSay(r&&r.code==='NOT_ELIGIBLE'?'這個獎勵不能領了':'沒領到，再按一次試試')}});
 function raceCast(){
   if(S.en<1){windNote(S.wind,'風能量還沒滿');return}
   S.en=0;S.homing=2.6;windNote(S.wind,'追蹤風暴 · 甩出自動追蹤');tone(990,.2,'triangle',.1)
 }
 const raceRows=()=>store.get('vortex_sprint',[]);
 function raceEnd(){
+  if(S.fast.world)return worldEnd();
   const r=S.fast;if(INV&&r.goal===INV.goal&&S.score>r.goal)INV=null;
   const old=raceRows(),rows=old.concat({name:NAME||'我',s:S.score,d:r.day}).sort((a,b)=>b.s-a.s).slice(0,10);
   store.set('vortex_sprint',rows);
@@ -1187,18 +1348,19 @@ async function raceBoard(){
 
 function begin(kind){
   const prac=kind==='prac';if(prac)kind='tut';
-  let seed=(Math.random()*1e9)|0;if(kind==='fast')seed=ticket.day*13;else if(kind==='daily')seed=today();if(kind==='vs'&&VS)seed=(parseInt(VS.code,10)*1000003)^Math.floor(VS.go/1000);if(kind==='tut')seed=7;if(kind==='story')seed=1000+STQ.ch*10+STQ.st;
+  let seed=(Math.random()*1e9)|0;if(kind==='fast')seed=ticket.day*13;else if(kind==='daily')seed=today();if(kind==='vs'&&VS)seed=(parseInt(VS.code,10)*1000003)^Math.floor(VS.go/1000);if(kind==='tut')seed=7;if(kind==='world')seed=WRUN.seed;if(kind==='story')seed=1000+STQ.ch*10+STQ.st;
   SEED=seed;NSD=kind==='vs'||kind==='free'||(kind==='daily'&&seed>=20261224)?1:0;RW=mk(seed);RL=mk(seed*7+1);RC=mk(seed*13+2);
   resetRunState();const m=statNew();lastOver=0;
-  S={kind:prac?'prac':kind,prac,runId:'r'+Date.now().toString(36)+'-'+(++runNo),pend:0,paths:[],wins:0,m,day:today(),wind:prac||['free','daily','vs','fast'].includes(kind)?windStart():null,daily:kind==='daily',vs:kind==='vs',tut:kind==='tut'?{i:prac?-1:0,t:0,wait:0,hold:0}:null,time:60,score:0,wave:0,lit:0,maxFling:0,L:[],F:[],tg:[],cl:[],drop:0,streak:0,bestStreak:0,up:{},syn:{},shield:0,ov:0,miss:0,t0:Date.now(),en:kind==='tut'?0:.5,blaze:0,laser:0,fever:0,beam:null,bolts:[],frost:0,midas:0,homing:0,storm:0,mirror:0,castT:0,cast:0,ice:0,zap:null,taken:[],sp:0,bossT:0,rule:kind==='daily'?dRule().id:null,cp:kind==='free'?FCP:0,ev:null,ch:0,surge:0};if(kind==='free'||kind==='daily')S.time=TCAP();if(S.rule==='rush')S.time=45+CU('time');
-  $('stat3').textContent='到達關數';$('share').textContent='複製文字戰績';
+  S={kind:prac?'prac':kind,prac,runId:'r'+Date.now().toString(36)+'-'+(++runNo),pend:0,paths:[],wins:0,m,day:today(),wind:prac||['free','daily','vs','fast','world'].includes(kind)?windStart():null,daily:kind==='daily',vs:kind==='vs',tut:kind==='tut'?{i:prac?-1:0,t:0,wait:0,hold:0}:null,time:60,score:0,wave:0,lit:0,maxFling:0,L:[],F:[],tg:[],cl:[],drop:0,streak:0,bestStreak:0,up:{},syn:{},shield:0,ov:0,miss:0,t0:Date.now(),en:kind==='tut'?0:.5,blaze:0,laser:0,fever:0,beam:null,bolts:[],frost:0,midas:0,homing:0,storm:0,mirror:0,castT:0,cast:0,ice:0,zap:null,taken:[],sp:0,bossT:0,rule:kind==='daily'?dRule().id:null,cp:kind==='free'?FCP:0,ev:null,ch:0,surge:0};if(kind==='free'||kind==='daily')S.time=TCAP();if(S.rule==='rush')S.time=45+CU('time');
+  $('stat1').textContent='點亮燈籠';$('stat3').textContent='到達關數';$('share').textContent='複製文字戰績';
   $('netS').textContent='';$('netR').style.display='none';$('windResult').replaceChildren();$('goals').replaceChildren();$('ovF').replaceChildren();
   for(let i=0;i<9;i++)spawnL(true);budStart();
-  if(kind==='fast')raceStart();else if(prac)pracStep();else if(S.tut){tutStep(0);store.set('vortex_tutseen',1);if(API_URL&&SET.stat)api({a:'log',id:PID,kind:'tut_start'}).catch(()=>{})}else if(kind==='story'){S.story={...STQ};storyStage()}else{if(!S.cp)newWave();if(S.rule){const r=dRule();texts.push({x:W/2,y:220,s:'今日規則：'+r.n,l:3.2,c:'#ffe066',big:1});texts.push({x:W/2,y:246,s:r.d,l:3.2,c:'#fff3d0'})}}
-  if(!store.get('vortex_rv',null))store.set('vortex_rv',RV);mode='play';fuUI();['start','race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv'].forEach(i=>$(i).classList.remove('on'));
+  $('mkCard').style.display='';
+  if(kind==='fast')raceStart();else if(kind==='world')worldStart();else if(prac)pracStep();else if(S.tut){tutStep(0);store.set('vortex_tutseen',1);if(API_URL&&SET.stat)api({a:'log',id:PID,kind:'tut_start'}).catch(()=>{})}else if(kind==='story'){S.story={...STQ};storyStage()}else{if(!S.cp)newWave();if(S.rule){const r=dRule();texts.push({x:W/2,y:220,s:'今日規則：'+r.n,l:3.2,c:'#ffe066',big:1});texts.push({x:W/2,y:246,s:r.d,l:3.2,c:'#fff3d0'})}}
+  if(!store.get('vortex_rv',null))store.set('vortex_rv',RV);mode='play';fuUI();['start','race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv'].forEach(i=>$(i).classList.remove('on'));
   if(S.cp)cpStart();$('bl').textContent=S.cp?'起點':S.story?(S.flLeft!=null?'剩餘甩數':'關卡'):S.daily?'今日最佳':S.vs?'對戰':S.tut?'教學':'最高';
   $('bs').textContent=S.cp?`${S.cp+1} 關`:S.story?(S.flLeft!=null?S.flLeft:`${S.story.ch+1}-${S.story.st+1}`):S.daily?store.get('vortex_d'+today(),0):S.vs?'':S.tut?'':store.get('vortex_best',0);
-  if(S.fast){$('bl').textContent='個人最佳';$('bs').textContent=raceRows()[0]?.s||0;$('tm').textContent=60}
+  if(S.fast){$('bl').textContent='個人最佳';$('bs').textContent=raceRows()[0]?.s||0;$('tm').textContent=60;$('slb').textContent='分數';if(S.fast.world){$('slb').textContent='我的傷害';$('bl').textContent='團隊剩餘';$('bs').textContent=S.tg[0].hp0}}else $('slb').textContent='分數'
   ac();
 }
 const LN=()=>11+U('supply')+(Y('galaxy')?3:0); // 場上天燈基本數量
@@ -1460,9 +1622,10 @@ function bossPhase(dt){
   }
 }
 function phaseDraw(){
+  if(S.fast&&S.fast.world&&S.fast.warn&&S.tg[0]){const b=S.tg[0],u=Math.max(0,S.fast.red/1.2);g.save();g.strokeStyle='#ff5a5a';g.lineWidth=5;g.setLineDash([10,8]);g.beginPath();g.arc(b.x,b.y,b.r+16+u*26,0,7);g.stroke();g.setLineDash([]);g.textAlign='center';g.font='900 20px "Noto Sans TC",sans-serif';g.lineWidth=5;g.strokeStyle='#3a0a1a';g.strokeText('紅光！先放手',W/2,BAND-120);g.fillStyle='#ffb0a8';g.fillText('紅光！先放手',W/2,BAND-120);g.restore()}
   for(const b of S.tg)if(b.rage&&!b.lit&&(b.pulse<=1.8||b.stun>0)){
     g.save();g.strokeStyle=b.stun>0?'#87ffdd':'#ffdf68';g.lineWidth=4;g.beginPath();g.arc(b.x,b.y,b.r+7,0,Math.PI*2*(b.stun>0?b.stun/3:b.pulse/1.8));g.stroke();
-    g.font='bold 14px sans-serif';g.fillStyle=g.strokeStyle;g.textAlign='center';g.fillText(b.stun>0?'破防 ×2':'完美反擊',b.x,b.y+b.r+26);g.restore()
+    g.font='bold 14px sans-serif';g.fillStyle=g.strokeStyle;g.textAlign='center';g.fillText(b.stun>0?(S.fast&&S.fast.world?'破防 +5':'破防 ×2'):'完美反擊',b.x,b.y+b.r+26);g.restore()
   }
   if(S.fused&&down){g.save();g.lineWidth=6;for(let i=0;i<2;i++){g.strokeStyle=i?'#60dfff':'#ff895f';g.beginPath();g.arc(V.x,V.y,V.R+34,T*4+i*Math.PI,T*4+(i+1)*Math.PI-.12);g.stroke()}g.restore()}
 }
@@ -1823,10 +1986,11 @@ function hit(t,f){
   if(t.k==='bad'){burst(t.x,t.y,'#7a2a9a',22);tone(120,.35,'sawtooth',.1);buzz(60);t.k='badgone';t.lit=1;t.hp=0;parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.4,c:'#c080ff',r0:10});if(!f.grp.bad){f.grp.bad=1;const pn=PEN()/2;S.time=Math.max(0,S.time-pn);texts.push({x:t.x,y:t.y-20,s:'黑燈籠！ -'+pn+' 秒',l:1,c:'#e0a0ff',big:1})}else texts.push({x:t.x,y:t.y-20,s:'破！',l:.6,c:'#e0a0ff'});return'block'}
   if(t.k==='ice'&&!f.rb&&!f.grp.fusion&&!f.cold&&!f.ice&&!U('dual')&&!(S.frost>0&&act==='frost'&&L()>=5)){burst(f.x,f.y,'#cfe9ff',8);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-18,s:'要冷風',l:.6,c:'#cfe9ff'});return'block'}
   if(t.k==='boss'&&t.bt==='ice'&&!f.grp.fusion&&!f.cold&&!U('dual')){burst(f.x,f.y,'#cfe9ff',10);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:'冰燈后只怕冷風',l:.7,c:'#cfe9ff'});return'block'}
-  if(t.k==='boss'&&t.rage&&t.pulse<=1.8&&f.grp.precise){t.stun=3;t.sh=false;t.pulse=5;windNote(S.wind,'反擊成功 · 三秒雙倍傷害！');tone(990,.3,'triangle',.1)}
+  if(t.k==='boss'&&t.rage&&t.pulse<=1.8&&f.grp.precise){t.stun=3;t.sh=false;t.pulse=5;windNote(S.wind,S.fast&&S.fast.world?'反擊成功 · 三秒破防':'反擊成功 · 三秒雙倍傷害！');tone(990,.3,'triangle',.1);if(S.fast&&S.fast.world)worldCounter()}
   if(t.k==='boss'&&t.sh){burst(f.x,f.y,'#d9c2ff',10);tone(900,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:t.bt==='horse'?'等縫隙露出來':t.bt==='mother'?'先清掉小天燈':'護盾中',l:.6,c:'#d9c2ff'});return'block'}
   f.grp.hits++;if(S.m.hit<0)S.m.hit=S.m.pt;if(f.grp.hits===1&&S.bud&&S.bud.on&&S.bud.id==='dragon'&&S.bud.n>=S.bud.p)S.bud.at=t;if(S.wind&&f.grp.hits===1)windHit(t,f.grp);if(f.grp.hits===1&&f.pf&&!S.fast&&!S.tut&&!S.story&&PFB()){S.time+=PFB();texts.push({x:t.x,y:t.y+34,s:`完美命中 +${PFB()} 秒`,l:1,c:'#7dffb0'})} // 有打中才加秒，否則一直空甩完美就能拖時間
   if(S.tut&&S.tut.i===4&&f.grp.hot)S.tut.hot=1;
+  if(t.k==='boss'&&S.fast&&S.fast.world)return worldHit(t,f);
   if(t.k==='boss'){const brk=1+(S.streak>=4?1:0)+(S.streak>=8?1:0),dmg=(t.stun>0?2:1)*(pathOn('sniper')?1.25:1)*(t.bt==='ingot'&&f.c==='g'?2:1)*brk*(f.pf&&Math.random()<.5?2:1);t.hp-=Math.ceil(dmg)+(q=>Math.floor(q)+(Math.random()<q%1?1:0))(dmg*CU('boss')*.05);t.glow=.5;if(brk>1&&Math.random()<.35)texts.push({x:t.x,y:t.y-t.r-30,s:`破甲 ×${brk}`,l:.6,c:'#ffb3b3'});if(S.story&&S.story.ch>0&&!S.gd&&t.hp>0&&t.hp<=t.mhp*.55&&t.bt!=='mother'){S.gd=1;for(let i=0;i<6;i++)S.tg.push({k:'n',c:i%2?'g':'r',bx:50+i*60,by:236+(i%2)*26,hp:S.story.ch>4?2:1,mhp:S.story.ch>4?2:1,lit:0,glow:1});texts.push({x:W/2,y:330,s:'召喚護衛！',l:1.4,c:'#ffb3b3',big:1})}if(!S.fast&&!t.tied&&t.hp>0&&t.hp<=t.mhp/2&&['king','rabbit','ingot','lion','ice'].includes(t.bt)&&!(S.story&&S.story.ch<2)){t.tied=1;t.rope=3;t.burn=0;shake=10;noise(.4,300,1200,.2);texts.push({x:W/2,y:300,s:'燈籠王纏上繩子了！劃 3 刀砍斷',l:1.8,c:'#f1d9a6',big:1})}if(U('burn')&&!t.rope)t.burn=3;if(!S.tut)S.en=Math.min(1,S.en+.03*gm());const p=Math.round(5*f.m*sMul()*gM());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
     if(t.hp<=0&&S.fast){t.lit=1;S.fast.beat=true;S.score+=800;S.lit++;S.cl=[];windNote(S.wind,'迷你王擊破 · +800');burst(t.x,t.y,'#ffcb62',36);return 'block'}
     if(t.hp<=0){const B=BOSS.find(b=>b.id===t.bt)||BOSS[0],ps=t.ps||300,ts=t.ts||(S.wave>30?8:S.wave>20?12:15);t.lit=1;S.lit++;S.score+=ps;if(!S.story)S.time+=ts;if(!(t.bt==='dragon'&&t.seg)){(S.dead=S.dead||[]).push({n:'boss_'+t.bt+(t.bt==='twins'?(t.side>0?'R':'L'):'')+'_d',x:t.x,y:t.y,r:t.r,t0:T})}shake=16;slow=1.3;burst(t.x,t.y,B.c[0],60);burst(t.x,t.y,B.c[1],40);noise(.8,900,80,.35);buzz([60,40,140]);
@@ -1863,7 +2027,7 @@ function step(dt){
   if(!s.tut&&!s.fast){if(!s.story&&s.time>TCAP())s.time=TCAP();s.time-=dt;s.waveT=(s.waveT||0)+dt;if(s.time<=0){s.time=0;s.story?storyFail():end();return}}
   if(s.ev){if(s.ev.w>0){s.ev.w-=dt;if(s.ev.w<=0){const e=EVS.find(x=>x.id===s.ev.id);texts.push({x:W/2,y:250,s:'事件：'+e.n+'！',l:2,c:e.c,big:1});texts.push({x:W/2,y:276,s:e.d,l:2,c:'#fff3d0'});tone(784,.25,'triangle',.12);setTimeout(()=>tone(1046,.3,'triangle',.12),120)}}else if(s.ev.t>0)s.ev.t-=dt}
   if(s.drop>0)s.drop=Math.max(0,s.drop-dt*1.6);if(s.fm&&!(s.frost>0))s.fT+=dt*(MD('swift')?1.9:1)*(.45+.55*(s.calm??1))*(1+Math.min(.5,s.wave*.02));placeTargets();
-  if(s.wind){windTick(dt);if(s.pull>0)s.pull-=dt;if(s.drop===0)bossPhase(dt)}
+  if(s.wind){windTick(dt);if(s.pull>0)s.pull-=dt;if(s.drop===0)s.fast&&s.fast.world?worldTick(dt):bossPhase(dt)}
   updVortex(dt);if(s.phx||s.hole)skTick(dt);
   const cr=capR(),pr=S.vac>0||(S.storm>0&&act==='storm'&&L()>=5)?2000:V.R+180+U('mag')*70+Y('super')*80,pf=S.vac>0?1600:520*(1+.4*U('mag'));
   for(const l of s.L){
@@ -2299,7 +2463,7 @@ function loop(now){
 }
 
 /* ---------- menus ---------- */
-function show(id){['start','race','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv'].forEach(i=>$(i).classList.toggle('on',i===id))}
+function show(id){['start','race','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv'].forEach(i=>$(i).classList.toggle('on',i===id))}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{if(!['cuX','skX','bdX'].includes(b.id)||cuBack==='start')startMenu()}));
 $('goDaily').addEventListener('click',()=>begin('daily'));$('goGrow').addEventListener('click',grOpen);document.querySelectorAll('[data-gt]').forEach(b=>b.addEventListener('click',()=>grTab(b.dataset.gt)));document.addEventListener('click',e=>{if(e.target.closest('[data-cu]'))cuOpen();if(e.target.closest('[data-bd]'))cuOpen('bd')});for(const i of['cuX','skX','bdX'])$(i).addEventListener('click',()=>{if(cuBack!=='start')show(cuBack)});
 $('culist').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const k=b.dataset.c,c=cuCost(k),r=cuRank();if(cuLv(k)>=CUM||CUL.f<c)return;CUL.f-=c;CUL.lv[k]=cuLv(k)+1;store.set('vortex_cult',CUL);tone(660,.15,'triangle',.1);setTimeout(()=>tone(990,.25,'triangle',.1),90);cuUI();if(cuRank()!==r)toast(`境界提升：${cuRank()}！`)});
@@ -2336,6 +2500,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'5.3.0',d:'12/24',t:'每週世界王來襲',i:['所有玩家一起打同一隻王，大家的傷害加在一起。每人每天 3 場、每場 60 秒，每週一換新的王','大家能力都一樣：不帶修行、技能等級和夥伴，靠畫圈的技術。金圈亮起時完美放手可以反擊','王的血越少招式越多：召喚雷雲、紅光震盪。看到紅光記得先放手','打過就有參與徽章，全體打倒王還有當週限定的討伐稱號，貢獻多的人再加主力徽章，都放在收藏裡']},
  {v:'5.2.0',d:'12/24',t:'燈籠王跟你回家',i:['打倒同一種燈籠王 5 次，他就願意跟你回家當夥伴；15 次進化、30 次覺醒。以前打倒的次數都算','第一批有三隻：迷你燈籠王幫你吹散雷雲，小月兔把天燈變成彩虹，小舞龍多點一盞旁邊的燈籠','到「變強 → 夥伴」帶一隻上場。自由玩會幫忙，故事陪在旁邊；每日、極速和好友對戰不出場，大家公平比','從存檔點開始的局不算收服次數']},
  {v:'5.1.0',d:'12/24',t:'小風站上首頁',i:['首頁換新：小風和天燈仔直接站在平溪夜景裡，點點小風，他會跟你說話','最大的按鈕只有一顆，打開就能玩。收到朋友的挑戰連結，首頁會直接寫要超越幾分','故事記得你上次玩到哪一關，每日挑戰直接看到今日最佳','時間到會告訴你還差幾盞、下次先做什麼；「再玩一次」不用往下滑就按得到','右上角可以直接開關聲音和進設定，意見回饋搬到「更多」']},
  {v:'5.0.1',d:'12/24',t:'最後一甩不會被吃掉',i:['極速挑戰換場時，已經甩出去的天燈打中照樣算分；換場瞬間放手，會在新的一場馬上射出去。最後三秒有倒數，60 秒一到就停止計分','上榜失敗會自動再送，也可以按「重試」，分數不會不見。第 51 名以後也看得到自己的名次','反轉融合更好觸發，畫慢一點也可以。到「更多 → 教學與練習」看小風示範，還能進練習場慢慢練','同一局達成的稱號全部收藏。「超級颱風」要自己把風力集滿 100，「一分鐘傳奇」提高到十萬分，以前拿到的都保留','自由玩打倒第 1、第 3 組燈籠王就能選流派，比以前早。每日挑戰和好友對戰不變','來電或系統手勢打斷時，不會再誤甩出去；換手接著畫也沒問題','設定新增「協助改進遊戲」：每局送一筆不含暱稱的遊玩摘要，不想送可以關掉']},
@@ -2768,8 +2933,8 @@ function autoVs(){const m=location.hash.match(/^#vs-(\d{4})$/);if(!m)return;show
   const go=()=>{const ok=(typeof API_URL!=='undefined'&&API_URL)||(typeof ROOM!=='undefined'&&ROOM);if(ok||n++>20)vsJoin(m[1]);else setTimeout(go,400)};go()}
 
 $('vsGo').addEventListener('click',()=>{if(!VS)return;const go=sNow()+4000;VS.go=go;VS.myGo=go;VS.mine={st:'lobby',sc:0,w:0};vsSchedule()});
-$('again').addEventListener('click',()=>{if(S?.fast)return raceMenu(S.fast);if(S&&S.tut)begin('daily');else if(S&&S.vs){show('vs');if(VS){VS.mine={st:'lobby',sc:0,w:0};vsRender()}}else begin(S?S.kind:'daily')});
-$('home').addEventListener('click',startMenu);$('netR').addEventListener('click',sqRetry);
+$('again').addEventListener('click',()=>{if(S?.fast&&S.fast.world)return worldOpen();if(S?.fast)return raceMenu(S.fast);if(S&&S.tut)begin('daily');else if(S&&S.vs){show('vs');if(VS){VS.mine={st:'lobby',sc:0,w:0};vsRender()}}else begin(S?S.kind:'daily')});
+$('home').addEventListener('click',startMenu);$('netR').addEventListener('click',()=>{sqRetry();wRetry()});
 /* ---------- pause ---------- */
 function pause(){if(mode!=='play'||!S||S.vs||S.fast)return;mode='paused';down=false;pts=[];V.s=0;V.heat=0;humSet(0);
   $('pauseInfo').textContent=S.prac?'練習場':S.tut?`新手教學 第 ${S.tut.i+1}/${TUT.length} 步`:S.story?`故事 ${S.story.ch+1}-${S.story.st+1}・${STORY[S.story.ch].st[S.story.st].n}・剩 ${S.flLeft!=null?S.flLeft+' 甩':Math.ceil(S.time)+' 秒'}`:`${S.daily?'每日挑戰':'自由練習'}・第 ${S.wave} 關・${S.score} 分・剩 ${Math.ceil(S.time)} 秒`;
@@ -2817,7 +2982,7 @@ $('cardShare').addEventListener('click',()=>{if(!cardCv)return;cardCv.toBlob(asy
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'畫圈颳颱風',text:S?.fast?raceUrl():`我拿到 ${S?S.score:''} 分，你能颳得比我高嗎？`});else toast('這個瀏覽器不支援直接分享，請長按圖片存下來')}catch(e){if(!e||e.name!=='AbortError')toast('分享失敗，請長按圖片存下來')}},'image/png')});
 $('share').addEventListener('click',async()=>{if(!S)return;
   const cards=S.taken.map(id=>CN[id].n).join('、')||'無',syn=SYN.filter(x=>S.syn[x.id]).map(x=>x.n).join('、');
-  const t=S.fast?`畫圈颳颱風 · 60 秒 ${S.score} 分！你能超越我嗎？\n${raceUrl()}`:S.tut?'我剛學會「畫圈颳颱風」，來比一場？':`畫圈颳颱風 ${S.daily?mmdd()+' 每日挑戰':S.vs?'好友對戰':'自由練習'}：${S.score} 分\n打到第 ${S.wave} 關｜一次甩 ${S.maxFling} 盞｜最長連中 ${S.bestStreak}\n技能：${ACT[act].n} ${lvName(act)}｜能力：${cards}${syn?'\n隱藏組合：'+syn:''}\n${S.daily?'同一天大家都是同一局，換你來颳！':''}`;
+  const t=S.fast&&S.fast.world?`畫圈颳颱風 · 每週世界王\n我對${wName(S.fast.world.boss)}造成 ${fmt(S.score)} 傷害，一起來打！\nhttps://yulun0816.github.io/vortex-game/`:S.fast?`畫圈颳颱風 · 60 秒 ${S.score} 分！你能超越我嗎？\n${raceUrl()}`:S.tut?'我剛學會「畫圈颳颱風」，來比一場？':`畫圈颳颱風 ${S.daily?mmdd()+' 每日挑戰':S.vs?'好友對戰':'自由練習'}：${S.score} 分\n打到第 ${S.wave} 關｜一次甩 ${S.maxFling} 盞｜最長連中 ${S.bestStreak}\n技能：${ACT[act].n} ${lvName(act)}｜能力：${cards}${syn?'\n隱藏組合：'+syn:''}\n${S.daily?'同一天大家都是同一局，換你來颳！':''}`;
   try{await navigator.clipboard.writeText(t);toast('戰績已複製，貼給朋友挑戰！')}catch(e){toast('複製失敗，可以直接截圖分享')}});
 $('vsNick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME);$('nick').value=NAME});
 $('nick').value=NAME;$('nick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME)});
@@ -2825,7 +2990,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* ---------- 雲端存檔（只有 GitHub 版） ----------
    進度先存手機，每局結束後再傳一份到試算表的 saves 工作表。一個存檔代碼一列。
    rev 版本、ep 管理者重置／還原的次數、ra 重置時間、dirty 有還沒上傳的進度 */
-const CKEY='vortex_cloud',CSKIP=[CKEY,'vortex_set','vortex_seenver',QKEY,TKEY]/* 待送成績和摘要只屬於這台裝置 */;
+const CKEY='vortex_cloud',CSKIP=[CKEY,'vortex_set','vortex_seenver',QKEY,TKEY,WKEY]/* 待送成績和摘要只屬於這台裝置 */;
 let CLD=store.get(CKEY,null),cldOff='',cldBusy=0,cldLast=0,cldFail=0,cldWait=null,cldAsk=null,cldTxt='';
 const cldRand=n=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint8Array(n);crypto.getRandomValues(u);return[...u].map(x=>A[x%32]).join('')};
 const cldFmt=s=>{s=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');return/^[A-HJ-NP-Z2-9]{12}$/.test(s)?`風-${s.slice(0,4)}-${s.slice(4,8)}-${s.slice(8)}`:''};
@@ -2874,7 +3039,7 @@ $('cldDn').addEventListener('click',async()=>{$('cldQ').textContent='載入中�
 setInterval(()=>{if(cldWait&&mode==='start'){const r=cldWait;cldWait=null;cldApply(r);return}if(CLD&&!CLD.dirty)return;if(mode!=='play'&&mode!=='pick'&&mode!=='paused'&&Date.now()-cldLast>(cldFail?60000:12000))cldPush()},3000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CLD&&CLD.dirty&&Date.now()-cldLast>3000)cldPush({bye:1})}else if(mode==='start'&&Date.now()-cldLast>60000){cldLast=Date.now();cldSync()}});
 resize();startMenu();autoVs();requestAnimationFrame(loop);inviteRace();
-sqLoad();cldUI();cldSync();try{const m=sessionStorage.getItem('vortex_msg');if(m){sessionStorage.removeItem('vortex_msg');setTimeout(()=>toast(m),700)}}catch(e){}
+sqLoad();worldPending();wSend();cldUI();cldSync();try{const m=sessionStorage.getItem('vortex_msg');if(m){sessionStorage.removeItem('vortex_msg');setTimeout(()=>toast(m),700)}}catch(e){}
 {const seen=store.get('vortex_seenver',''),played=store.get('vortex_best',0)>0||store.get('vortex_tutseen',0);if(!location.hash&&played&&seen!==CUR)setTimeout(()=>{if(mode==='start')openLog()},500);else if(!played){store.set('vortex_seenver',CUR);logBadge()}}
 }
 </script>

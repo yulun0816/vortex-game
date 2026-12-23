@@ -1,9 +1,13 @@
 """極速挑戰的邊界：換波前後、60 秒截止、切背景、重開、稱號與流派。用假時鐘，不用真的等 60 秒。
 用法：python3 tools/sprint_edge_test.py [頁面.html]（先跑 harness.py；可指定舊版頁面重現問題）"""
-import json, os, sys
+import functools, http.server, json, os, sys, threading
 from playwright.sync_api import sync_playwright
 
 PAGE = next((a for a in sys.argv[1:] if a.endswith('.html')), '/tmp/vortex-test/github.html')
+# 走本機網址：直接開檔案（file://）時，瀏覽器重新載入偶爾會漏掉最後一次存檔
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+WEB = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=os.path.dirname(PAGE))); threading.Thread(target=WEB.serve_forever, daemon=True).start()
 CLOCK = """(()=>{let t=1000,id=0,q=[];performance.now=()=>t;window.requestAnimationFrame=()=>0;
 window.setTimeout=(f,d=0)=>{q.push({id:++id,at:t+(d||0),f});return id};window.clearTimeout=i=>{q=q.filter(x=>x.id!==i)};window.setInterval=()=>0;
 window.__adv=ms=>{t+=ms;const r=q.filter(x=>x.at<=t).sort((a,b)=>a.at-b.at);q=q.filter(x=>x.at>t);r.forEach(x=>x.f())}})()"""
@@ -32,7 +36,7 @@ with sync_playwright() as api:
         pg = cx.new_page()
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.add_init_script(CLOCK + ";if(!localStorage.getItem('seeded')){localStorage.setItem('seeded','1');const d=" + json.dumps(seed or {}) + ";for(const k in d)localStorage.setItem(k,d[k])}")
-        pg.goto('file://' + PAGE)
+        pg.goto(f'http://127.0.0.1:{WEB.server_port}/' + os.path.basename(PAGE))
         def x(code):
             try: return pg.evaluate('s=>__x(s)', code)
             except Exception as e: return 'ERR ' + str(e).split('\n')[0][:120]

@@ -2,6 +2,7 @@
 用法：python3 tools/sim.py            無限模式，一般玩家與高手各 12 局
       python3 tools/sim.py story      故事 100 關，每關 6 次，列出過關率
       python3 tools/sim.py buddy      同樣種子比較沒帶夥伴和帶三隻（覺醒）的自由玩；加 n=60 改局數
+      python3 tools/sim.py world      世界王四個階段各 24 場的單場傷害（用來定血量）
       python3 tools/sim.py measure    故事 100 關，不限時間和甩數，量 [一般秒數, 高手秒數, 一般甩數, 高手甩數] 中位數
 模擬玩家只是近似：會挑天燈多的地方轉、瞄準燈籠密的方向甩（有誤差），不等於真人。"""
 import asyncio, sys, json
@@ -15,7 +16,7 @@ window.__sim=(o)=>{
  __clr();document.getElementById('stT').textContent='';DLG=null;
  act=o.act;SKX={[act]:o.xp};found=Object.fromEntries(NORM.map(x=>[x.id,1]));Math.random=mk(o.seed);
  BST={};BUDS={v:9,equipped:o.bud||'',seen:{},visible:true};if(o.bud)BST[o.bud]={k:o.bk||30};
- if(o.story){STQ={ch:o.story[0],st:o.story[1]};begin('story')}else begin('free');
+ if(o.story){STQ={ch:o.story[0],st:o.story[1]};begin('story')}else if(o.world!=null){worldBegin({prac:1,boss:'king',hp:[1e5,6e4,4e4,1e4][o.world],max:1e5,phase:o.world,seed:7})}else begin('free');
  const sg=o.good?.07:.2,think=o.good?.25:.5,R=()=>Math.random(),gs=()=>(R()+R()+R()-1.5)*1.6;
  let want=0,st='think',tm=think,a=0,cx=200,cy=480,dir=1,sets=[],fl=0,key='',flT=0,t0=0,n=0,FL=0,playN=0;
  const PREF=['pierce','frag','supply','glass','split','firework','big','mag','wind','cool'];
@@ -52,7 +53,7 @@ window.__sim=(o)=>{
     if(V.cool>0){down=false;pts=[];st='think';tm=.6}}
   loop(now)}
  const f=sets.map(s=>s[0]),z=f.filter(x=>x<=1).length;
- return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,lit:S?S.lit:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完|打下來|掉到地上/)&&(!!S.goal||S.tg.every(t=>t.lit||t.k==='bad')):0,best:S?S.gK||0:0,hp:S&&S.es?S.es.hp:-1,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
+ return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,lit:S?S.lit:0,wd:S&&S.fast&&S.fast.world?[S.fast.dmg,S.fast.hits,S.fast.pfh,S.fast.cnt]:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完|打下來|掉到地上/)&&(!!S.goal||S.tg.every(t=>t.lit||t.k==='bad')):0,best:S?S.gK||0:0,hp:S&&S.es?S.es.hp:-1,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
 """
 CH = [int(x) for x in next((a[3:] for a in sys.argv if a.startswith('ch=')),'0,1,2,3,4,5,6,7,8,9').split(',')]
 PAGE = next((a for a in sys.argv if a.endswith('.html')), '/tmp/vortex-test/github.html')
@@ -66,7 +67,13 @@ async def page(b):
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg, errs = await page(b)
-        if 'buddy' in sys.argv:
+        if 'world' in sys.argv:
+            for good in (0, 1):
+                for ph in range(4):
+                    r = [await pg.evaluate("o=>__sim(o)", dict(good=good, act='eye', xp=100, seed=k*1013+11, cap=99, world=ph)) for k in range(24)]
+                    m = lambda i: sorted(x['wd'][i] for x in r)
+                    print('高手' if good else '一般', '階段', ph, '傷害 最低/中位/最高', m(0)[0], m(0)[12], m(0)[-1], '命中', m(1)[12], '最高', m(1)[-1], '反擊中位', m(3)[12], '甩', sorted(x['fl'] for x in r)[12], {x['err'] for x in r}, flush=True)
+        elif 'buddy' in sys.argv:
             n = int(next((a[2:] for a in sys.argv if a.startswith('n=')), '30'))
             for good in (0, 1):
                 base = None
