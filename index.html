@@ -219,6 +219,15 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
     </div>
   </div></div>
 
+  <div class="ov" id="cldv"><div class="card">
+    <h2>兩邊的進度不一樣</h2>
+    <p id="cldQ">你在另一台裝置也有玩。要用哪一份？選了之後，另一份會被取代。</p>
+    <p><b>這台手機</b><br><span id="cldA"></span></p>
+    <div class="row"><button class="pri" id="cldUp">用這台手機的</button></div>
+    <p><b>雲端</b><br><span id="cldB"></span></p>
+    <div class="row"><button class="sec" id="cldDn">用雲端的</button></div>
+  </div></div>
+
   <div class="ov" id="cultv"><div class="card">
     <h2>小風修行</h2>
     <p id="cuTop"></p>
@@ -277,6 +286,12 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
     <h2>成就與天燈外觀</h2>
     <p>達成成就解鎖新外觀，只改樣子，不影響分數。</p>
     <div class="ach" id="alist"></div>
+    <h2 style="font-size:19px;margin-top:16px">雲端存檔</h2>
+    <p>進度會自動存一份到開發者的 Google 試算表。換手機或重裝時，輸入存檔代碼就能接著玩。代碼就像鑰匙，不要給別人。</p>
+    <p id="cldS" role="status" style="font-weight:700"></p>
+    <div class="row" style="align-items:center"><b id="cldC" style="font-size:18px;letter-spacing:1px;user-select:text;-webkit-user-select:text"></b><button class="sec" id="cldCopy" style="display:none">複製代碼</button></div>
+    <div class="row"><input id="cldIn" placeholder="輸入別台的存檔代碼" aria-label="存檔代碼" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:10px;font-size:16px"><button class="sec" id="cldGo">查詢</button></div>
+    <p id="cldN" style="color:var(--red)" role="status"></p>
     <h2 style="font-size:19px;margin-top:16px">存檔備份</h2>
     <p>成就、技能、組合、最高分都存在這台裝置的瀏覽器。換手機或清除資料前，先複製備份碼存起來。</p>
     <div class="row"><button class="sec" id="bkCopy">複製備份碼</button><button class="sec" id="bkShow">從備份碼還原</button></div>
@@ -703,7 +718,7 @@ const ST={lobby:'等待中',play:'對戰中',done:'完成'};
 const pn=p=>p.me?'你':(p.n||'匿名');
 function vsRender(){if(!VS)return;$('vsList').innerHTML=VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span><b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>'}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
-function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','fbv'].forEach(i=>$(i).classList.remove('on'));mode='count';
+function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','fbv'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
   VS.t=setTimeout(()=>{clearInterval(VS.ci);cd.textContent='颳！';setTimeout(()=>cd.classList.remove('on'),500);begin('vs')},Math.max(0,VS.go-sNow()))}
 function vsBar(){if(!VS||!S||!S.vs||mode!=='play'){$('vsbar').innerHTML='';return}
@@ -718,7 +733,7 @@ const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
 function skUI(){const n=Object.keys(ACT).filter(open).length;$('goSkill').innerHTML=`主動技能：<b>${ACT[act].n} ${lvName(act)}</b>　更換 ▸<small>已解鎖 ${n} / ${Object.keys(ACT).length} 個・${ACT[act].d}</small>`}
 function skList(){$('sklist').innerHTML=Object.keys(TIER).map(k=>[k,ACT[k]]).map(([k,v])=>{const o=open(k),L0=LOCK[k],lv=skLv(k),x=SKX[k]||0,base=LVX[lv-1],hi=lv<SKM?LVX[lv]:LVX[lv-1]+1,pct=Math.min(100,(x-base)/(hi-base)*100);
   return`<div class="${o?'':'lock'}"><span><b>${v.n}</b> <small class="tier t-${TIER[k]}" style="display:inline">${TIER[k]}</small>${o?` <small class="ok" style="display:inline;margin-right:6px">${lvName(k)}</small>`:''}<small>${v.d}${o?'':`<br>解鎖：${L0.t}${L0.prog?`（${L0.prog()}）`:''}`}</small>${o?`<div class="bar"><i style="width:${pct}%"></i></div>${lv>5?`<small>現在：${lvText(k,lv)}</small>`:''}<small>${lv<SKM?`經驗 ${x}/${hi}・下一級：${lvText(k,lv+1)}`:'已經滿級'}</small>${lv>=5?`<div class="spec"><small>專精路線（可隨時切換）</small><button data-sp="${k}:a" class="${SPEC[k]==='a'?'cur':''}">充能：風能量 +20%</button><button data-sp="${k}:b" class="${SPEC[k]==='b'?'cur':''}">爆發：放完 4 秒分數 ×1.5</button></div>`:'<small>Lv5 可以選專精路線</small>'}`:''}</span>${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
-function startMenu(){skUI();$('fuq').style.display='none';$('goCult').innerHTML=`小風修行：<b>${cuRank()}</b>　福氣 ${CUL.f} ▸${cuCan()?'<span class="dot"></span>':''}<small>${cuCan()?'可以升級了！':'越玩越強，每日挑戰也有效'}</small>`;if(typeof storyInfo==='function')storyInfo();if(typeof logBadge==='function')logBadge();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','fbv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
+function startMenu(){skUI();$('fuq').style.display='none';$('goCult').innerHTML=`小風修行：<b>${cuRank()}</b>　福氣 ${CUL.f} ▸${cuCan()?'<span class="dot"></span>':''}<small>${cuCan()?'可以升級了！':'越玩越強，每日挑戰也有效'}</small>`;if(typeof storyInfo==='function')storyInfo();if(typeof logBadge==='function')logBadge();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','fbv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
   const b=store.get('vortex_d'+today(),0);$('dInfo').textContent=`${mmdd()} 全部玩家同一局・${dRule().n}`+(b?`　今日最佳 ${b}`:'');
   const first=!got.tut&&!store.get('vortex_tutseen',0);$('goTut').style.display=first?'':'none';for(const i of['goSkill','goCult','goFree','goVs','goAch'])$(i).style.display=first?'none':'';$('goMore').style.gridColumn=first?'1/-1':'';$('goMore').innerHTML=`更多${DM.done.length<3&&!first?`<small>任務 ${DM.done.length}/3</small>`:''}`+(store.get('vortex_seenver','')!==CUR&&!first?'<span class="dot"></span>':'');$('goDaily').className=first?'sec':'pri';
   $('themeTag').textContent=THM.n;$('bl').textContent='最高';$('bs').textContent=store.get('vortex_best',0);$('sc').textContent=0;$('tm').textContent=60;$('wv').textContent='第 1 關'}
@@ -729,7 +744,7 @@ function begin(kind){
   parts=[];texts=[];V.heat=0;V.s=0;V.cool=0;slow=0;
   for(let i=0;i<9;i++)spawnL(true);
   if(S.tut){tutStep(0);store.set('vortex_tutseen',1);if(API_URL)api({a:'log',id:PID,kind:'tut_start'}).catch(()=>{})}else if(kind==='story'){S.story={...STQ};storyStage()}else{if(!S.cp)newWave();if(S.rule){const r=dRule();texts.push({x:W/2,y:220,s:'今日規則：'+r.n,l:3.2,c:'#ffe066',big:1});texts.push({x:W/2,y:246,s:r.d,l:3.2,c:'#fff3d0'})}}
-  mode='play';fuUI();['start','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','fbv'].forEach(i=>$(i).classList.remove('on'));
+  mode='play';fuUI();['start','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','fbv'].forEach(i=>$(i).classList.remove('on'));
   if(S.cp)cpStart();$('bl').textContent=S.cp?'起點':S.story?(S.flLeft!=null?'剩餘甩數':'關卡'):S.daily?'今日最佳':S.vs?'對戰':S.tut?'教學':'最高';
   $('bs').textContent=S.cp?`${S.cp+1} 關`:S.story?(S.flLeft!=null?S.flLeft:`${S.story.ch+1}-${S.story.st+1}`):S.daily?store.get('vortex_d'+today(),0):S.vs?'':S.tut?'':store.get('vortex_best',0);
   ac();
@@ -1469,7 +1484,7 @@ function loop(now){
 }
 
 /* ---------- menus ---------- */
-function show(id){['start','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','fbv'].forEach(i=>$(i).classList.toggle('on',i===id))}
+function show(id){['start','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','fbv'].forEach(i=>$(i).classList.toggle('on',i===id))}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{if(b.id!=='cuX'||cuBack==='start')startMenu()}));
 $('goDaily').addEventListener('click',()=>begin('daily'));$('goCult').addEventListener('click',cuOpen);document.addEventListener('click',e=>{if(e.target.closest('[data-cu]'))cuOpen()});$('cuX').addEventListener('click',()=>{if(cuBack!=='start')show(cuBack)});
 $('culist').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const k=b.dataset.c,c=cuCost(k),r=cuRank();if(cuLv(k)>=CUM||CUL.f<c)return;CUL.f-=c;CUL.lv[k]=cuLv(k)+1;store.set('vortex_cult',CUL);tone(660,.15,'triangle',.1);setTimeout(()=>tone(990,.25,'triangle',.1),90);cuUI();if(cuRank()!==r)toast(`境界提升：${cuRank()}！`)});
@@ -1485,6 +1500,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'4.6',d:'12/23',t:'雲端存檔',i:['進度除了存在手機，也會自動存一份到開發者的 Google 試算表','「收藏 → 雲端存檔」有你的存檔代碼，換手機、重裝時輸入就能接著玩','兩台裝置的進度不一樣時，會讓你選要用哪一份','存檔代碼就像鑰匙，請收好，不要給別人']},
  {v:'4.5.3',d:'12/23',t:'備份碼更好還原',i:['備份碼中間多了換行或空格，也能正常還原','新增「貼上」按鈕，會先檢查備份碼完不完整','讀不出來時會說明哪裡有問題，而且不會動到目前的進度']},
  {v:'4.5.2',d:'12/23',t:'可以清除進度重新開始',i:['「更多 → 設定」最下面新增「清除全部進度」，想從頭玩的人可以用','修正部分手機的輸入框不好貼上文字的問題']},
  {v:'4.5.1',d:'12/23',t:'熄燈關看得更清楚',i:['燈籠快熄掉前會閃爍，並出現倒數圈','熄掉的燈籠會用藍色虛線圈標出來，剩 3 盞以內時全部標出來','每日挑戰和自由玩的「熄燈」關，上方會顯示還剩幾盞','故事「防熄」關會先預告 1 秒，哪幾盞快要熄了']},
@@ -1561,30 +1577,31 @@ $('cxSyn').addEventListener('click',()=>codex('syn'));$('cxCard').addEventListen
 $('goSkill').addEventListener('click',()=>{skList();show('skov')});
 $('sklist').addEventListener('click',e=>{const sp=e.target.closest('button[data-sp]');if(sp){const[k,v]=sp.dataset.sp.split(':');SPEC[k]=SPEC[k]===v?undefined:v;store.set('vortex_spec',SPEC);skList();return}const b=e.target.closest('button[data-a]');if(!b)return;act=b.dataset.a;store.set('vortex_act',act);skList();skUI()});
 /* ---------- save backup ---------- */
-function bkMake(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))d[k]=localStorage.getItem(k)}}catch(e){}
+function bkMake(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_')&&k!=='vortex_cloud')d[k]=localStorage.getItem(k)}}catch(e){}
   const j=JSON.stringify({v:1,t:Date.now(),d}),b=btoa(unescape(encodeURIComponent(j)));let c=0;for(const ch of b)c=(c*31+ch.charCodeAt(0))%46656;return'VTX1:'+b+':'+c.toString(36)}
 /* 經過備忘錄、LINE 之後常多出換行、空格、引號或全形冒號，先清乾淨再讀；內容解得開就算完整，結尾檢查碼不見也沒關係 */
 const bkClean=s=>String(s).replace(/：/g,':').replace(/[^A-Za-z0-9+/=:]/g,'');
 function bkWhy(code){const s=bkClean(code),i=s.search(/VTX1:/i);if(!s)return'還沒貼上備份碼';if(i<0)return`找不到開頭的「VTX1:」，前面可能沒複製到（收到 ${s.length} 個字）`;return/VTX1:[A-Za-z0-9+/=]+:[a-z0-9]+/i.test(s)?`中間有缺字或被改過（收到 ${s.length} 個字）`:`後半段不見了，沒有完整複製（收到 ${s.length} 個字）`}
 function bkRead(code){const m=bkClean(code).match(/VTX1:([A-Za-z0-9+/=]+)/i);if(!m)return null;
-  try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!o||o.v!==1||typeof o.d!=='object')return null;const out={};let n=0;for(const k in o.d){const v=o.d[k];if(!/^vortex_[a-z0-9_]{1,40}$/.test(k)||typeof v!=='string'||v.length>50000)continue;try{JSON.parse(v)}catch(e){continue}out[k]=v;n+=v.length}return n<300000?out:null}catch(e){return null}}
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!o||o.v!==1||typeof o.d!=='object')return null;bkRead.t=o.t||0;const out={};let n=0;for(const k in o.d){const v=o.d[k];if(!/^vortex_[a-z0-9_]{1,40}$/.test(k)||typeof v!=='string'||v.length>50000)continue;try{JSON.parse(v)}catch(e){continue}out[k]=v;n+=v.length}return n<300000?out:null}catch(e){return null}}
 $('bkCopy').addEventListener('click',async()=>{const code=bkMake();$('bkBox').style.display='';$('bkIn').value=code;$('bkNote').textContent='';
   try{await navigator.clipboard.writeText(code);toast(`備份碼已複製（共 ${code.length} 個字），貼到備忘錄保存`)}catch(e){$('bkIn').select();$('bkNote').textContent='自動複製失敗，請手動複製上面那串文字'}});
 $('bkShow').addEventListener('click',()=>{$('bkBox').style.display='';$('bkIn').value='';$('bkIn').focus();$('bkNote').textContent='';$('bkGo').textContent='還原';$('bkGo').dataset.arm=''});
 $('bkPaste').addEventListener('click',async()=>{try{const t=await navigator.clipboard.readText();$('bkIn').value=t;$('bkGo').textContent='還原';$('bkGo').dataset.arm='';$('bkNote').textContent=bkRead(t)?`備份碼完整（${bkClean(t).length} 個字），可以按還原`:'讀不出這組備份碼：'+bkWhy(t)}catch(e){$('bkNote').textContent='自動貼上失敗，請長按上面的框，選「貼上」'}});
 $('bkGo').addEventListener('click',()=>{const d=bkRead($('bkIn').value);if(!d){$('bkNote').textContent='讀不出這組備份碼：'+bkWhy($('bkIn').value)+'。目前的進度沒有被改動。';return}
+  if(CLD&&CLD.ra&&bkRead.t<=CLD.ra){$('bkNote').textContent='這組備份碼是重置之前的，已經失效';return}
   if(!$('bkGo').dataset.arm){$('bkGo').dataset.arm='1';$('bkGo').textContent='確定覆蓋目前進度';$('bkNote').textContent='這台裝置目前的進度會被備份碼取代，再按一次確認。';return}
-  NOSAVE=1;try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))del.push(k)}del.forEach(k=>localStorage.removeItem(k));for(const k in d)localStorage.setItem(k,d[k])}catch(e){NOSAVE=0;$('bkNote').textContent='這個瀏覽器不允許存檔，無法還原';return}
+  NOSAVE=1;try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))del.push(k)}del.forEach(k=>localStorage.removeItem(k));for(const k in d)if(k!=='vortex_cloud')localStorage.setItem(k,d[k]);if(CLD)localStorage.setItem('vortex_cloud',JSON.stringify({...CLD,dirty:1}))}catch(e){NOSAVE=0;$('bkNote').textContent='這個瀏覽器不允許存檔，無法還原';return}
   $('bkNote').textContent='還原完成，重新載入中…';setTimeout(()=>{try{location.reload()}catch(e){$('bkNote').textContent='還原完成，請重新整理頁面'}},600)});
 /* 清除全部進度：按兩次才會執行，清完檢查有沒有清乾淨 */
 const vxKeys=()=>{const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('vortex_'))a.push(k)}}catch(e){}return a};
 function rsReset(){const b=$('rsBtn');b.dataset.arm='';b.disabled=false;b.textContent='清除全部進度';$('rsNote').textContent=''}
 $('rsBtn').addEventListener('click',()=>{const b=$('rsBtn'),n=$('rsNote');
-  if(!b.dataset.arm){b.dataset.arm='1';b.textContent='確定清除，全部歸零';n.textContent='清掉就救不回來。想留後路的話，先到「收藏 → 存檔備份」複製備份碼。確定要清，再按一次。';return}
+  if(!b.dataset.arm){b.dataset.arm='1';b.textContent='確定清除，全部歸零';n.textContent=CLD&&CLD.at?`雲端還會留著舊進度，想找回來就輸入代碼 ${CLD.code}（請先截圖）。確定要清，再按一次。`:'清掉就救不回來。想留後路的話，先到「收藏 → 存檔備份」複製備份碼。確定要清，再按一次。';return}
   b.disabled=true;const c=vxKeys().length;NOSAVE=1;try{vxKeys().forEach(k=>localStorage.removeItem(k))}catch(e){}const left=vxKeys().length;
   if(left){NOSAVE=0;b.disabled=false;n.textContent=`清除失敗，還剩 ${left} 筆，請截圖回報。`;return}
   n.textContent=`已清除 ${c} 筆，重新載入中…`;setTimeout(()=>{try{location.reload()}catch(e){n.textContent='已清除，請把遊戲完全關掉再打開'}},900)});
-$('goAch').addEventListener('click',()=>{achRender();show('achv')});
+$('goAch').addEventListener('click',()=>{achRender();cldUI();show('achv')});
 const BPK={};function bossPic(id){const n='boss_'+id+'_n';IMG(n);if((IMT[n]||0)<4)return 'art/'+n+'.webp';if(BPK[id])return BPK[id];const c=document.createElement('canvas');c.width=c.height=120;const old=g,o2=S;try{g=c.getContext('2d');g.translate(60,64);const k=id==='dragon'?1.1:id==='mother'?.72:.8;g.scale(k,k);drawBoss({k:'boss',bt:id,x:0,y:0,bx:0,by:0,r:id==='dragon'?32:id==='mother'?48:44,hp:10,mhp:10,lit:0,glow:0,sh:false,seg:0,side:0,roar:5})}catch(e){}finally{g=old;S=o2}return BPK[id]=c.toDataURL()}
 function bcRender(){const ks=BORD.filter(id=>BST[id]&&BST[id].k).length;$('bcnote').textContent=`每 5 關出現一隻燈籠王，已打倒 ${ks} / ${BORD.length} 種。`;
   $('bclist').innerHTML=BORD.map((id,i)=>{const B=BOSS.find(b=>b.id===id),r=BST[id]||{},seen=r.s||r.k;
@@ -1969,7 +1986,59 @@ $('share').addEventListener('click',async()=>{if(!S)return;
 $('vsNick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME);$('nick').value=NAME});
 $('nick').value=NAME;$('nick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME)});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- 雲端存檔（只有 GitHub 版） ----------
+   進度先存手機，每局結束後再傳一份到試算表的 saves 工作表。一個存檔代碼一列。
+   rev 版本、ep 管理者重置／還原的次數、ra 重置時間（早於它的備份碼失效）、dirty 有還沒上傳的進度 */
+const CKEY='vortex_cloud',CSKIP=[CKEY,'vortex_set','vortex_seenver'];
+let CLD=store.get(CKEY,null),cldOff='',cldBusy=0,cldLast=0,cldFail=0,cldWait=null,cldAsk=null,cldTxt='';
+const cldRand=n=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint8Array(n);crypto.getRandomValues(u);return[...u].map(x=>A[x%32]).join('')};
+const cldFmt=s=>{s=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');return/^[A-HJ-NP-Z2-9]{12}$/.test(s)?`風-${s.slice(0,4)}-${s.slice(4,8)}-${s.slice(8)}`:''};
+const cldKeep=()=>{if(!NOSAVE)try{localStorage.setItem(CKEY,JSON.stringify(CLD))}catch(e){}};
+const cldHas=()=>!!(store.get('vortex_tutseen',0)||store.get('vortex_best',0)||total>0||cuSum()||CUL.f);
+const cldData=()=>{const d={};vxKeys().sort().forEach(k=>{if(!CSKIP.includes(k))d[k]=localStorage.getItem(k)});return JSON.stringify(d)};
+const cldSum=()=>`${cuRank()}・福氣 ${CUL.f}・修行 ${cuSum()} 級・故事 ${Object.values(NDATA).reduce((a,b)=>a+(+b||0),0)} 星・最高 ${store.get('vortex_best',0)}`;
+{const set0=store.set;store.set=(k,v)=>{let a=null;try{a=localStorage.getItem(k)}catch(e){}set0(k,v);if(CLD&&!CSKIP.includes(k)&&!CLD.dirty){let b=null;try{b=localStorage.getItem(k)}catch(e){}if(a!==b){CLD.dirty=1;cldKeep()}}}} // 進度有變就記下來，等這局結束再上傳
+function cldInit(){if(CLD&&cldFmt(CLD.code))return true;if(!cldHas())return false;CLD={code:cldFmt(cldRand(12)),dev:'d'+cldRand(8),rev:0,ep:0,ra:0,dirty:1,at:0};cldKeep();return true}
+function cldApply(r,code){ // 用雲端的進度取代這台；data 是空的代表被重置
+  let d={};if(r.data){try{d=JSON.parse(r.data)}catch(e){return false}if(!d||typeof d!=='object')return false}
+  const c={code:code||CLD.code,dev:(CLD&&CLD.dev)||'d'+cldRand(8),rev:r.rev,ep:r.ep,ra:r.ra||0,dirty:0,at:r.at||0};
+  NOSAVE=1;try{vxKeys().forEach(k=>{if(!CSKIP.includes(k))localStorage.removeItem(k)});
+    for(const k in d){const v=d[k];if(!/^vortex_[a-z0-9_]{1,40}$/.test(k)||CSKIP.includes(k)||typeof v!=='string')continue;try{JSON.parse(v)}catch(e){continue}localStorage.setItem(k,v)}
+    localStorage.setItem(CKEY,JSON.stringify(c));sessionStorage.setItem('vortex_msg',r.data?'已載入雲端進度':'進度已重置，重新開始')}catch(e){NOSAVE=0;return false}
+  location.reload();return true}
+async function cldPull(why){const r=await api({a:'load',code:CLD.code});if(!r||!r.ok||r.none)return;if(mode==='start')cldApply(r);else cldWait=r} // 正在玩就等回到主選單再換
+function cldShow(r){cldAsk=r;$('cldA').textContent=cldSum();$('cldB').textContent=(r.empty?'（空的）':r.sum)+(r.at?`　${cldTime(r.at)} 存的`:'');show('cldv')}
+const cldTime=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+async function cldPush(o={}){if(!API_URL||cldOff||cldBusy||NOSAVE||cldWait||(cldAsk&&!o.force)||!cldInit())return;cldBusy=1;cldLast=Date.now();const data=cldData();
+  try{const r=await fetch(API_URL,{method:'POST',keepalive:!!o.bye&&data.length<50000,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'save',code:CLD.code,dev:CLD.dev,rev:CLD.rev,ep:CLD.ep,id:PID,name:NAME||'匿名',sum:cldSum(),data,force:o.force?1:0})}).then(r=>r.json());
+    cldFail=0;if(r.error==='unknown action')cldOff='成績表還沒更新，雲端存檔尚未開通';else if(r.error)throw r.error;
+    else if(r.forced)await cldPull();else if(r.conflict){if(mode==='start')cldShow(r);else cldLast=0}
+    else{CLD.rev=r.rev;CLD.ep=r.ep;CLD.at=Date.now();if(cldData()===data)CLD.dirty=0;cldKeep()}
+  }catch(e){cldFail++}cldBusy=0;cldUI()}
+async function cldSync(){if(!API_URL)return;if(!cldInit())return;cldBusy=1;
+  try{const r=await api({a:'sync',code:CLD.code,dev:CLD.dev});cldFail=0;
+    if(r.error==='unknown action')cldOff='成績表還沒更新，雲端存檔尚未開通';else if(r.error)throw r.error;
+    else if(r.none)CLD.dirty=1;
+    else if(r.ep>CLD.ep)await cldPull();
+    else if(r.rev>CLD.rev&&r.dev!==CLD.dev){if(!CLD.dirty)await cldPull();else if(mode==='start')cldShow(r)}
+    else if(r.rev>CLD.rev){CLD.rev=r.rev;cldKeep()}
+  }catch(e){cldFail++}cldBusy=0;cldUI()}
+function cldUI(){if(!$('cldS'))return;const on=API_URL&&!cldOff&&CLD&&CLD.at;$('cldS').textContent=!API_URL?'離線模式，沒有雲端存檔':cldOff?cldOff:!CLD?'玩完第一局就會自動開始存':cldFail?'現在連不上，進度先存在手機，稍後自動再傳':!CLD.at?'準備上傳中…':`${CLD.dirty?'有新進度，稍後自動上傳':'已存到雲端'}（${cldTime(CLD.at)}）`;
+  $('cldC').textContent=on?CLD.code:'';$('cldCopy').style.display=on?'':'none';$('cldIn').disabled=!!cldOff||!API_URL}
+$('cldCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(CLD.code);toast('存檔代碼已複製，請收好，不要給別人')}catch(e){toast('複製失敗，請截圖保存代碼')}});
+$('cldIn').addEventListener('input',()=>{cldTxt='';$('cldGo').textContent='查詢';$('cldN').textContent=''});
+$('cldGo').addEventListener('click',async()=>{const n=$('cldN'),c=cldFmt($('cldIn').value),b=$('cldGo');if(!c){n.textContent='代碼格式不對，應該像 風-ABCD-EFGH-JKMN（沒有 0、1、I、O）';return}
+  if(CLD&&c===CLD.code&&!cldTxt){n.textContent='這就是這台手機正在用的代碼';return}
+  b.disabled=true;n.textContent='連線中…';try{const r=await api({a:'load',code:c});
+    if(r.error)n.textContent=r.error==='unknown action'?'雲端存檔尚未開通':'讀取失敗，稍後再試';else if(r.none||!r.data)n.textContent='找不到這個代碼的進度，請確認有沒有打錯';
+    else if(cldTxt!==c){cldTxt=c;b.textContent='確定載入';n.textContent=`找到了：${r.sum}（${cldTime(r.at)}）。載入後會取代這台的進度（${cldSum()}），再按一次確定。`+(CLD&&CLD.at?`這台原本的代碼是 ${CLD.code}，想回來可以再輸入。`:'')}
+    else if(!cldApply(r,c))n.textContent='載入失敗，目前的進度沒有被改動'}catch(e){n.textContent='連不上，稍後再試'}b.disabled=false});
+$('cldUp').addEventListener('click',()=>{cldAsk=null;startMenu();cldPush({force:1}).then(()=>toast(cldFail?'連不上，稍後會再試':'已保留這台的進度'))});
+$('cldDn').addEventListener('click',async()=>{$('cldQ').textContent='載入中…';try{const r=await api({a:'load',code:CLD.code});if(!r.ok||r.none||!cldApply(r))throw 0}catch(e){$('cldQ').textContent='載入失敗，請稍後再試'}});
+setInterval(()=>{if(cldWait&&mode==='start'){const r=cldWait;cldWait=null;cldApply(r);return}if(CLD&&!CLD.dirty)return;if(mode!=='play'&&mode!=='pick'&&mode!=='paused'&&Date.now()-cldLast>(cldFail?60000:12000))cldPush()},3000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(CLD&&CLD.dirty&&Date.now()-cldLast>3000)cldPush({bye:1})}else if(mode==='start'&&Date.now()-cldLast>60000){cldLast=Date.now();cldSync()}});
 resize();startMenu();autoVs();requestAnimationFrame(loop);
+cldUI();cldSync();try{const m=sessionStorage.getItem('vortex_msg');if(m){sessionStorage.removeItem('vortex_msg');setTimeout(()=>toast(m),700)}}catch(e){}
 {const seen=store.get('vortex_seenver',''),played=store.get('vortex_best',0)>0||store.get('vortex_tutseen',0);if(!location.hash&&played&&seen!==CUR)setTimeout(()=>{if(mode==='start')openLog()},500);else if(!played){store.set('vortex_seenver',CUR);logBadge()}}
 }
 </script>

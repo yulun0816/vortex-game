@@ -7,6 +7,7 @@
  * 2. 好友對戰的房間狀態放在 CacheService（不寫進表單），10 分鐘沒動靜自動消失。
  * 3.「games」工作表記錄每一局的數據（波數、失控次數、技能等），用來調整平衡。
  * 4.「feedback」工作表收玩家的意見回饋。
+ * 5.「saves」工作表是雲端存檔，一個存檔代碼一列；在「指令」欄選「重置」可以清掉玩家的進度。
  *
  * 安全設計：
  * - @OnlyCurrentDoc：這支程式只能碰「這一份」試算表，碰不到你雲端硬碟裡的其他檔案。
@@ -50,7 +51,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.a === 'board') return out_(board_(p.kind, int_(p.d, 99999999), clean_(p.me, 40)));
-    return out_({ ok: true, hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
+    return out_({ ok: true, ver: 2, cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
   } catch (err) {
     return out_({ error: String(err) });
   }
@@ -65,6 +66,7 @@ function doPost(e) {
     if (b.a === 'room') return out_(room_(b));
     if (b.a === 'log') return out_(log_(b));
     if (b.a === 'feedback') return out_(feedback_(b));
+    if (b.a === 'sync' || b.a === 'load' || b.a === 'save') return out_(cloud_(b));
     return out_({ error: 'unknown action' });
   } catch (err) {
     return out_({ error: String(err) });
@@ -213,4 +215,126 @@ function feedback_(b) {
   if (sh.getLastRow() > 20000) return { error: 'sheet full' };
   sh.appendRow([new Date(), safe_(id, 40), safe_(b.name, 16) || '匿名', text]);
   return { ok: true };
+}
+
+/* ---------- 雲端存檔（saves 工作表，一個存檔代碼一列） ----------
+ * 管理玩家：在「指令」欄選
+ *   重置 → 雲端進度、排行榜成績馬上清掉，玩家下次連網打開遊戲時手機也會歸零。清掉前自動留底。
+ *   還原 → 把重置前的留底放回來，玩家下次打開就會恢復。
+ * 只刪掉整列沒有用：玩家手機裡還有一份，下次會再傳上來。
+ */
+const SV = 'saves';
+const SVH = ['存檔代碼', '名字', '玩家編號', '進度摘要', '更新時間', '指令', '狀態', '版本', '重置次數', '裝置', '進度資料', '重置前留底', '成績留底', '重置時間'];
+const C_ = { code: 0, name: 1, pid: 2, sum: 3, at: 4, cmd: 5, st: 6, rev: 7, ep: 8, dev: 9, data: 10, bak: 11, bsc: 12, ra: 13 };
+
+function saves_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SV);
+  if (!sh) {
+    sh = ss.insertSheet(SV);
+    sh.appendRow(SVH);
+    sh.setFrozenRows(1);
+    // 進度資料很長：不換行，並把玩家用不到的欄位先藏起來
+    sh.getRange(1, 1, sh.getMaxRows(), SVH.length).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+    sh.getRange(2, C_.cmd + 1, sh.getMaxRows() - 1, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(['重置', '還原'], true).setAllowInvalid(true).build());
+    sh.hideColumns(C_.rev + 1, SVH.length - C_.rev);
+    sh.setColumnWidth(1, 170); sh.setColumnWidth(4, 330); sh.setColumnWidth(7, 280);
+  }
+  return sh;
+}
+function code_(s) {
+  s = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return /^[A-HJ-NP-Z2-9]{12}$/.test(s) ? '風-' + s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8) : '';
+}
+function findSave_(sh, code) {
+  const n = sh.getLastRow();
+  if (n < 2) return 0;
+  const v = sh.getRange(2, 1, n - 1, 1).getValues();
+  for (let i = 0; i < v.length; i++) if (String(v[i][0]) === code) return i + 2;
+  return 0;
+}
+const readSave_ = (sh, row) => sh.getRange(row, 1, 1, SVH.length).getValues()[0];
+const writeSave_ = (sh, row, v) => sh.getRange(row, 1, 1, SVH.length).setValues([v]);
+const when_ = () => Utilities.formatDate(new Date(), SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(), 'M/d HH:mm');
+const pidOf_ = v => String(v == null ? '' : v).replace(/^'/, '');
+
+function takeScores_(pid) { // 拿掉這位玩家的排行榜成績，回傳留底
+  const out = [];
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+  if (!pid || !sh) return out;
+  const vals = sh.getDataRange().getValues();
+  for (let i = vals.length - 1; i >= 1; i--) if (pidOf_(vals[i][1]) === pid) { out.unshift(vals[i].slice(0, HEAD.length)); sh.deleteRow(i + 1); }
+  return out;
+}
+function putScores_(rows) {
+  if (!rows.length) return;
+  const sh = sheet_(), have = {};
+  sh.getDataRange().getValues().slice(1).forEach(v => { have[v[0] + '|' + pidOf_(v[1])] = 1; });
+  rows.forEach(r => { if (!have[r[0] + '|' + pidOf_(r[1])]) { r[8] = new Date(r[8]); sh.appendRow(r); } });
+}
+function doCmd_(sh, row) { // 執行「指令」欄
+  const v = readSave_(sh, row), cmd = String(v[C_.cmd]).trim();
+  if (!v[C_.code] || (cmd !== '重置' && cmd !== '還原')) return v;
+  if (cmd === '重置') {
+    const sc = takeScores_(pidOf_(v[C_.pid]));
+    if (v[C_.data]) { v[C_.bak] = v[C_.data]; v[C_.bsc] = JSON.stringify(sc).slice(0, 45000); }
+    v[C_.data] = ''; v[C_.sum] = '（已重置）'; v[C_.ra] = Date.now();
+    v[C_.st] = '已重置 ' + when_() + '，玩家下次打開會歸零';
+  } else if (!v[C_.bak]) {
+    v[C_.cmd] = ''; v[C_.st] = '沒有留底可以還原';
+    writeSave_(sh, row, v); return v;
+  } else {
+    const now = v[C_.data];
+    v[C_.data] = v[C_.bak]; v[C_.bak] = now; v[C_.ra] = 0; v[C_.sum] = '（已還原）';
+    try { const p = JSON.parse(JSON.parse(v[C_.data]).vortex_pid || '""'); if (p) v[C_.pid] = safe_(p, 40); } catch (x) {}
+    try { putScores_(JSON.parse(v[C_.bsc] || '[]')); } catch (x) {}
+    v[C_.bsc] = ''; v[C_.st] = '已還原 ' + when_() + '，玩家下次打開會恢復';
+  }
+  v[C_.cmd] = ''; v[C_.dev] = 'admin';
+  v[C_.rev] = (Number(v[C_.rev]) || 0) + 1; v[C_.ep] = (Number(v[C_.ep]) || 0) + 1;
+  writeSave_(sh, row, v);
+  return v;
+}
+// 在試算表選「重置／還原」時自動執行（不用按按鈕）
+function onEdit(e) {
+  if (!e || !e.range) return;
+  const sh = e.range.getSheet();
+  if (sh.getName() !== SV) return;
+  const c0 = e.range.getColumn(), c1 = c0 + e.range.getNumColumns() - 1;
+  if (C_.cmd + 1 < c0 || C_.cmd + 1 > c1) return;
+  for (let r = Math.max(2, e.range.getRow()); r < e.range.getRow() + e.range.getNumRows(); r++) doCmd_(sh, r);
+}
+const meta_ = v => ({ rev: Number(v[C_.rev]) || 0, ep: Number(v[C_.ep]) || 0, ra: Number(v[C_.ra]) || 0, dev: String(v[C_.dev]), sum: pidOf_(v[C_.sum]), at: v[C_.at] ? new Date(v[C_.at]).getTime() : 0, empty: !v[C_.data] });
+
+function cloud_(b) {
+  const code = code_(b.code);
+  if (!code) return { error: 'bad code' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sh = saves_(), row = findSave_(sh, code);
+    let v = row ? doCmd_(sh, row) : null; // onEdit 沒觸發到的指令，這裡補做
+    if (b.a === 'sync') return v ? Object.assign({ ok: true }, meta_(v)) : { ok: true, none: true };
+    if (b.a === 'load') return v ? Object.assign({ ok: true, data: String(v[C_.data] || '') }, meta_(v)) : { ok: true, none: true };
+    // save
+    const data = String(b.data || '');
+    if (data.length > 45000) return { error: 'too big' };
+    try { const o = JSON.parse(data); if (!o || typeof o !== 'object' || Array.isArray(o)) throw 0; } catch (x) { return { error: 'bad data' }; }
+    const dev = clean_(b.dev, 20).replace(/[^A-Za-z0-9]/g, '');
+    if (v) {
+      const m = meta_(v);
+      if (m.ep > int_(b.ep, 1e6)) return Object.assign({ ok: true, forced: true }, m);
+      if (m.rev > int_(b.rev, 1e9) && m.dev !== dev && !b.force) return Object.assign({ ok: true, conflict: true }, m);
+    } else {
+      if (sh.getLastRow() > 5000) return { error: 'sheet full' };
+      v = SVH.map(() => ''); v[C_.code] = code; v[C_.ep] = int_(b.ep, 1e6); v[C_.ra] = 0;
+    }
+    v[C_.name] = safe_(b.name, 16) || '匿名'; v[C_.pid] = safe_(b.id, 40); v[C_.sum] = safe_(b.sum, 120);
+    v[C_.at] = new Date(); v[C_.dev] = dev; v[C_.data] = data; v[C_.rev] = Math.max(Number(v[C_.rev]) || 0, int_(b.rev, 1e9)) + 1;
+    if (row) writeSave_(sh, row, v); else sh.appendRow(v);
+    return { ok: true, rev: v[C_.rev], ep: Number(v[C_.ep]) || 0 };
+  } finally {
+    lock.releaseLock();
+  }
 }
