@@ -24,6 +24,10 @@
    python3 tools/skill_test.py           # 有動到主動技能、解鎖條件、收藏時
    python3 tools/daily_test.py           # 有動到關卡生成時：同一天大家一樣、不同天不一樣
    python3 tools/cloud_test.py           # 有動到雲端存檔或 Code.gs 時
+   python3 tools/sprint_test.py          # 有動到極速模式時（下面兩支也要跑）
+   python3 tools/sprint_edge_test.py     # 換場、60 秒截止、切背景、重開、稱號、流派
+   python3 tools/sprint_sync_test.py     # 有動到成績上傳或 Code.gs 時：斷線、重試、名次、摘要
+   python3 tools/coach_test.py           # 有動到手勢、教學、練習場時：真的觸控事件
    python3 tools/sim.py                  # 改數值時：模擬一般玩家和高手各 24 局；加 story = 故事 100 關各 6 次
    ```
    需要 `pip install playwright pillow numpy scipy`。畫面有變時一定要截圖看過（手機尺寸 390×760）。
@@ -89,6 +93,13 @@
 - 故事模式走輕鬆搞笑路線，過關不加時間；打王也不加時間。
 - 每日挑戰全部玩家同一局：會影響關卡的亂數只能用 `RW`、`RL`、`RC`，不要用 `Math.random()`。4.8.3 起每一組開始前用 `setSeed(關, 組)` 重設 `RW`（日期＋第幾關第幾組），打王快慢、拿什麼卡都不會影響排法；玩家的卡如果要改燈籠（例如鞭炮卡 `moreBoom()`），一定要等全部排好之後再換，不能在排的途中多抽或少抽亂數。改到關卡生成後跑 `tools/daily_test.py`。故事和教學維持舊的方式。
 - 視窗的標題和關閉按鈕固定在畫面上，不用滑到底。
+- 延遲效果（5.0.1）：會動到分數或燈籠的 `setTimeout` 一律改用 `later()`，換局、換場或極速時間到會自動作廢。只有聲音和提示字可以用 `setTimeout`。新的一局由 `resetRunState()` 清手勢和特效，換一組燈籠由 `clearGridEffects()` 清舊彈道。
+- 極速換場（5.0.1）：`raceClock()` 判斷時間，還有天燈在飛就等最多 `RACE_GRACE` 0.35 秒，再由 `raceNext()` 換場；等待中放手由 `raceHold()` 記下，`raceFire()` 在新場射出。極速不套用慢動作。
+- 稱號（5.0.1）：條件、名字、提示都在 `TITLES` 一張表，由難到易；名字會存檔，不能改。極速最後十秒送的滿風力不算，要看 `S.wind.natural`。
+- 流派時機（5.0.1）：自由玩第 1、3 組王，每日和對戰第 2、4 組王。每日和對戰要改的話，從新賽日或新房間開始。
+- 成績上傳（5.0.1）：`sqAdd()` 排進 `vortex_sendq`，伺服器確認才刪。每日和極速共用。待送清單和摘要（`vortex_stat`）只屬於這台裝置，不進雲端存檔（`CSKIP`）。
+- 反轉融合的軌跡用 `trail`（1.5 秒），不要改回用 `pts`（0.55 秒），不然畫得不快的人永遠觸發不了。
+- 手勢靈敏度只在練習場（`begin('prac')`）有效，正式模式一律標準。
 
 ## 圖片
 

@@ -8,6 +8,8 @@
  * 3.「games」工作表記錄每一局的數據（波數、失控次數、技能等），用來調整平衡。
  * 4.「feedback」工作表收玩家的意見回饋。
  * 5.「saves」工作表是雲端存檔，一個存檔代碼一列；在「指令」欄選「重置」可以清掉玩家的進度。
+ * 6.「runs」工作表：5.0.1 起每局一筆遊玩摘要，沒有暱稱和玩家編號，玩家可以在設定關掉。
+ * 7.「flags」工作表：分數高得不尋常的成績，只做記號給你看，不會擋下來。
  *
  * 安全設計：
  * - @OnlyCurrentDoc：這支程式只能碰「這一份」試算表，碰不到你雲端硬碟裡的其他檔案。
@@ -48,6 +50,28 @@ function int_(x, max) {
   x = Math.floor(Number(x) || 0);
   return Math.max(0, Math.min(max, x));
 }
+const whole_ = (x, lo, hi) => typeof x === 'number' && Number.isInteger(x) && x >= lo && x <= hi;
+// 八位數日期換成天數；不存在的日期（例如 20261340）回傳 NaN
+function dayNo_(d) {
+  const y = Math.floor(d / 10000), m = Math.floor(d / 100) % 100, t = Date.UTC(y, m - 1, d % 100), b = new Date(t);
+  return y > 2000 && b.getUTCMonth() === m - 1 && b.getUTCDate() === d % 100 ? t / 864e5 : NaN;
+}
+const taipeiDay_ = () => Math.floor((Date.now() + 8 * 3600e3) / 864e5);
+
+/* 成績合理性檢查：不對的直接退回，不要先截成合法的高分。
+ * 5.0.0 以前的遊戲不會送 runId，那些只檢查日期和分數，照舊收下。
+ * 分數仍是玩家手機自己回報的，這裡擋不住懂程式的人。 */
+function badRun_(b, fast) {
+  if (!whole_(b.d, 20000101, 99991231) || isNaN(dayNo_(b.d))) return 'date';
+  if (!whole_(b.s, 0, 10000000)) return 'score';
+  if (b.runId === undefined) return '';
+  if (typeof b.runId !== 'string' || !/^[\w-]{6,40}$/.test(b.runId)) return 'runId';
+  if (Math.abs(dayNo_(b.d) - taipeiDay_()) > 1) return 'day'; // 前後各容許一天：跨時區，或午夜前開跑
+  if (!whole_(b.elapsedMs, fast ? 59000 : 0, 864e5)) return 'elapsed'; // 每日可以暫停後直接結束，所以不設下限
+  if (!whole_(b.w, 0, 999) || !whole_(b.f, 0, 99) || !whole_(b.k, 0, 9999)) return 'stats';
+  return '';
+}
+const ODD = 250000; // 極速分數超過這個就記到 flags，只做記號（模擬高手最高約 12 萬；真人可能更強，有真人資料後再調）
 
 /* ---------- GET: 讀排行榜 ---------- */
 function doGet(e) {
@@ -55,7 +79,7 @@ function doGet(e) {
   try {
     if (p.a === 'sprint') return out_(board_('day', int_(p.d, 99999999), clean_(p.me, 40), true));
     if (p.a === 'board') return out_(board_(p.kind, int_(p.d, 99999999), clean_(p.me, 40)));
-    return out_({ ok: true, ver: 2, cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
+    return out_({ ok: true, ver: 3, feat: ['sprint', 'myRank', 'stat'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
   } catch (err) {
     return out_({ error: String(err) });
   }
@@ -70,6 +94,7 @@ function doPost(e) {
     if (b.a === 'submit') return out_(submit_(b));
     if (b.a === 'room') return out_(room_(b));
     if (b.a === 'log') return out_(log_(b));
+    if (b.a === 'stat') return out_(stat_(b));
     if (b.a === 'feedback') return out_(feedback_(b));
     if (b.a === 'sync' || b.a === 'load' || b.a === 'save') return out_(cloud_(b));
     return out_({ error: 'unknown action' });
@@ -80,11 +105,15 @@ function doPost(e) {
 
 function submit_(b, fast) {
   const id = clean_(b.id, 40), name = safe_(b.name, 16) || '匿名';
-  const d = int_(b.d, 99999999), s = int_(b.s, 10000000);
-  if (!id || !d) return { error: 'missing id or date' };
+  if (!id || !b.d) return { error: 'missing id or date' };
+  const why = badRun_(b, fast);
+  if (why) return { error: 'invalid ' + why, code: 'INVALID_RESULT' };
+  const d = b.d, s = b.s, mode = fast ? 'sprint_' : 'sub_', done = b.runId ? mode + 'ok_' + id + '_' + b.runId : '';
   const cache = CacheService.getScriptCache();
-  if (cache.get((fast ? 'sprint_' : 'sub_') + id)) return { error: 'too fast' };
-  cache.put((fast ? 'sprint_' : 'sub_') + id, '1', 5);
+  // 同一局已經收過（玩家沒收到回應又送一次）：直接回名次，不用再寫
+  if (done && cache.get(done) === String(s)) return rankOf_(d, id, fast);
+  if (cache.get(mode + id)) return { error: 'too fast', retryAfterMs: 5000 };
+  cache.put(mode + id, '1', 5);
   const cards = Array.isArray(b.c) ? b.c.slice(0, 12).map(c => clean_(c, 12).replace(/[^a-z]/g, '')).join(',') : '';
   const rec = [d, safe_(id, 40), name, s, int_(b.w, 999), int_(b.f, 99), int_(b.k, 999), cards, new Date()];
 
@@ -101,12 +130,16 @@ function submit_(b, fast) {
     if (row < 0) sh.appendRow(rec);
     else if (s > Number(vals[row - 1][3])) sh.getRange(row, 1, 1, HEAD.length).setValues([rec]);
     else sh.getRange(row, 3).setValue(name);
+    if (fast && s > ODD) sheetOf_('flags', ['time', 'player_id', 'mode', 'date', 'score', 'run_id']).appendRow([new Date(), safe_(id, 40), 'sprint', d, s, safe_(b.runId, 40)]);
   } finally {
     lock.releaseLock();
   }
+  if (done) cache.put(done, String(s), 600);
+  return rankOf_(d, id, fast);
+}
+function rankOf_(d, id, fast) {
   const bd = board_('day', d, id, fast);
-  const i = bd.rows.findIndex(r => r.me);
-  return { ok: true, rank: i + 1, total: bd.total };
+  return { ok: true, rank: bd.myRank, total: bd.total, best: bd.myBest };
 }
 
 function ymd_(dt) { return dt.getFullYear() * 10000 + (dt.getMonth() + 1) * 100 + dt.getDate(); }
@@ -149,10 +182,14 @@ function board_(kind, d, me, fast) {
   }
   rows.sort((a, b) => b.s - a.s);
   const total = rows.length;
+  // 名次要在截取前 50 名之前算，第 51 名以後才不會變成 0
+  const mi = me ? rows.findIndex(r => r.id === me) : -1;
   // 不把別人的 player_id 傳出去，只標出「是不是你」
   return {
     total,
     champ,
+    myRank: mi + 1,
+    myBest: mi < 0 ? 0 : rows[mi].s,
     rows: rows.slice(0, 50).map(r => ({ name: clean_(String(r.name).replace(/^'/, ''), 16), s: r.s, w: r.w, c: r.c, me: !!me && r.id === me }))
   };
 }
@@ -206,6 +243,26 @@ function log_(b) {
   const list = a => Array.isArray(a) ? a.slice(0, 20).map(x => clean_(x, 12).replace(/[^a-z]/g, '')).join(',') : '';
   sh.appendRow([new Date(), safe_(id, 40), safe_(b.kind, 12), int_(b.s, 10000000), int_(b.w, 999), int_(b.f, 99), int_(b.k, 999),
     int_(b.ov, 999), int_(b.miss, 999), int_(b.dur, 100000), safe_(String(b.act || '').replace(/[^a-z]/g, ''), 12), list(b.c), list(b.y), int_(b.lite, 1)]);
+  return { ok: true };
+}
+
+/* ---------- 遊玩摘要（runs 工作表，每局最多一筆） ----------
+ * who 是裝置自己隨機產生的代號，和 player_id 沒有關聯，只用來看隔天有沒有回來玩。
+ * first_hit_ms：第一次觸控到第一次打中（-1 = 整局沒打中）；again：上一局結算 30 秒內再開的；
+ * rev_try／rev_ok：反轉嘗試與成功；due／ack：這段期間應該上傳和已經確認的成績數。 */
+const RUNH = ['time', 'day', 'who', 'first_day', 'version', 'kind', 'end', 'score', 'seconds', 'wave', 'first_hit_ms', 'tut_step', 'again', 'rev_try', 'rev_ok', 'path_offer', 'path_pick', 'wind', 'touch', 'lite', 'due', 'ack', 'error'];
+function stat_(b) {
+  if (!/^u[a-z0-9]{8,30}$/.test(String(b.u || ''))) return { error: 'missing id' };
+  const cache = CacheService.getScriptCache();
+  if (cache.get('stat_' + b.u)) return { error: 'too fast' };
+  cache.put('stat_' + b.u, '1', 3);
+  const sh = sheetOf_('runs', RUNH);
+  if (sh.getLastRow() > 200000) return { error: 'sheet full' };
+  const w = (x, n) => String(x == null ? '' : x).replace(/[^\w.]/g, '').slice(0, n), list = a => Array.isArray(a) ? a.slice(0, 8).map(x => w(x, 10)).join(',') : '';
+  const now = new Date(), day = new Date(taipeiDay_() * 864e5);
+  sh.appendRow([now, day.getUTCFullYear() * 10000 + (day.getUTCMonth() + 1) * 100 + day.getUTCDate(), b.u, int_(b.first, 99999999), w(b.v, 10), w(b.kind, 8), w(b.why, 8),
+    int_(b.s, 10000000), int_(b.sec, 86400), int_(b.w, 999), Number(b.fh) < 0 ? -1 : int_(b.fh, 1e7), int_(b.step, 9), int_(b.re, 1), int_(b.ra, 999), int_(b.rf, 999),
+    list(b.off), list(b.pick), int_(b.nat, 4), w(b.by, 8), int_(b.lite, 1), int_(b.due, 999), int_(b.ack, 999), w(b.err, 40)]);
   return { ok: true };
 }
 
