@@ -790,7 +790,7 @@ function mxBlock(f,ox,oy){let hitB=false;
   if(hitB){f.grp.grd=1;burst(f.x,f.y,'#cfe9ff',6);if(T-(S.clT??-9)>.12){S.clT=T;tone(1500,.05,'square',.03)}}return hitB}
 function mxTick(dt){if(!S.mx||!S.mx.length||S.drop>0||S.frost>0)return false;S.mT+=dt;
   if(HM('sink')){S.sk+=dt*(S.skV||5);if(S.tg.some(t=>!t.lit&&t.k!=='bad'&&t.y>SINKY)){storyFail('燈籠掉到地上了…');return true}}
-  if(HM('twin'))for(const t of S.tg)if(t.lit&&t.tw&&!t.tw.lit&&(t.twT-=dt)<=0){t.lit=0;t.hp=1;S.lit--;burst(t.x,t.y,'#554',6);texts.push({x:t.x,y:t.y-16,s:'太孤單，熄了',l:.8,c:'#ffb3cf'})}
+  if(HM('twin'))for(const t of S.tg)if(t.lit&&t.tw&&!t.tw.lit&&(t.twT-=dt)<=0){t.lit=0;t.out=1;t.hp=1;S.lit--;burst(t.x,t.y,'#554',6);texts.push({x:t.x,y:t.y-16,s:'太孤單，熄了',l:.8,c:'#ffb3cf'})}
   if(HM('strike')){if(!S.bo){if((S.boT-=dt)<=0){S.bo={x:V.s>.1?V.x:60+Math.random()*280,t:.95};tone(220,.5,'sawtooth',.05)}}
     else if((S.bo.t-=dt)<=0){const b=S.bo;S.bo=null;S.boT=Math.max(1.7,3.3-(S.story?S.story.ch*.12:S.wave*.03));S.boF={x:b.x,t:.25};shake=10;noise(.35,3000,150,.28);
       if(V.s>.12&&Math.abs(V.x-b.x)<52){for(const l of S.L)if(Math.hypot(l.x-V.x,l.y-V.y)<V.R+70){l.vx=(Math.random()-.5)*700;l.vy=(Math.random()-.5)*500}V.s=0;V.heat=0;V.cool=.9;down=false;pts=[];humSet(0);S.time=Math.max(0,S.time-2);buzz([60,40,60]);texts.push({x:W/2,y:330,s:'被雷打到！ -2 秒',l:1.2,c:'#ff9a9a',big:1})}}}
@@ -989,6 +989,14 @@ function addGuards(ro,bu){const c=S.tg.filter(t=>t.k==='n'&&!t.rope&&!t.bub&&!t.
 /* 技能、爆炸造成的傷害：一次扣 n 層；繩子只會被技能震斷，泡泡會被震破 */
 function dmgT(t,m,n,src,dep){if(t.lit||t.lk||t.k==='bad'||t.k==='boss')return;if(t.rope||t.bub){if(src==='bolt'||src==='sk'){t.rope=0;t.bub=0;unG(t,'cut')}return}
   if(t.hp>n){t.hp-=n;t.glow=.8;burst(t.x,t.y,'#ffb37a',5);return}t.hp=1;light(t,m,false,src==='sk'?null:src,false,dep)}
+/* 熄燈提示：快熄的燈籠閃爍倒數；熄掉的用亮圈標出來；剩 3 盞以內全部標出來 */
+const FADE=()=>S&&(MD('fade')||(S.goal&&S.goal.t==='keep'));
+function fadeUI(){if(!MD('fade')||!S.tg.length)return;const n=S.tg.filter(t=>!t.lit&&t.k!=='bad').length;if(n===S.fdN&&S.fdW===S.wave+'/'+S.sub)return;S.fdN=n;S.fdW=S.wave+'/'+S.sub;wvLabel();$('wv').textContent+=`・剩 ${n} 盞`}
+function drawFade(t,few){if(t.k==='bad'||t.k==='badgone'||t.k==='boss')return;const r=21;
+  if(t.lit){const left=t.wn?Math.max(0,S.gT):MD('fade')&&t.k==='n'?8-(T-(t.litT||T)):9,mx=t.wn?1:3;if(left>mx)return;const u=Math.max(0,left/mx);
+    g.save();g.translate(t.x,t.y);g.lineCap='round';if(Math.sin(T*(u<.4?26:14))>0){g.fillStyle='rgba(20,10,40,.5)';g.beginPath();g.arc(0,0,16,0,7);g.fill()}
+    g.strokeStyle=u<.4?'#ff6a5a':'#ffd45a';g.lineWidth=3.5;g.beginPath();g.arc(0,0,r,-Math.PI/2,-Math.PI/2+Math.PI*2*u);g.stroke();g.restore()}
+  else if(t.out||few){const p=.5+.5*Math.sin(T*6);g.save();g.translate(t.x,t.y);g.strokeStyle=`rgba(143,233,255,${.55+p*.45})`;g.lineWidth=3;g.setLineDash([7,5]);g.lineDashOffset=-T*18;g.beginPath();g.arc(0,0,r+2+p*3,0,7);g.stroke();g.restore()}}
 function drawGuard(t){if(t.lit)return;if(t.rope){const r=t.r?t.r*1.05:19;g.save();g.translate(t.x,t.y);g.lineCap='round';for(const [w,c]of[[7,'#4a2a12'],[4.5,'#e2b878']]){g.strokeStyle=c;g.lineWidth=t.r?w*1.6:w;g.beginPath();g.moveTo(-r,-r*.7);g.quadraticCurveTo(0,r*.25,r,r*.7);g.moveTo(r,-r*.7);g.quadraticCurveTo(0,r*.25,-r,r*.7);g.stroke()}g.fillStyle='#e2b878';g.strokeStyle='#4a2a12';g.lineWidth=1.5;g.beginPath();g.arc(0,r*.05,t.r?8:4.5,0,7);g.fill();g.stroke();
     if(t.r){g.fillStyle='#fff';g.strokeStyle='#4a2a12';g.lineWidth=4;g.font='900 15px "Noto Sans TC",sans-serif';g.textAlign='center';g.strokeText('劃 '+t.rope+' 刀',0,r+20);g.fillText('劃 '+t.rope+' 刀',0,r+20)}g.restore()}
   if(t.bub){const r=25+Math.sin(T*4+t.bx)*1.5;g.save();g.translate(t.x,t.y);g.fillStyle='rgba(170,225,255,.22)';g.strokeStyle='rgba(225,248,255,.95)';g.lineWidth=2.5;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.stroke();g.strokeStyle='#fff';g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(0,0,r-6,-2.7,-1.9);g.stroke();g.restore()}}
@@ -1088,7 +1096,8 @@ function step(dt){
   const boss=s.tg.find(t=>t.k==='boss'&&!t.lit&&(t.bt==='king'||t.bt==='thunder'||!t.bt));
   if(boss&&s.drop===0){s.bossT-=dt;if(s.bossT<=0&&s.cl.length<(boss.bt==='thunder'?3:2)){s.cl.push({x:boss.x,y:boss.y+50+RW()*60,s:(RW()<.5?-1:1)*(50+RW()*40)});s.bossT=boss.bt==='thunder'?3.5:5;noise(.3,400,1500,.1)}}
   if(mxTick(dt))return;
-  if(MD('fade'))for(const t of s.tg)if(t.lit&&t.k==='n'&&T-(t.litT||T)>8&&!s.tg.every(o=>o.lit||o.k==='bad')){t.lit=0;t.hp=1;S.lit--;burst(t.x,t.y,'#554',6);texts.push({x:t.x,y:t.y-16,s:'熄了',l:.6,c:'#cfc8d8'})}
+  if(MD('fade'))for(const t of s.tg)if(t.lit&&t.k==='n'&&T-(t.litT||T)>8&&!s.tg.every(o=>o.lit||o.k==='bad')){t.lit=0;t.out=1;t.hp=1;S.lit--;tone(196,.12,'triangle',.05);burst(t.x,t.y,'#554',6);texts.push({x:t.x,y:t.y-16,s:'熄了',l:.9,c:'#8fe9ff'})}
+  fadeUI();
   for(const t of s.tg){t.glow=Math.max(0,t.glow-dt*1.5);if(t.k==='boss'&&!t.lit&&t.burn>0){t.burn-=dt;t.bt0=(t.bt0||0)+dt;if(t.bt0>=.5){t.bt0=0;if(t.hp>1){t.hp--;texts.push({x:t.x+(Math.random()-.5)*30,y:t.y-t.r,s:'灼燒 -1',l:.5,c:'#ff9a4a'})}}if(Math.random()<.3)parts.push({x:t.x+(Math.random()-.5)*t.r,y:t.y+t.r*.3,vx:0,vy:-60,l:.4,c:'#ff8a3a',r:2.5})}}
   if(s.tut){tutTick(dt);$('sc').textContent=s.score;return}
   if(s.goal){goalTick(dt);if(mode!=='play')return}
@@ -1394,7 +1403,7 @@ function drawVortex(){
 function render(){
   g.setTransform(dpr*sc,0,0,dpr*sc,0,0);if(shake>0)g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   bg();
-  if(S){drawMxBack();S.tg.forEach(drawTarget);S.tg.forEach(drawGuard);if(S.mx&&S.mx.length)S.tg.forEach(drawMxOn);if(down&&V.s<.3&&pts.length>1&&straight(150)>.93){const nw=performance.now(),q=pts.filter(p=>nw-p.t<160);if(q.length>1){g.save();g.lineCap=g.lineJoin='round';for(const[w,c]of[[12,'rgba(160,220,255,.35)'],[4,'#fff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();q.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke()}g.restore()}}if(S.dead&&S.dead.length){S.dead=S.dead.filter(d=>T-d.t0<1.8);for(const d of S.dead){const k=T-d.t0,im=IMG(d.n);if(!im)continue;const sz=d.r*2.9,f=Math.max(0,k-.6);g.save();g.globalAlpha=Math.max(0,1-f/1.2);g.translate(d.x+Math.sin(k*9)*(k<.6?4:0),d.y+f*f*260);g.rotate(f*.8);g.drawImage(im,-sz/2,-sz/2,sz,sz);g.restore()}}S.cl.forEach(drawCloud);
+  if(S){drawMxBack();S.tg.forEach(drawTarget);S.tg.forEach(drawGuard);if(FADE()){const few=S.drop===0&&S.tg.filter(t=>!t.lit&&t.k!=='bad').length<=3;for(const t of S.tg)drawFade(t,few)}if(S.mx&&S.mx.length)S.tg.forEach(drawMxOn);if(down&&V.s<.3&&pts.length>1&&straight(150)>.93){const nw=performance.now(),q=pts.filter(p=>nw-p.t<160);if(q.length>1){g.save();g.lineCap=g.lineJoin='round';for(const[w,c]of[[12,'rgba(160,220,255,.35)'],[4,'#fff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();q.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke()}g.restore()}}if(S.dead&&S.dead.length){S.dead=S.dead.filter(d=>T-d.t0<1.8);for(const d of S.dead){const k=T-d.t0,im=IMG(d.n);if(!im)continue;const sz=d.r*2.9,f=Math.max(0,k-.6);g.save();g.globalAlpha=Math.max(0,1-f/1.2);g.translate(d.x+Math.sin(k*9)*(k<.6?4:0),d.y+f*f*260);g.rotate(f*.8);g.drawImage(im,-sz/2,-sz/2,sz,sz);g.restore()}}S.cl.forEach(drawCloud);
     if(!S.tut&&(S.streak>=2||S.shield)){g.fillStyle='#bfe8ff';g.font='900 15px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillText((S.streak>=2?`連中加成 +${Math.round((sMul()-1)*100)}%`:'')+(S.shield?'　護符 '+S.shield:''),W/2,H-16)}
     for(const f of S.F){if(f.fire&&Math.random()<.6)parts.push({x:f.x,y:f.y,vx:(Math.random()-.5)*40,vy:-30,l:.35,c:Math.random()<.5?'#ff8a3a':'#ffd24a',r:2+Math.random()*2});g.strokeStyle=f.cold?'rgba(150,210,255,.4)':'rgba(255,220,150,.35)';g.lineWidth=6;g.lineCap='round';g.beginPath();f.tr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();drawLantern(f.x,f.y,f.rot,f.c,f.cold?'cold':'fly')}
     drawVortex();if(S.es)drawEsc();for(const l of S.L){const c=caught(l);drawLantern(l.x,l.y,l.rot,l.c,c?(V.dir<0?'cold':'in'):'')}}
@@ -1449,6 +1458,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'4.5.1',d:'12/23',t:'熄燈關看得更清楚',i:['燈籠快熄掉前會閃爍，並出現倒數圈','熄掉的燈籠會用藍色虛線圈標出來，剩 3 盞以內時全部標出來','每日挑戰和自由玩的「熄燈」關，上方會顯示還剩幾盞','故事「防熄」關會先預告 1 秒，哪幾盞快要熄了']},
  {v:'4.5',d:'12/23',t:'完美放手更好抓',i:['進入綠色區時，整個龍捲風會變綠，還有清楚的提示音，眼睛可以留在燈籠上','後面關卡的綠色區會自動變寬，不會再快到按不到','每日挑戰、自由玩和對戰：變綠時吸入範圍變大，而且完美放手就算沒打中也不扣秒','完美放手的加秒，改成有打中才給','差一點點放手會得到「不錯」：天燈多穿 1 盞，也不會中斷完美連續']},
  {v:'4.4.1',d:'12/23',t:'天燈位置與燈籠王圖片修正',i:['天燈改停在比較下面的地方，不再跟燈籠擠在一起，手指也比較好畫圈','修正燈籠王有時會閃出舊圖的問題，圖片會提早下載好','故事對話裡的燈籠王也換成新圖','修正第 21 關以後，完美放手顯示的加秒數不對']},
  {v:'4.4',d:'12/23',t:'每日挑戰也算修行和技能等級',i:['小風修行現在每日挑戰也有效，練得越久，分數越高','每日挑戰的技能等級也全部算，不再只算到 Lv5','每天的關卡一樣是全部玩家同一局','第 19 關以後補的時間逐關變少，精英燈籠和燈籠王補的時間也變少：練得越高，才能推得越遠','好友對戰維持不套用修行、技能最多算到 Lv5，大家公平比']},
@@ -1745,7 +1755,8 @@ function goalTick(dt){const g=S.goal;let cur=0;
     $('bl').textContent='小天燈';$('bs').textContent='♥'.repeat(Math.max(0,e.hp))+'♡'.repeat(3-Math.max(0,e.hp));
     if(e.hp<=0)storyFail('小天燈被雷打下來了…');else if(e.y<=88)goalWin();return}
   const un=S.tg.filter(t=>!t.lit&&t.k!=='bad').length,busy=S.F.length||S.drop>0||slow>0;
-  if(g.t==='keep'){const on=S.tg.filter(t=>t.lit&&(t.k==='n'||t.k==='ice'));if(S.drop===0&&(S.gT-=dt)<=0){S.gT=3;if(un&&on.length>2)for(let i=0;i<g.n&&on.length;i++){const t=on.splice(Math.floor(RW()*on.length),1)[0];t.lit=0;t.hp=1;S.lit--;burst(t.x,t.y,'#554',6);texts.push({x:t.x,y:t.y-16,s:'熄了',l:.7,c:'#cfc8d8'})}}
+  if(g.t==='keep'){const on=S.tg.filter(t=>t.lit&&(t.k==='n'||t.k==='ice'));if(S.drop===0){S.gT-=dt;if(S.gT<=1&&!S.gW){S.gW=1;if(un&&on.length>2)for(let i=0;i<g.n&&on.length;i++)on.splice(Math.floor(RW()*on.length),1)[0].wn=1} // 先閃 1 秒預告哪幾盞要熄
+    if(S.gT<=0){S.gT=3;S.gW=0;let z=0;for(const t of S.tg)if(t.wn){t.wn=0;if(un&&t.lit){z=1;t.lit=0;t.out=1;t.hp=1;S.lit--;burst(t.x,t.y,'#554',6);texts.push({x:t.x,y:t.y-16,s:'熄了',l:.9,c:'#8fe9ff'})}}if(z)tone(196,.12,'triangle',.05)}}
     $('bl').textContent='還沒亮';$('bs').textContent=un;return}
   if(g.t==='pf'){$('bl').textContent='完美';$('bs').textContent=`${S.pfN||0}/${g.n}`;if((S.pfN||0)>=g.n){goalWin();return}}
   else{cur=g.t==='one'?S.flLit:(T-(S.chT??-9)<.45?S.ch:0);if(cur<g.n)S.gL=0;else if(!S.gL){S.gL=1;S.gK++;tone(1046,.3,'triangle',.12);buzz(40);texts.push({x:W/2,y:330,s:`${g.t==='one'?'一甩':'連爆'} ${g.n} 盞！ ${S.gK}/${g.x}`,l:1.4,c:'#7dffb0',big:1});if(S.gK>=g.x){goalWin();return}}
