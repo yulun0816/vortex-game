@@ -13,7 +13,7 @@ with sync_playwright() as api:
     def game(code):
         return page.evaluate("s=>__x(s)", code)
 
-    assert "4000" in page.inner_text("#raceGoal")
+    assert "4,000" in page.inner_text("#raceGoal")
     assert page.locator("#racePick button").count() == 3
     page.locator("#racePick button").first.click()
     for i in range(6):
