@@ -225,6 +225,17 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .hBtns .main{min-height:66px;border-radius:24px;font-size:21px;font-weight:900;color:#fff;background:#d7343a;border:3px solid #4a1f2e;box-shadow:inset 0 3px rgba(255,255,255,.28),inset 0 -5px rgba(90,10,30,.35),0 5px 16px rgba(0,0,0,.4)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hBtns .card2{min-height:56px;font-weight:900;background:#fff7ea;color:#3a2030;border:2.5px solid #4a1f2e}.card2 small{color:#7d5a6e}
 .hBtns .thin{min-height:46px;background:rgba(52,34,92,.92);color:#ffeccb;border:1.5px solid rgba(255,214,140,.45)}
+#goVil{position:absolute;left:0;bottom:6px;z-index:2;width:62px;min-height:60px;padding:3px 2px;border-radius:16px;background:rgba(36,20,66,.86);border:1.5px solid rgba(255,214,140,.55);color:#ffeccb;font-size:13px;font-weight:900;line-height:1.2}#goVil svg{display:block;width:38px;height:32px;margin:0 auto}
+.ov.vil{background:linear-gradient(rgba(16,8,40,.1),rgba(16,8,40,.05) 40%,rgba(16,8,40,.72) 82%),url(art/bg_pingxi.webp) center bottom/cover #1c1240;backdrop-filter:none;padding:0 12px max(14px,env(safe-area-inset-bottom));color:#fff}
+.vTop{align-self:stretch;flex:none;margin:0 -12px;padding:6px 12px;min-height:62px;background:#120a28;border-bottom:1px solid rgba(255,214,140,.35);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:3}.vTop b{font-size:21px;color:#ffe7ab}.vTop button{min-height:44px;padding:0 16px}
+#vSay{flex:none;margin:12px 0 4px;max-width:340px;background:#fff7ea;color:#3a2030;border:2.5px solid #4a1f2e;border-radius:18px;padding:5px 14px;font-size:14px;font-weight:700;line-height:1.4;text-align:center}
+#vMe{flex:0 1 170px;min-height:0;max-width:60%;object-fit:contain;animation:flt 3.4s ease-in-out infinite}.still #vMe{animation:none}
+.vRow{flex:none;width:min(100%,400px);display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-top:auto;padding-top:6px}.vPl{flex:none;position:relative;width:min(100%,400px);margin:8px 0 auto}
+.vB{position:relative;display:block;width:100%;padding:0;background:none;border-radius:20px;color:#fff;line-height:1.3}.vB svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.vB>span{display:inline-block;margin-top:4px;background:rgba(36,20,66,.9);border:1.5px solid rgba(255,214,140,.55);border-radius:14px;padding:3px 12px;font-weight:900;font-size:15px}.vB small{display:block;font-size:12px;font-weight:500;color:#ffe0a6}
+.vB .in{position:absolute;object-fit:contain;pointer-events:none}.vB .sil{filter:brightness(0) opacity(.45)}
+.vSt{position:absolute;left:13%;right:13%;top:35%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}.vSt button{min-height:66px;padding:3px;border-radius:14px;background:rgba(255,247,234,.94);border:2.5px solid #a5720c;color:#3a2030;font-size:11px;font-weight:700;line-height:1.2;overflow:hidden}.vSt button img{display:block;height:38px;max-width:100%;margin:0 auto 2px;object-fit:contain}.vSt .no{background:rgba(40,20,50,.72);border-color:rgba(255,214,140,.4);color:#ffe0a6}.vSt i{display:block;font:900 24px/38px sans-serif}
+.vPick{position:fixed;inset:auto 0 0;z-index:5;max-height:72%;overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:14px 16px max(16px,env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.5);text-align:center}.vPick h3{margin:0 0 6px;font-size:18px}.vPick p{margin:10px 0 4px;font-size:13px}.vPick .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.vPick .gr button{min-height:78px;padding:6px 4px;border-radius:14px;background:var(--chip);color:var(--ink);font-size:12px;line-height:1.25}.vPick .gr img{display:block;height:40px;max-width:100%;margin:0 auto 3px;object-fit:contain}.vPick .on{outline:2.5px solid #d99a10}.vPick .row{position:sticky;bottom:-16px;background:var(--card);padding:10px 0 4px}
 .three{grid-template-columns:1fr 1fr 1fr}.three button{padding:4px 2px}.three small{font-size:11px}
 .avm{display:flex;justify-content:space-between;position:relative;margin:4px 0 10px}.avm::before{content:"";position:absolute;left:10px;right:10px;top:12px;height:4px;background:#e2cfae;border-radius:2px}
 .avm i{position:relative;width:26px;height:26px;border-radius:50%;font:900 13px/22px "Noto Sans TC",sans-serif;border:2px solid #b79a72;background:#fff7ea;color:#7d5a3e}.avm .dn{background:#ffcf5a;border-color:#a5720c;color:#5a3a08}.avm .hd{background:#ffb27a}.avm .nw{background:#d7343a;border-color:#4a1f2e;color:#fff;transform:scale(1.18)}
@@ -255,6 +266,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
     <div class="hero">
       <p id="windSay" role="status"></p>
       <button id="windy" aria-label="小風，點一下跟他打招呼"><span class="fl"><img id="windImg" alt=""><svg id="lids" viewBox="0 0 256 256" aria-hidden="true"><g fill="#f6ebe6" stroke="#3a1d22" stroke-width="4" stroke-linecap="round"><g transform="rotate(-12 95 124)"><ellipse cx="95" cy="124" rx="13.5" ry="15" stroke="none"/><path d="M83 125q12 10 24 0" fill="none"/></g><g transform="rotate(-10 143 111)"><ellipse cx="143" cy="111" rx="14.5" ry="15" stroke="none"/><path d="M131 112q12 10 24 0" fill="none"/></g></g></svg></span></button>
+      <button id="goVil" style="display:none" aria-label="平溪村莊"><svg viewBox="0 0 48 40" aria-hidden="true"><g stroke="#4a1f2e" stroke-width="2.6" stroke-linejoin="round"><path d="M10 20h28v17H10z" fill="#fff2d8"/><path d="M3 21Q14 17 24 5q10 12 21 16-3 3-7 1H10q-4 2-7-1z" fill="#d7343a"/><path d="M20 37V28q4-5 8 0v9z" fill="#ffc94a"/></g></svg><span>村莊</span></button>
       <span class="fl lanb" aria-hidden="true"><img id="lanImg" alt=""></span>
     </div>
     <div class="hBtns">
@@ -306,6 +318,14 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
     <div class="list" id="wList"></div>
     <div class="row"><button class="sec" data-close>返回</button></div>
   </div></div>
+
+  <div class="ov vil" id="vilv">
+    <div class="vTop"><b>平溪村莊</b><button class="sec" data-close>回主選單</button></div>
+    <p id="vSay" role="status"></p><img id="vMe" alt="">
+    <div class="vRow"><button class="vB" data-vb="home"></button><button class="vB" data-vb="bud"></button></div>
+    <div class="vPl"><button class="vB" data-vb="plaza"></button><div class="vSt" id="vSt"></div></div>
+    <div class="vPick" id="vPick" style="display:none"></div>
+  </div>
 
   <div class="ov" id="coopv"><div class="card">
     <h2>合力打王</h2>
@@ -1007,7 +1027,7 @@ const ST={lobby:'等待中',play:'對戰中',done:'完成'};
 const pn=p=>p.me?'你':(p.n||'匿名');
 function vsRender(){if(!VS)return;$('vsList').innerHTML=VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span><b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>'}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
-function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv'].forEach(i=>$(i).classList.remove('on'));mode='count';
+function vsSchedule(){clearTimeout(VS.t);clearInterval(VS.ci);['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
   VS.t=setTimeout(()=>{clearInterval(VS.ci);cd.textContent='颳！';setTimeout(()=>cd.classList.remove('on'),500);begin('vs')},Math.max(0,VS.go-sNow()))}
 function vsBar(){if(!VS||!S||!S.vs||mode!=='play'){$('vsbar').innerHTML='';return}
@@ -1044,7 +1064,7 @@ const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
 function skUI(){grUI()}
 function skList(){$('sklist').innerHTML=Object.keys(TIER).map(k=>[k,ACT[k]]).map(([k,v])=>{const o=open(k),L0=LOCK[k],lv=skLv(k),x=SKX[k]||0,base=LVX[lv-1],hi=lv<SKM?LVX[lv]:LVX[lv-1]+1,pct=Math.min(100,(x-base)/(hi-base)*100);
   return`<div class="${o?'':'lock'}"><span><b>${v.n}</b> <small class="tier t-${TIER[k]}" style="display:inline">${TIER[k]}</small>${o?` <small class="ok" style="display:inline;margin-right:6px">${lvName(k)}</small>`:''}<small>${v.d}${o?'':`<br>解鎖：${L0.t}${L0.prog?`（${L0.prog()}）`:''}`}</small>${o?`<div class="bar"><i style="width:${pct}%"></i></div>${lv>5?`<small>現在：${lvText(k,lv)}</small>`:''}<small>${lv<SKM?`經驗 ${x}/${hi}・下一級：${lvText(k,lv+1)}`:'已經滿級'}</small>${lv>=5?`<div class="spec"><small>專精路線（可隨時切換）</small><button data-sp="${k}:a" class="${SPEC[k]==='a'?'cur':''}">充能：風能量 +20%</button><button data-sp="${k}:b" class="${SPEC[k]==='b'?'cur':''}">爆發：放完 4 秒分數 ×1.5</button></div>`:'<small>Lv5 可以選專精路線</small>'}`:''}</span>${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
-function startMenu(){skUI();$('fuq').style.display='none';if(typeof logBadge==='function')logBadge();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';endStroke();S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
+function startMenu(){vBack=0;skUI();$('fuq').style.display='none';if(typeof logBadge==='function')logBadge();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';endStroke();S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
   homeUI();$('bl').textContent='最高';$('bs').textContent=store.get('vortex_best',0);$('sc').textContent=0;$('tm').textContent=60;$('wv').textContent='第 1 關'}
 /* ---------- 首頁 ----------
    最大的按鈕只有一顆：新手學畫圈、收到挑戰就超越好友，其他人直接極速。 */
@@ -1060,7 +1080,7 @@ function storyAt(){
 }
 function homeUI(){
   const first=!got.tut&&!store.get('vortex_tutseen',0),b=store.get('vortex_d'+today(),0),best=raceRows()[0]?.s,at=storyAt(),vis=(i,o)=>{$(i).style.display=o?'':'none'};
-  vis('goTut',first);$('goTut').className=INV?'thin':'main';vis('goRace',!first||INV);vis('goSkip',first);vis('hMore',!first);vis('goAch',!first);vis('goGrow',!first&&(RV.cu||RV.sk));vis('goAdv',RV.cu);$('hMore').classList.toggle('three',!!RV.cu);advHome();
+  vis('goTut',first);$('goTut').className=INV?'thin':'main';vis('goRace',!first||INV);vis('goSkip',first);vis('hMore',!first);vis('goAch',!first);vis('goGrow',!first&&(RV.cu||RV.sk));vis('goAdv',RV.cu);vis('goVil',!first&&RV.cu);$('hMore').classList.toggle('three',!!RV.cu);advHome();
   $('raceT').textContent=INV?`超越 ${fmt(INV.goal)} 分`:'極速挑戰 · 60 秒';
   $('raceI').textContent=INV?'好友向你下戰帖 · 極速 60 秒':best?`個人最佳 ${fmt(best)} 分`:'每十秒換一種玩法';
   $('dInfo').textContent=b?`今日最佳 ${fmt(b)}`:`${mmdd()} · ${dRule().n}`;
@@ -1574,6 +1594,45 @@ $('coX').addEventListener('click',()=>{const c=CO;coStop();c?coOpen():startMenu(
 function autoCo(){const m=location.hash.match(/^#co-(\d{6})$/);if(m&&(!CO||CO.code!==m[1])&&(mode==='start'||mode==='over'))coOpen(m[1])}
 addEventListener('hashchange',autoCo);addEventListener('online',()=>{if(CO)coPoll()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CO)coPoll()});
+/* ---------- 平溪村莊（7.0） ----------
+   只是把已經有的收藏擺出來看：點房子打開原本的頁面，關掉會回到村莊。
+   vortex_village 只存「擺了哪幾樣、什麼順序」，不存收藏本身；格數每次從現有進度算，舊玩家馬上就有。
+   房子的圖畫好後，放 art/vil_home.webp、vil_buddy.webp、vil_plaza.webp，把名字填進 VART 就會換上。 */
+const VKEY='vortex_village',VART={home:'',bud:'',plaza:''};let vBack=0,vSlot=-1;
+const vBuds=()=>Object.keys(BUD).filter(id=>budLv(id)),vWhy=()=>[['收服 3 隻夥伴',vBuds().length>=3,`${Math.min(3,vBuds().length)} / 3`],['第一次走完冒險',!!aOwn().night,'']],vN=()=>1+vWhy().filter(x=>x[1]).length;
+/* 可以擺的東西：編號 → {n 名字, p 圖, g 分類}。編號會存檔，不能改 */
+function vItems(){const o={},add=(id,n,p,k)=>{o[id]={n,p,g:k}},me=k=>ART['me_'+k]||ART.me;
+  for(const id of vBuds())add('b:'+id,BUD[id].n,`art/${BUD[id].pic}.webp`,'夥伴');
+  const w=store.get('vortex_wbadge',{});if(w&&typeof w==='object'&&!Array.isArray(w))for(const k of Object.keys(w).filter(k=>/^\d{8}$/.test(k)&&w[k]).sort().reverse())for(const r of['win','top','join'])if(w[k][r])add(`w:${k}:${r}`,wTitle(+k,r,w[k].b),`art/boss_${BKN[w[k].b]?w[k].b:'king'}_${r==='win'?'d':r==='top'?'a':'n'}.webp`,'世界王');
+  const a=aOwn();for(const k in ABAD)if(a[k])add('a:'+k,ABAD[k],k==='night'?'art/boss_dragonfull_d.webp':k==='pair'?'art/boss_king_d.webp':'art/obj_elite.webp','冒險與合力');
+  const t=store.get('vortex_titles',[]);for(const x of TITLES)if(Array.isArray(t)&&t.includes(x.n))add('t:'+x.n,x.n,me(x.f),'小風稱號');
+  for(const x of[{sk:'def'},...ACH])if(!x.id||got[x.id])add('s:'+x.sk,SKIN[x.sk].n,skinPic(x.sk),'天燈外觀');return o}
+/* 讀出來的不合理就當空格；格數不夠或暫時沒有的先不顯示，但不刪掉 */
+const vShow=()=>{const q=store.get(VKEY,null),a=q&&Array.isArray(q.show)?q.show:[];return[0,1,2].map(i=>typeof a[i]==='string'&&a[i].length<60?a[i]:'')};
+function vPut(i,id){const a=vShow();if(i<0||i>=vN()||(id&&!vItems()[id]))return false;const j=id?a.indexOf(id):-1;if(j>=0&&j!==i)a[j]=a[i];/* 已經擺在別格：兩格交換 */a[i]=id;store.set(VKEY,{v:1,show:a});return true}
+const VS_='stroke="#4a1f2e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"',vLan=(x,y,c='#e8332f')=>`<g ${VS_.replace('"4"','"2.5"')}><path d="M${x} ${y-13}v5" fill="none"/><ellipse cx="${x}" cy="${y}" rx="9" ry="8" fill="${c}"/></g><ellipse cx="${x}" cy="${y}" rx="4" ry="6" fill="#ffe08a" opacity=".85"/>`;
+const VSVG={
+ home:`<svg viewBox="0 0 180 150" aria-hidden="true"><ellipse cx="90" cy="139" rx="80" ry="9" fill="#120a28" opacity=".45"/><g ${VS_}><path d="M34 74h112v58q0 6-6 6H40q-6 0-6-6z" fill="#fff2d8"/><path d="M118 34q4-26 22-24 13 3 7 13-6 6-10 0" fill="none" stroke="#4a1f2e" stroke-width="13"/><path d="M118 34q4-26 22-24 13 3 7 13-6 6-10 0" fill="none" stroke="#dbe8ff" stroke-width="6"/><path d="M22 80q-16-4-12-20 4-14 20-12 4-22 28-22 10-16 32-14 24 0 30 16 22-2 28 18 20 0 20 18-2 16-18 16-8 10-20 2-10 10-22 0-12 10-24 0-12 10-24 0-14 10-22 0-10 6-16-2z" fill="#f4f7ff"/><path d="M40 58q8-12 20-6M88 40q12-10 24 2M128 58q8-6 16 2" fill="none" stroke="#b9cbf2"/><path d="M74 138v-26q16-24 32 0v26z" fill="#c8442f"/><circle cx="54" cy="106" r="12" fill="#ffd25a"/><circle cx="126" cy="106" r="12" fill="#ffd25a"/><path d="M54 94v24M42 106h24M126 94v24M114 106h24" stroke-width="3"/></g><circle cx="99" cy="124" r="2.5" fill="#ffd25a"/></svg>`,
+ bud:`<svg viewBox="0 0 180 150" aria-hidden="true"><ellipse cx="90" cy="139" rx="76" ry="9" fill="#120a28" opacity=".45"/><g ${VS_}><path d="M90 14V4" fill="none"/><path d="M58 24q32-14 64 0l6 12H52z" fill="#ffc94a"/><path d="M50 36h80q36 20 34 52-4 34-34 50H50Q20 122 16 88q-2-32 34-52z" fill="#e2453a"/><path d="M66 36Q38 84 64 138M114 36q28 48 2 102" fill="none" stroke="#a5232a" stroke-width="3"/><path d="M66 138v-34q24-26 48 0v34z" fill="#5a2433"/><path d="M72 138v-31q18-19 36 0v31z" fill="#ffd98a"/><path d="M46 134h88v8H46z" fill="#ffc94a"/><path d="M34 74q8-12 18-2M128 72q10-10 18 2" stroke="#ffd25a" fill="none"/></g></svg>`,
+ plaza:`<svg viewBox="0 0 380 170" aria-hidden="true"><ellipse cx="190" cy="160" rx="180" ry="9" fill="#120a28" opacity=".45"/><g ${VS_}><path d="M26 138h328v18q0 4-4 4H30q-4 0-4-4z" fill="#b98a5a"/><path d="M36 52h308v88H36z" fill="#7a2230"/><path d="M4 50Q30 46 46 16q144 16 288 0 16 30 42 34-10 12-28 8H32q-18 4-28-8z" fill="#d7343a"/><path d="M46 16q144 16 288 0-6-10-22-8-122 12-244 0-16-2-22 8z" fill="#ffc94a"/><path d="M36 58h14v82H36zM330 58h14v82h-14z" fill="#e8553f"/><path d="M176 26q14-22 28 0-14 10-28 0z" fill="#3aa8a0"/></g>${[74,120,260,306].map((x,i)=>vLan(x,42,i%2?'#f0b02e':'#e8332f')).join('')}</svg>`};
+function villOpen(){ac();mode='start';endStroke();S=null;vBack=0;vSlot=-1;show('vilv');$('vilv').scrollTop=0;villPaint();
+  const d=today();if(API_URL&&SET.stat&&villOpen.d!==d){villOpen.d=d;api({a:'log',id:PID,kind:'village'}).catch(()=>{})}} // 每天最多記一次有沒有人來，用來決定要不要擴建
+function villPaint(){$('vMe').src=ART.me_happy||ART.me;$('vilv').classList.toggle('still',reduced());const it=vItems(),sh=vShow(),n=vN(),bs=vBuds(),nw=budNew().length,art=k=>VART[k]?`<img src="art/${VART[k]}.webp" alt="" style="width:100%">`:VSVG[k],B=k=>document.querySelector(`[data-vb=${k}]`);
+  B('home').innerHTML=art('home')+`<img class="in" src="${skinPic(skin)}" alt="" style="width:24%;left:2%;bottom:32%"><span>小風之家<small>${SKIN[skin].n}・${Object.keys(it).filter(k=>k[0]==='s').length} / ${ACH.length+1}</small></span>`;
+  B('bud').innerHTML=art('bud')+Object.keys(BUD).map((id,i)=>`<img class="in${budLv(id)?'':' sil'}" src="art/${BUD[id].pic}.webp" alt="" style="width:${i===1?27:29}%;left:${[4,37,68][i]}%;bottom:${i===1?37:32}%">`).join('')+`<span>夥伴小屋<small>${nw?'有新夥伴！':`住了 ${bs.length} / ${Object.keys(BUD).length} 隻`}</small></span>`;
+  B('plaza').innerHTML=art('plaza')+`<span>燈會廣場<small>稱號、世界王、冒險的紀錄</small></span>`;
+  $('vSt').innerHTML=[0,1,2].map(i=>{const x=it[sh[i]];return i>=n?`<button class="no" data-vs="${i}"><i>鎖</i>還沒開放</button>`:x?`<button data-vs="${i}"><img src="${x.p}" alt="">${esc(x.n)}</button>`:`<button data-vs="${i}"><i>＋</i>擺一樣</button>`}).join('');
+  const nx=vWhy().find(x=>!x[1]),em=sh.slice(0,n).some(k=>!it[k]);$('vSay').textContent=nw?'夥伴小屋有新朋友，去看看！':em?'廣場上有空位，挑一樣最得意的擺出來吧！':nx?`${nx[0]}${nx[2]?`（${nx[2]}）`:''}，就能多擺一樣！`:'哇，這裡擺滿了我們的回憶！';
+  const p=$('vPick');p.style.display=vSlot<0?'none':'';if(vSlot<0)return;
+  const gs=[...new Set(Object.values(it).map(x=>x.g))];p.innerHTML=`<h3>第 ${vSlot+1} 格要擺什麼？</h3>`+gs.map(k=>`<p><b>${k}</b></p><div class="gr">`+Object.keys(it).filter(id=>it[id].g===k).map(id=>`<button data-vi="${esc(id)}" class="${sh[vSlot]===id?'on':''}"><img src="${it[id].p}" alt="">${esc(it[id].n)}</button>`).join('')+'</div>').join('')+`<div class="row">${it[sh[vSlot]]?'<button class="sec" data-vi="">收起來</button>':''}<button class="sec" data-vx>關閉</button></div>`}
+$('goVil').addEventListener('click',villOpen);
+$('vilv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(vSlot>=0&&!e.target.closest('#vPick')){vSlot=-1;villPaint()}return}const d=b.dataset;
+  if(d.vx!=null){vSlot=-1;return villPaint()}
+  if(d.vi!=null){vPut(vSlot,d.vi);vSlot=-1;tone(d.vi?784:440,.18,'triangle',.09);return villPaint()}
+  if(d.vs!=null){const i=+d.vs;if(i>=vN()){toast('多擺一樣的方法：'+vWhy().filter(x=>!x[1]).map(x=>x[0]+(x[2]?`（${x[2]}）`:'')).join('，或 '));return}vSlot=i;villPaint();$('vPick').scrollTop=0;return}
+  if(!d.vb)return;if(vSlot>=0){vSlot=-1;return villPaint()}
+  if(d.vb==='bud'){cuBack='start';grTab('bd');vBack=1;return}
+  achRender();$('shelf').open=d.vb==='plaza';show('achv');$('achv').scrollTop=0;vBack=1});
 function raceCast(){
   if(S.en<1){windNote(S.wind,'風能量還沒滿');return}
   S.en=0;S.homing=2.6;windNote(S.wind,'追蹤風暴 · 甩出自動追蹤');tone(990,.2,'triangle',.1)
@@ -1621,7 +1680,7 @@ function begin(kind){
   for(let i=0;i<9;i++)spawnL(true);budStart();
   $('mkCard').style.display='';
   if(kind==='fast')raceStart();else if(kind==='world')worldStart();else if(kind==='adv')advStart();else if(prac)pracStep();else if(S.tut){tutStep(0);store.set('vortex_tutseen',1);if(API_URL&&SET.stat)api({a:'log',id:PID,kind:'tut_start'}).catch(()=>{})}else if(kind==='story'){S.story={...STQ};storyStage()}else{if(!S.cp)newWave();if(S.rule){const r=dRule();texts.push({x:W/2,y:220,s:'今日規則：'+r.n,l:3.2,c:'#ffe066',big:1});texts.push({x:W/2,y:246,s:r.d,l:3.2,c:'#fff3d0'})}}
-  if(!store.get('vortex_rv',null))store.set('vortex_rv',RV);mode='play';fuUI();['start','race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv'].forEach(i=>$(i).classList.remove('on'));
+  if(!store.get('vortex_rv',null))store.set('vortex_rv',RV);mode='play';fuUI();['start','race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv'].forEach(i=>$(i).classList.remove('on'));
   if(S.cp)cpStart();$('bl').textContent=S.cp?'起點':S.story?(S.flLeft!=null?'剩餘甩數':'關卡'):S.daily?'今日最佳':S.vs?'對戰':S.tut?'教學':'最高';
   $('bs').textContent=S.cp?`${S.cp+1} 關`:S.story?(S.flLeft!=null?S.flLeft:`${S.story.ch+1}-${S.story.st+1}`):S.daily?store.get('vortex_d'+today(),0):S.vs?'':S.tut?'':store.get('vortex_best',0);
   if(S.fast){$('bl').textContent='個人最佳';$('bs').textContent=raceRows()[0]?.s||0;$('tm').textContent=60;$('slb').textContent='分數';if(S.fast.world){$('slb').textContent='我的傷害';$('bl').textContent='團隊剩餘';$('bs').textContent=S.tg[0].hp0;if(S.fast.world.co){$('slb').textContent='我打中';$('bl').textContent='王剩下';$('bs').textContent=S.tg[0].hp;$('tm').textContent=Math.ceil(S.time)}}if(S.fast.adv)advHud(1)}else $('slb').textContent='分數'
@@ -2731,8 +2790,8 @@ function loop(now){
 }
 
 /* ---------- menus ---------- */
-function show(id){['start','race','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv'].forEach(i=>$(i).classList.toggle('on',i===id))}
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{if(!['cuX','skX','bdX'].includes(b.id)||cuBack==='start')startMenu()}));
+function show(id){['start','race','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv'].forEach(i=>$(i).classList.toggle('on',i===id))}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{if(!['cuX','skX','bdX'].includes(b.id)||cuBack==='start')vBack?villOpen():startMenu()}));
 $('goDaily').addEventListener('click',()=>begin('daily'));$('goGrow').addEventListener('click',grOpen);document.querySelectorAll('[data-gt]').forEach(b=>b.addEventListener('click',()=>grTab(b.dataset.gt)));document.addEventListener('click',e=>{if(e.target.closest('[data-cu]'))cuOpen();if(e.target.closest('[data-bd]'))cuOpen('bd')});for(const i of['cuX','skX','bdX'])$(i).addEventListener('click',()=>{if(cuBack!=='start')show(cuBack)});
 $('culist').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const k=b.dataset.c,c=cuCost(k),r=cuRank();if(cuLv(k)>=CUM||CUL.f<c)return;CUL.f-=c;CUL.lv[k]=cuLv(k)+1;store.set('vortex_cult',CUL);tone(660,.15,'triangle',.1);setTimeout(()=>tone(990,.25,'triangle',.1),90);cuUI();if(cuRank()!==r)toast(`境界提升：${cuRank()}！`)});
 $('goFree').addEventListener('click',()=>{if(CPT>0)cpOpen();else freeGo(0)});$('cplist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)freeGo(+b.dataset.cp)});
@@ -2768,6 +2827,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.0.0',d:'12/24',t:'平溪村莊',i:['首頁左邊多了「村莊」：小風之家看外觀，夥伴小屋看夥伴，燈會廣場看稱號和紀錄','廣場的舞台可以擺出最得意的收藏，夥伴、徽章、稱號、天燈外觀都行','一開始擺一樣；收服 3 隻夥伴、第一次走完冒險，各多一格。以前達成的馬上算']},
  {v:'6.0.0',d:'12/24',t:'合力打王',i:['「好友對戰」裡多了「合力打王」：兩支手機一起打同一隻燈籠王，90 秒內把血扣完就贏','兩人在 5 秒內都打中，會多扣 2 滴，看到「換你！」趕快甩','傳連結就能進房，不小心關掉也接得回來','第一次一起打倒王，拿到「最佳拍檔」']},
  {v:'5.4.0',d:'12/24',t:'冒險：平溪夜遊',i:['新模式「冒險」：九站一趟，大約 4～6 分鐘，每到岔路自己選安全或危險的路','三顆心走完全程，沿路有夜市、神社、土地公，還有燈籠王和舞龍燈守關','走到一半可以離開，下次從同一站接著走','走完全程拿到稱號「平溪夜行」。聽說還有一條隱藏的路…','冒險大家能力一樣，不會動到最高分、修行和打王紀錄']},
  {v:'5.3.1',d:'12/24',t:'世界王會還手了',i:['世界王從一開始就會朝你丟火球。地上會先出現紅圈：放手閃開，或劃一下把火球切掉，還能多拿風能量','血越少越兇：加上雷雲、紅光，最後一次丟兩顆','被火球打中，龍捲風會散掉、風力變弱，停一下才能再颳','主力徽章改成一週貢獻 8,000 傷害（王的血比較少時會跟著降低），已經領到的保留']},
