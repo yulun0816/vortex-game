@@ -5,7 +5,7 @@ const sheets={};const mkS=n=>{const R=[];return{n,R,getName:()=>n,appendRow:r=>R
 const fix=x=>{if(typeof x==='string'){if(x.length>50000)throw Error('cell too long');if(x[0]==="'")return x.slice(1);if(/^[=]/.test(x))throw Error('formula! '+x)}return x};
 const ss={getSheetByName:n=>sheets[n]||null,insertSheet:n=>sheets[n]=mkS(n),getSpreadsheetTimeZone:()=>'Asia/Taipei'};
 const cache={};let realCache=false,lag=0;/* cache=1：真的有 5 秒限流；lag：回應延遲毫秒 */const dv={requireValueInList(){return this},setAllowInvalid(){return this},build(){return{}}};
-const ctx=vm.createContext({console,SpreadsheetApp:{getActiveSpreadsheet:()=>ss,flush(){},WrapStrategy:{CLIP:1},newDataValidation:()=>dv},ContentService:{createTextOutput:t=>({t,setMimeType(){return this}}),MimeType:{JSON:1}},CacheService:{getScriptCache:()=>({get:k=>{const c=realCache&&cache[k];return c&&c.t>Date.now()?c.v:null},put(k,v,s){cache[k]={v,t:Date.now()+s*1000}}})},LockService:{getScriptLock:()=>({waitLock(){},tryLock:()=>mode!=='busy',releaseLock(){}})},Utilities:{formatDate:d=>d.toISOString().slice(5,16)}});
+const ctx=vm.createContext({console,SpreadsheetApp:{getActiveSpreadsheet:()=>ss,flush(){},WrapStrategy:{CLIP:1},newDataValidation:()=>dv},ContentService:{createTextOutput:t=>({t,setMimeType(){return this}}),MimeType:{JSON:1}},CacheService:{getScriptCache:()=>({get:k=>{const c=(realCache||/^coop_/.test(k))&&cache[k];return c&&c.t>Date.now()?c.v:null},put(k,v,s){cache[k]={v,t:Date.now()+s*1000}}})},LockService:{getScriptLock:()=>({waitLock(){},tryLock:()=>mode!=='busy',releaseLock(){}})},Utilities:{formatDate:d=>d.toISOString().slice(5,16)}});
 vm.runInContext(fs.readFileSync(__dirname+'/../apps-script/Code.gs','utf8'),ctx);
 /* 假時鐘：/clock?t=毫秒 讓後端以為現在是那個時間（用來測跨日、跨週），t=0 還原 */
 vm.runInContext('const REAL_NOW=Date.now.bind(Date);var CLOCK_OFF=0;Date.now=()=>REAL_NOW()+CLOCK_OFF',ctx);
@@ -15,6 +15,7 @@ http.createServer((q,r)=>{let b='';q.on('data',d=>b+=d);q.on('end',()=>{const u=
   if(mode==='old'&&/"a":"(sync|load|save)"/.test(b))return r.end('{"error":"unknown action"}');
   if(mode==='nosprint'&&/"a":"(sprint|stat)"/.test(b))return r.end('{"error":"unknown action"}');
   if(mode==='nosprint'&&u.searchParams.get('a')==='sprint')return r.end('{"ok":true,"ver":2}');
+  if(mode==='nocoop'&&/"a":"coop"/.test(b))return r.end('{"error":"unknown action"}');
   if(mode==='noworld'&&/"a":"world/.test(b))return r.end('{"error":"unknown action"}');
   if(mode==='noworld'&&/^world/.test(u.searchParams.get('a')||''))return r.end('{"ok":true,"ver":3}');
   const o=q.method==='POST'?ctx.doPost({postData:{contents:b}}):ctx.doGet({parameter:Object.fromEntries(u.searchParams)});if(mode==='lost'){r.statusCode=500;return r.end('x')} /* 有寫進去，但玩家沒收到回應 */

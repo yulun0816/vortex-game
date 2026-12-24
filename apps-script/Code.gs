@@ -14,6 +14,8 @@
  *    world_weeks、world_totals 是方便你看的，弄壞了會自己重算；world_claims 是領獎紀錄。
  *    想調這週的血量，改 world_weeks 的 max_hp 那一格就好。
  *
+ * 9. 合力打王（6.0）的房間也放在 CacheService，不寫進表單，10 分鐘沒動靜自動消失。
+ *
  * 安全設計：
  * - @OnlyCurrentDoc：這支程式只能碰「這一份」試算表，碰不到你雲端硬碟裡的其他檔案。
  * - 寫進表格的文字若以 = + - @ 開頭，會在前面加 ' 當純文字，避免被當成公式執行。
@@ -84,7 +86,7 @@ function doGet(e) {
     if (p.a === 'worldStatus') return out_(worldStatus_(clean_(p.me, 40)));
     if (p.a === 'worldBoard') return out_(worldBoard_(int_(p.weekId, 99999999), clean_(p.me, 40)));
     if (p.a === 'board') return out_(board_(p.kind, int_(p.d, 99999999), clean_(p.me, 40)));
-    return out_({ ok: true, ver: 5, feat: ['sprint', 'myRank', 'stat', 'world'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
+    return out_({ ok: true, ver: 6, feat: ['sprint', 'myRank', 'stat', 'world', 'coop'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
   } catch (err) {
     return out_({ error: String(err) });
   }
@@ -98,6 +100,7 @@ function doPost(e) {
     if (b.a === 'sprint') return out_(submit_(b, true));
     if (b.a === 'submit') return out_(submit_(b));
     if (b.a === 'room') return out_(room_(b));
+    if (b.a === 'coop') return out_(coop_(b));
     if (b.a === 'log') return out_(log_(b));
     if (b.a === 'stat') return out_(stat_(b));
     if (b.a === 'worldStart' || b.a === 'worldFinish' || b.a === 'worldClaim') return out_(world_(b));
@@ -229,6 +232,72 @@ function room_(b) {
     now: Date.now(),
     players: Object.keys(r).map(k => ({ me: k === id, n: r[k].n, st: r[k].st, sc: r[k].sc, w: r[k].w, go: r[k].go }))
   };
+}
+
+/* ---------- 合力打王：兩個人共用一條血（每人每秒呼叫一次） ----------
+   手機每次都送「這場到目前為止每一下打中的時間」整份，所以重送、漏送、慢到都沒關係。
+   血量一律由兩份紀錄重算，不收手機算的血量。時間都是開打後的毫秒。 */
+const CO_HP = 120, CO_MS = 90000, CO_AWAY = 15000;
+/* 兩人在 5 秒內各打中一下就算合力，多扣 2；配對過的不再用，隔 5 秒才能再來。回傳 [剩餘血量, 合力次數, 血量歸零的時間] */
+function coSum_(a, b) {
+  const all = a.map(t => [t, 0]).concat(b.map(t => [t, 1])).sort((x, y) => x[0] - y[0] || x[1] - y[1]), last = [-1e9, -1e9];
+  let hp = CO_HP, n = 0, cd = -1e9, at = -1;
+  for (const [t, w] of all) {
+    if (hp <= 0) break;
+    hp--; last[w] = t;
+    if (t - last[1 - w] <= 5000 && t - cd >= 5000) { hp -= 2; n++; cd = t; last[0] = last[1] = -1e9; }
+    if (hp <= 0) at = t;
+  }
+  return [Math.max(0, hp), n, at];
+}
+function coLog_(x, max) { // 不合理的紀錄整份不收，沿用上一次的
+  if (!Array.isArray(x) || x.length > 300) return null;
+  for (let i = 0; i < x.length; i++) if (!whole_(x[i], 0, max) || (i && x[i] < x[i - 1]) || (i > 5 && x[i] - x[i - 6] < 1000)) return null;
+  return x;
+}
+function coop_(b) {
+  const code = clean_(b.code, 8), id = clean_(b.id, 40);
+  if (!/^\d{6}$/.test(code) || !id) return { error: 'bad code' };
+  const cache = CacheService.getScriptCache(), key = 'coop_' + code, lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const now = Date.now(), r = JSON.parse(cache.get(key) || '{"m":0,"go":0,"res":null,"p":{}}');
+    const on = q => !q.gone && now - q.t < CO_AWAY, busy = () => r.m > 0 && !r.res;
+    if (!busy()) for (const k in r.p) if (!on(r.p[k])) delete r.p[k];
+    let q = r.p[id];
+    if (b.leave) { if (q) { if (busy()) { q.gone = 1; q.t = now; } else delete r.p[id]; } }
+    else {
+      if (!q) {
+        const n = Object.keys(r.p).length;
+        if (b.make && n) return { ok: false, code: 'TAKEN' };
+        if (n >= 2 || busy()) return { ok: false, code: 'FULL' };
+        q = r.p[id] = { rd: 0, log: [], done: 0 };
+      }
+      q.t = now; q.gone = 0; q.n = clean_(b.name, 16) || '匿名';
+      if (Number(b.m) === r.m) { // 上一場晚到的資料不會影響這一場
+        if (busy()) {
+          const g = coLog_(b.log, Math.min(CO_MS, Math.max(0, now - r.go + 2000)));
+          if (g && g.length >= q.log.length) q.log = g;
+          if (b.done) q.done = 1;
+        } else q.rd = b.rd ? 1 : 0;
+      }
+    }
+    const ids = Object.keys(r.p);
+    if (busy()) {
+      const s = coSum_(r.p[ids[0]].log, r.p[ids[1]] ? r.p[ids[1]].log : []);
+      if (!s[0]) r.res = { win: 1, n: s[1], ms: s[2] };
+      // 斷線的人多等 8 秒，讓他補送最後幾下
+      else if (now > r.go + CO_MS + 8000 || (now > r.go && ids.every(k => r.p[k].done || r.p[k].gone))) r.res = { win: 0, n: s[1], hp: s[0] };
+      if (r.res) for (const k of ids) r.p[k].rd = 0;
+    } else if (ids.length === 2 && ids.every(k => r.p[k].rd)) {
+      r.m = now; r.go = now + 4000; r.res = null;
+      for (const k of ids) { r.p[k].rd = 0; r.p[k].log = []; r.p[k].done = 0; }
+    }
+    cache.put(key, JSON.stringify(r), 600);
+    return { ok: true, now: Date.now(), m: r.m, go: r.go, hp: CO_HP, res: r.res, ps: ids.map(k => ({ me: k === id, n: r.p[k].n, rd: r.p[k].rd, on: on(r.p[k]), log: r.p[k].log, done: r.p[k].done })) };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /* ---------- 每局數據 ---------- */
