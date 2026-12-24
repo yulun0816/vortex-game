@@ -86,7 +86,7 @@ function doGet(e) {
     if (p.a === 'worldStatus') return out_(worldStatus_(clean_(p.me, 40)));
     if (p.a === 'worldBoard') return out_(worldBoard_(int_(p.weekId, 99999999), clean_(p.me, 40)));
     if (p.a === 'board') return out_(board_(p.kind, int_(p.d, 99999999), clean_(p.me, 40)));
-    return out_({ ok: true, ver: 6, feat: ['sprint', 'myRank', 'stat', 'world', 'coop'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
+    return out_({ ok: true, ver: 7, feat: ['sprint', 'myRank', 'stat', 'world', 'coop', 'watch'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
   } catch (err) {
     return out_({ error: String(err) });
   }
@@ -220,7 +220,8 @@ function room_(b) {
       else r[id] = {
         n: clean_(b.name, 16) || '匿名',
         st: ['lobby', 'play', 'done'].indexOf(b.st) >= 0 ? b.st : 'lobby',
-        sc: int_(b.sc, 10000000), w: int_(b.w, 999), go: int_(b.go, 9e15), t: now
+        sc: int_(b.sc, 10000000), w: int_(b.w, 999), go: int_(b.go, 9e15), t: now,
+        v: b.st === 'play' && typeof b.v === 'string' && b.v.length <= 8000 ? b.v : '' // 觀戰用的畫面資料，只放暫存區
       };
     }
     for (const k in r) if (now - r[k].t > 15000) delete r[k];
@@ -228,9 +229,10 @@ function room_(b) {
   } finally {
     lock.releaseLock();
   }
+  const see = !!(r[id] && r[id].st === 'done'); // 自己打完了才看得到別人的畫面
   return {
-    now: Date.now(),
-    players: Object.keys(r).map(k => ({ me: k === id, n: r[k].n, st: r[k].st, sc: r[k].sc, w: r[k].w, go: r[k].go }))
+    now: Date.now(), wv: 1,
+    players: Object.keys(r).map(k => ({ me: k === id, n: r[k].n, st: r[k].st, sc: r[k].sc, w: r[k].w, go: r[k].go, v: see && k !== id ? r[k].v : undefined }))
   };
 }
 

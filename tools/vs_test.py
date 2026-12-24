@@ -25,17 +25,43 @@ async def main():
         chk('朋友挑卡時分數不會變 0', min(lo) == 12500, lo); await D.x("$('picks').querySelector('button').click()"); await until(D, "mode==='play'")
         r = P('舊版', '4321', st='play', sc=300, w=1); await until(A, 'VS.players.length===3'); P('舊版', '4321', st='lobby', sc=0, w=0); await A.wait_for_timeout(1500); chk('舊版手機誤報 0 也不會跳', await A.x("VS.players.find(p=>p.n==='舊版').sc") == 300); await A.wait_for_timeout(300); chk('三個人：排名次', await A.locator('#vsbar .rk').count() == 3 and '1' in await A.inner_text('#vsbar .rk >> nth=0') and '阿明' in await A.inner_text('#vsbar .rk >> nth=0')); await shot(A, 'rank')
         P('舊版', '4321', leave=1); await A.wait_for_timeout(1600); chk('離開的人分數留著、標示離線', await A.x("VS.players.find(p=>p.n==='舊版').off===1&&VS.players.find(p=>p.n==='舊版').sc===300"))
-        print('— 結算'); await A.x('S.score=9000;end()'); await A.wait_for_timeout(1300); t = await A.inner_text('#vsres'); chk('朋友還在打：顯示第幾關、分數', '還在颳' in t and '12,500' in t and '離線' in t, t); await shot(A, 'wait')
+        print('— 結算'); await D.x('S.time=60'); await A.x('S.score=9000;end()'); await A.wait_for_timeout(1300); t = await A.inner_text('#vsres'); chk('朋友還在打：顯示第幾關、分數', '還在颳' in t and '12,500' in t and '離線' in t, t); await shot(A, 'wait')
         if await A.x("typeof vwOpen==='function'"): await watch(A, D, until, shot, chk)
-        await D.x('S.score=15000;end()'); await until(A, "$('ot').textContent.includes('輸了')", 12000); chk('都打完：分出勝負', '15,000' in await A.inner_text('#vsres')); await until(D, "$('ot').textContent==='你贏了！'")
-        await D.x("$('again').click()"); await A.wait_for_timeout(1600); chk('對方先回房間，我的結算分數不變', '15,000' in await A.inner_text('#vsres'))
+        end = await D.x("S.ended?0:(S.score=15000,end(),1)"); await until(A, "$('ot').textContent.includes('輸了')", 12000); last = await D.x('S.score'); chk('都打完：分出勝負', f'{last:,}' in await A.inner_text('#vsres')); await until(D, "$('ot').textContent==='你贏了！'")
+        await D.x("$('again').click()"); await A.wait_for_timeout(1600); chk('對方先回房間，我的結算分數不變', f'{last:,}' in await A.inner_text('#vsres'))
         print('— 再打一場'); await A.x("$('again').click();$('vsGo').click()"); await until(A, "mode==='play'"); await until(D, "mode==='play'"); await A.wait_for_timeout(1500); chk('不會帶到上一場的分數', await A.x(FOE + '.sc') < 5000 and await D.x(FOE + '.sc') < 5000)
         await D.context.set_offline(True); await A.wait_for_timeout(500); await D.context.set_offline(False); await D.x('S.score=700'); await until(A, FOE + '.sc>=700', 8000); chk('斷一下再連回來', True); await A.context.close(); await D.context.close()
         print('— 螢幕')
         for w, h in ((320, 568), (768, 1024)):
-            Z = await phone('小', '', w, h); await Z.x(f"vsJoin(str(5000 + w))"); P('超級無敵長的名字啦', str(5000 + w), st='lobby'); await until(Z, 'VS.players.length===2'); await Z.x("$('vsGo').click()"); await until(Z, "mode==='play'"); P('超級無敵長的名字啦', str(5000 + w), st='play', sc=1234567, w=20); await Z.x('S.score=987654'); await until(Z, FOE + '.sc>9'); await Z.wait_for_timeout(1500); chk(f'{w} 寬：長名字、百萬分不超出', await Z.evaluate("()=>{const e=document.querySelector('.duel');return e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth}")); await shot(Z, str(w)); await Z.context.close()
+            Z = await phone('小', '', w, h); await Z.x(f"vsJoin('{5000+w}')"); P('超級無敵長的名字啦', str(5000 + w), st='lobby'); await until(Z, 'VS.players.length===2'); await Z.x("$('vsGo').click()"); await until(Z, "mode==='play'"); P('超級無敵長的名字啦', str(5000 + w), st='play', sc=1234567, w=20); await Z.x('S.score=987654'); await until(Z, FOE + '.sc>9'); await Z.wait_for_timeout(1500); chk(f'{w} 寬：長名字、百萬分不超出', await Z.evaluate("()=>{const e=document.querySelector('.duel');return e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth}")); await shot(Z, str(w)); await Z.context.close()
         chk('沒有 JS 錯誤', not E, E[:3]); await b.close()
-async def watch(A, D, until, shot, chk): pass
+async def watch(A, D, until, shot, chk):
+    print('— 觀戰'); await until(A, "document.querySelector('#vwGo button')"); chk('只有還在打的人可以看', await A.locator('#vwGo button').count() == 1 and '阿明' in await A.inner_text('#vwGo')); await until(D, '!!S.wr', 5000); chk('有人打完才送畫面', True)
+    chk('後端還沒更新：不出現觀戰按鈕', await A.x("(()=>{const w=VS.wv;VS.wv=0;vsResult();const n=document.querySelectorAll('#vwGo button').length;VS.wv=w;vsResult();return n===0&&vwPack()===undefined})()"))
+    k = (await D.query_selector('#cv')); bx = await k.bounding_box(); z = bx['width'] / 400
+    async def play(sec):
+        import math
+        t0 = time.time()
+        while time.time() - t0 < sec:
+            q = await D.x('(()=>{const n=l=>S.L.filter(m=>Math.hypot(m.x-l.x,m.y-l.y)<120).length,l=S.L.slice().sort((a,b)=>n(b)-n(a))[0];return[Math.max(90,Math.min(310,l.x)),Math.min(l.y,H-110)]})()'); cx, cy = bx['x'] + q[0] * z, bx['y'] + q[1] * z; await D.mouse.move(cx + 60 * z, cy); await D.mouse.down(); a = 0
+            for i in range(90):
+                a += .33; await D.mouse.move(cx + 60 * z * math.cos(a), cy + 60 * z * math.sin(a)); await asyncio.sleep(.008)
+                if i > 30 and math.cos(a) < -.95 and await D.x('V.heat>.4'): break
+            await D.mouse.up(); await asyncio.sleep(.3)
+    await D.x('S.time=60'); mine = await A.x('S.score'); await A.click('#vwGo button'); chk('打開觀戰', await A.x("mode==='watch'") and await A.is_visible('#vwBar')); seen = {'v': 0, 'F': 0, 'lit': 0, 'big': 0}
+    async def look():
+        for n in range(60):
+            q = await A.x("VW?[V.s,S.F.length,S.tg.filter(t=>t.lit).length,(VW.raw||'').length,S.tg.length]:null")
+            if q: seen['v'] = max(seen['v'], q[0]); seen['F'] = max(seen['F'], q[1]); seen['lit'] = max(seen['lit'], q[2]); seen['big'] = max(seen['big'], q[3])
+            if q and q[0] > .5 and n > 15 and not seen.get('s'): seen['s'] = 1; await shot(A, 'watch')
+            await asyncio.sleep(.2)
+    await asyncio.gather(play(12), look()); chk('看得到龍捲風、甩出的天燈、點亮', seen['v'] > .3 and seen['F'] > 0 and seen['lit'] > 0, seen); chk('資料不大（不到 8KB）', 200 < seen['big'] < 8000, seen['big']); print('   一份', seen['big'], '字')
+    d = await A.x('performance.now()-VW.at'); chk('畫面持續更新', d < 4000, d); same = await A.evaluate("()=>1"); await A.wait_for_timeout(500)
+    p1 = await D.x("JSON.stringify(S.tg.map(t=>[t.k,t.c||'r']))"); await A.wait_for_timeout(4500); chk('燈籠種類和顏色一樣', await A.x("JSON.stringify(S.tg.map(t=>[t.k,t.c]))") == p1)
+    await D.x('S.drop=0;offer()'); await until(A, "$('vwBar').innerText.includes('挑卡')", 9000); chk('朋友挑卡會寫出來', True); await D.x("$('picks').querySelector('button').click()"); await until(D, "mode==='play'")
+    await D.x("S.wave=4;newWave();S.drop=0"); await D.wait_for_timeout(300); isb = await D.x("S.tg.some(t=>t.k==='boss')"); await until(A, "S.tg.some(t=>t.k==='boss')", 9000) if isb else None; await A.wait_for_timeout(1200); chk('打王也看得到', isb and await A.x("mode==='watch'"), isb); await shot(A, 'watchboss')
+    for v in ('x', '{}', '{"m":1e99}', json.dumps({'m': 9e11, 't': 1, 'w': 1, 's': 1, 'h': 1, 'g': 1, 'T': [['<b>', 1, 1, 1, 1, 1]], 'L': [], 'q': [], 'e': [], 'F': []})): await A.evaluate("v=>__x('('+(v=>{const p=VS.players.find(p=>p.k===VW.k),n=VW.ps.length;p.v=v;vwIn();window.__bad=VW.ps.length>n}).toString()+')('+JSON.stringify(v)+')')", v); chk('壞資料不收：' + v[:12], not await A.evaluate('()=>window.__bad'))
+    await A.click('#vwX'); chk('回結算：我的分數沒變', await A.x("mode==='over'") and await A.x('S.score') == mine and await A.is_visible('#over')); await A.click('#vwGo button'); await A.wait_for_timeout(2500); chk('可以再看', await A.x("mode==='watch'&&VW.ps.length>0")); await D.x('S.score=Math.max(S.score,14000)'); await D.x("S.time=.01"); await until(A, "mode==='over'", 12000); chk('朋友打完自動回結算', await A.is_visible('#over')); await D.wait_for_timeout(300)
 if __name__ == '__main__':
     S = subprocess.Popen(['node', str(pathlib.Path(__file__).with_name('fake_sheet.js'))])
     try: time.sleep(1); asyncio.run(main())
