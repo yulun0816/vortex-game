@@ -3,6 +3,7 @@
       python3 tools/sim.py story      故事 100 關，每關 6 次，列出過關率
       python3 tools/sim.py buddy      同樣種子比較沒帶夥伴和帶三隻（覺醒）的自由玩；加 n=60 改局數
       python3 tools/sim.py world      世界王四個階段各 24 場的單場傷害（用來定血量）
+      python3 tools/sim.py adv        冒險每一站、每條路各 40 場的過站率和花的秒數；加 n=80 改場數、加 free 量時限內最多能完成多少
       python3 tools/sim.py measure    故事 100 關，不限時間和甩數，量 [一般秒數, 高手秒數, 一般甩數, 高手甩數] 中位數
 模擬玩家只是近似：會挑天燈多的地方轉、瞄準燈籠密的方向甩（有誤差），不等於真人。"""
 import asyncio, sys, json
@@ -16,20 +17,20 @@ window.__sim=(o)=>{
  __clr();document.getElementById('stT').textContent='';DLG=null;
  act=o.act;SKX={[act]:o.xp};found=Object.fromEntries(NORM.map(x=>[x.id,1]));Math.random=mk(o.seed);
  BST={};BUDS={v:9,equipped:o.bud||'',seen:{},visible:true};if(o.bud)BST[o.bud]={k:o.bk||30};
- if(o.story){STQ={ch:o.story[0],st:o.story[1]};begin('story')}else if(o.world!=null){worldBegin({prac:1,boss:'king',hp:[1e5,6e4,4e4,1e4][o.world],max:1e5,phase:o.world,seed:7})}else begin('free');
+ if(o.story){STQ={ch:o.story[0],st:o.story[1]};begin('story')}else if(o.world!=null){worldBegin({prac:1,boss:'king',hp:[1e5,6e4,4e4,1e4][o.world],max:1e5,phase:o.world,seed:7})}else if(o.adv){ADV={...aNew(o.seed),at:o.adv[0],path:{[o.adv[0]]:o.adv[1]},st:'fight',ab:o.adv[2]||'',evo:o.adv[3]||0};begin('adv');if(o.free)S.fast.adv={...S.fast.adv,g:999}}else begin('free');
  const sg=o.good?.07:.2,think=o.good?.25:.5,R=()=>Math.random(),gs=()=>(R()+R()+R()-1.5)*1.6;
  let want=0,st='think',tm=think,a=0,cx=200,cy=480,dir=1,sets=[],fl=0,key='',flT=0,t0=0,n=0,FL=0,playN=0;
  const PREF=['pierce','frag','supply','glass','split','firework','big','mag','wind','cool'];
  while(n++<60*60*15){
   const now=__adv(1000/60),dt=1/60;
   if(mode==='pick'){const bs=[...document.querySelectorAll('#picks button')];let b=bs[Math.floor(R()*bs.length)];if(o.good)b=bs.slice().sort((p,q)=>{const s=e=>{const i=PREF.indexOf(e.dataset.id);return i<0?99:i};return s(p)-s(q)})[0];b.click();st='think';tm=think;down=false;continue}
-  if(mode!=='play')break;
+  if(mode!=='play')break;if(o.adv&&S.fast.done)break;
   if(o.measure){if(!S.es)S.time=59;S.flLeft=null}
   playN++;const boss=S.tg.some(t=>t.k==='boss'),k=S.wave+'-'+(S.sub||0)+'-'+(S.sw||0);
   if(k!==key){if(key&&!wasB)sets.push([fl,flT]);key=k;fl=0;flT=0}
   var wasB=boss;flT+=dt;
   if(S.wave>=o.cap)break;
-  tm-=dt;const un=S.tg.filter(t=>!t.lit&&t.k!=='bad'&&!t.sh);
+  tm-=dt;const un=S.tg.filter(t=>!t.lit&&t.k!=='bad'&&!t.sh&&!(o.adv&&S.fast.adv.fx==='gold'&&t.c!=='g')&&!(o.adv&&S.fast.adv.fx==='dark'&&advDim(t)<1&&R()<.7));
   if(S.es){if(S.drop===0&&tm<=0){const e=S.es,c=S.cl.filter(c=>!(c.off>.3)&&Math.hypot(c.x-e.x,c.y-(e.y-20))<(o.good?105:85)).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];
       if(c){if(R()<(o.good?.92:.7)){strokeN=0;blade(c.x-45,c.y+gs()*8,c.x+45,c.y)}tm=o.good?.35:.6}}loop(now);continue}
   if(S.bo&&st==='spin'&&Math.abs(V.x-S.bo.x)<56&&S.bo.t<.55&&!S.bo.sn){S.bo.sn=1;if(R()<(o.good?.9:.6)){if(V.s>.45)tm=0;else{down=false;pts=[];V.s=0;V.heat=0;st='think';tm=.45}}}
@@ -53,7 +54,7 @@ window.__sim=(o)=>{
     if(V.cool>0){down=false;pts=[];st='think';tm=.6}}
   loop(now)}
  const f=sets.map(s=>s[0]),z=f.filter(x=>x<=1).length;
- return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,lit:S?S.lit:0,wd:S&&S.fast&&S.fast.world?[S.fast.dmg,S.fast.hits,S.fast.pfh,S.fast.cnt,S.fast.hurt]:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完|打下來|掉到地上/)&&(!!S.goal||S.tg.every(t=>t.lit||t.k==='bad')):0,best:S?S.gK||0:0,hp:S&&S.es?S.es.hp:-1,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
+ return{ad:o.adv?[S.fast.hit>=S.fast.adv.g?1:0,S.fast.hit,+(S.t0s-S.time).toFixed(1)]:0,fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,lit:S?S.lit:0,wd:S&&S.fast&&S.fast.world?[S.fast.dmg,S.fast.hits,S.fast.pfh,S.fast.cnt,S.fast.hurt]:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完|打下來|掉到地上/)&&(!!S.goal||S.tg.every(t=>t.lit||t.k==='bad')):0,best:S?S.gK||0:0,hp:S&&S.es?S.es.hp:-1,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
 """
 CH = [int(x) for x in next((a[3:] for a in sys.argv if a.startswith('ch=')),'0,1,2,3,4,5,6,7,8,9').split(',')]
 PAGE = next((a for a in sys.argv if a.endswith('.html')), '/tmp/vortex-test/github.html')
@@ -73,6 +74,13 @@ async def main():
                     r = [await pg.evaluate("o=>__sim(o)", dict(good=good, act='eye', xp=100, seed=k*1013+11, cap=99, world=ph)) for k in range(24)]
                     m = lambda i: sorted(x['wd'][i] for x in r)
                     print('高手' if good else '一般', '階段', ph, '傷害 最低/中位/最高', m(0)[0], m(0)[12], m(0)[-1], '命中', m(1)[12], '最高', m(1)[-1], '反擊中位', m(3)[12], '被打斷', m(4)[12], '甩', sorted(x['fl'] for x in r)[12], {x['err'] for x in r}, flush=True)
+        elif 'adv' in sys.argv:
+            n = int(next((a[2:] for a in sys.argv if a.startswith('n=')), '40'))
+            for good in (0, 1):
+                for at, op, ab, ev in ((1,0,'',0),(2,0,'wind',0),(2,1,'wind',0),(4,0,'',0),(4,0,'wind',0),(4,0,'long',0),(4,0,'wide',0),(5,0,'wind',1),(5,1,'wind',1),(7,0,'wind',1),(7,1,'wind',1),(7,2,'wind',1),(9,0,'',0),(9,0,'wind',1),(9,0,'long',1),(9,0,'wide',1)):
+                    r = [await pg.evaluate("o=>__sim(o)", dict(good=good, act='eye', xp=100, seed=k*1013+11, cap=99, free='free' in sys.argv, adv=[at, op, ab, ev])) for k in range(n)]
+                    sec = sorted(x['ad'][2] for x in r)
+                    print('高手' if good else '一般', f'第 {at} 站 路 {op} {ab or "無能力"}', '過站率', f"{sum(x['ad'][0] for x in r)/n:.0%}", '秒數 中位/九成', sec[n//2], sec[int(n*.9)], '完成 一成/中位/九成', *[sorted(x['ad'][1] for x in r)[int(n*q)] for q in (.1, .5, .9)], '甩', sorted(x['fl'] for x in r)[n//2], {x['err'] for x in r}, flush=True)
         elif 'buddy' in sys.argv:
             n = int(next((a[2:] for a in sys.argv if a.startswith('n=')), '30'))
             for good in (0, 1):
