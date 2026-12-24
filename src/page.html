@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>畫圈颳颱風</title>
+<meta name="description" content="手指畫圈颳起龍捲風，把天燈甩上去點亮燈籠。60 秒，你能拿幾分？">
+<meta property="og:type" content="website">
+<meta property="og:title" content="畫圈颳颱風｜60 秒，你能拿幾分？">
+<meta property="og:description" content="手指畫圈颳起龍捲風，把天燈甩上去點亮燈籠。每日挑戰、好友對戰、排行榜。">
+<meta property="og:image" content="https://yulun0816.github.io/vortex-game/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://yulun0816.github.io/vortex-game/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#120a28">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="颳颱風">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
+<style>/*@css base.css*/</style>
+</head>
+<body>
+<style>/*@css app.css*/</style>
+<div class="pwatop" aria-hidden="true"></div>
+<div class="stage">
+  <div class="dlgw" id="dlgw"><button class="dlgSkip" id="dlgSkip">跳過劇情</button><div class="dlg"><img id="dlgP" alt=""><div class="bx"><b id="dlgN"></b><p id="dlgT"></p><small>點一下繼續 ▸</small></div></div></div>
+  <canvas id="cv" aria-label="遊戲畫面：手指畫圈颳起龍捲風，放開把天燈甩出去"></canvas>
+  <div class="hud"><div><small id="slb">分數</small><b id="sc">0</b></div><div class="t"><small id="wv">第 1 關</small><b id="tm">60</b></div><div class="r"><small id="bl">最高</small><b id="bs">0</b></div></div>
+  <div class="fuq" id="fuq"></div>
+  <div class="vsbar" id="vsbar"></div>
+  <div class="vwb" id="vwBar" style="display:none"><span role="status"></span><button class="sec" id="vwX">回結算</button></div>
+  <button class="pbtn" id="pauseBtn" aria-label="暫停" style="display:none"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M2 1h4v16H2zM10 1h4v16h-4z" fill="currentColor"/></svg></button>
+  <div class="tip" id="tip"></div>
+  <div class="cd" id="cd"></div>
+
+  <div class="ov home on" id="start">
+    <div class="hTop"><input id="nick" maxlength="16" placeholder="取個暱稱（可略過）" aria-label="暱稱"><button id="hSnd" aria-label="聲音"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="hSet" aria-label="設定"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+    <h1>畫圈颳颱風</h1>
+    <span class="theme" id="themeTag"></span>
+    <div class="hero">
+      <p id="windSay" role="status"></p>
+      <button id="windy" aria-label="小風，點一下跟他打招呼"><span class="fl"><img id="windImg" alt=""><svg id="lids" viewBox="0 0 256 256" aria-hidden="true"><g fill="#f6ebe6" stroke="#3a1d22" stroke-width="4" stroke-linecap="round"><g transform="rotate(-12 95 124)"><ellipse cx="95" cy="124" rx="13.5" ry="15" stroke="none"/><path d="M83 125q12 10 24 0" fill="none"/></g><g transform="rotate(-10 143 111)"><ellipse cx="143" cy="111" rx="14.5" ry="15" stroke="none"/><path d="M131 112q12 10 24 0" fill="none"/></g></g></svg></span></button>
+      <button id="goVil" style="display:none" aria-label="平溪村莊"><svg viewBox="0 0 48 40" aria-hidden="true"><g stroke="#4a1f2e" stroke-width="2.6" stroke-linejoin="round"><path d="M10 20h28v17H10z" fill="#fff2d8"/><path d="M3 21Q14 17 24 5q10 12 21 16-3 3-7 1H10q-4 2-7-1z" fill="#d7343a"/><path d="M20 37V28q4-5 8 0v9z" fill="#ffc94a"/></g></svg><span>村莊</span></button>
+      <span class="fl lanb" aria-hidden="true"><img id="lanImg" alt=""></span>
+    </div>
+    <div class="hBtns">
+      <button class="main" id="goTut" style="display:none">跟小風學畫圈<small>大約 1 分鐘</small></button>
+      <button class="main" id="goRace"><span id="raceT">極速挑戰 · 60 秒</span><small id="raceI"></small></button>
+      <button class="wban" id="goWorld" style="display:none"></button>
+      <div class="two"><button class="card2" id="goDaily">每日挑戰<small id="dInfo"></small></button><button class="card2" id="goStory"><span id="stT0">故事模式</span><small id="stInfo"></small></button></div>
+      <div class="two" id="hMore"><button class="thin" id="goAdv">冒險<small id="advI"></small></button><button class="thin" id="goFree">自由玩</button><button class="thin" id="goVs">好友對戰<small>可以合力打王</small></button></div>
+      <button class="skip" id="goSkip" style="display:none">略過教學，直接玩 ▸</button>
+      <div class="dock"><button id="goGrow"></button><button id="goAch">收藏</button><button id="goMore">更多</button></div>
+    </div>
+  </div>
+
+  <div class="ov" id="cldv"><div class="card">
+    <h2>兩邊的進度不一樣</h2>
+    <p id="cldQ">你在另一台裝置也有玩。要用哪一份？選了之後，另一份會被取代。</p>
+    <p><b>這台手機</b><br><span id="cldA"></span></p>
+    <div class="row"><button class="pri" id="cldUp">用這台手機的</button></div>
+    <p><b>雲端</b><br><span id="cldB"></span></p>
+    <div class="row"><button class="sec" id="cldDn">用雲端的</button></div>
+  </div></div>
+
+  <div class="ov" id="savev"><div class="card">
+    <h2>雲端存檔</h2>
+    <p>進度會自動存到雲端。換手機或重裝時，輸入存檔代碼就能接著玩。代碼就像鑰匙，不要給別人。</p>
+    <p id="cldS" role="status" style="font-weight:700"></p>
+    <div class="row" style="align-items:center"><b id="cldC" style="font-size:18px;letter-spacing:1px;user-select:text;-webkit-user-select:text"></b><button class="sec" id="cldCopy" style="display:none">複製代碼</button></div>
+    <div class="row"><input id="cldIn" placeholder="輸入別台的存檔代碼" aria-label="存檔代碼" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:10px;font-size:16px"><button class="sec" id="cldGo">查詢</button></div>
+    <p id="cldN" style="color:var(--red)" role="status"></p>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="cultv"><div class="card">
+    <h2>變強</h2>
+    <div class="tabs gtab"><button data-gt="cu">修行</button><button data-gt="sk">技能</button><button data-gt="bd">夥伴</button></div>
+    <p id="cuTop"></p>
+    <div class="ach" id="culist"></div>
+    <p>每玩一局都有福氣，走越遠、打倒越多燈籠王拿越多。<br>修行在每日挑戰、自由玩和故事都有效；只有好友對戰不套用，大家公平比。</p>
+    <div class="row"><button class="sec" id="cuX" data-close>關閉</button></div>
+  </div></div>
+
+  <div class="ov" id="worldv"><div class="card">
+    <h2>每週世界王</h2>
+    <div id="wTop"></div>
+    <p id="wTip"></p>
+    <div class="row"><button class="pri" id="wGo">出戰</button><button class="sec" id="wPrac">練習一場</button></div>
+    <p id="wMsg" role="status" style="font-weight:700"></p>
+    <div id="wRew"></div>
+    <div class="list" id="wList"></div>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov vil" id="vilv">
+    <div class="vTop"><b>平溪村莊</b><button class="sec" data-close>回主選單</button></div>
+    <p id="vSay" role="status"></p><img id="vMe" alt="">
+    <div class="vRow"><button class="vB" data-vb="home"></button><button class="vB" data-vb="bud"></button></div>
+    <div class="vPl"><button class="vB" data-vb="plaza"></button><div class="vSt" id="vSt"></div></div>
+    <div class="vPick" id="vPick" style="display:none"></div>
+  </div>
+
+  <div class="ov" id="coopv"><div class="card">
+    <h2>合力打王</h2>
+    <div id="cob"></div>
+    <p id="coMsg" role="status" style="font-weight:700"></p>
+    <div class="row"><button class="sec" id="coX">離開</button></div>
+  </div></div>
+
+  <div class="ov" id="advv"><div class="card">
+    <h2>平溪夜遊</h2>
+    <div id="advb"></div>
+    <div class="row"><button class="sec" id="avQuit" style="display:none">放棄這趟</button><button class="sec" data-close>回主選單</button></div>
+  </div></div>
+
+  <div class="ov" id="budv"><div class="card">
+    <h2>變強</h2>
+    <div class="tabs gtab"><button data-gt="cu">修行</button><button data-gt="sk">技能</button><button data-gt="bd">夥伴</button></div>
+    <p>打倒同一種燈籠王 5 次，他就願意跟你回家。一次帶一隻。<br><b>自由玩</b>會幫忙；<b>故事</b>只陪在旁邊；其他模式不出場，大家公平比。</p>
+    <div class="ach" id="budlist"></div>
+    <div class="row"><button class="sec" id="bdX" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="cpv"><div class="card">
+    <h2>自由玩：從哪一關開始？</h2>
+    <p>打倒燈籠王就會多一個存檔點。從存檔點開始的分數不計入最高分。</p>
+    <div class="modes" id="cplist"></div>
+    <div class="row"><button class="sec" data-close>關閉</button></div>
+  </div></div>
+
+  <div class="ov" id="morev"><div class="card">
+    <h2>更多</h2>
+    <div class="modes">
+      <button class="sec" id="goMiss">今日任務</button>
+      <button class="sec" id="goSave">雲端存檔<small>換手機也能接著玩</small></button>
+      <div class="duo two">
+        <button class="sec" id="goBoard">排行榜</button><button class="sec" id="goCodex">能力圖鑑</button><button class="sec" id="goBossC">燈籠王圖鑑</button><button class="sec" id="goTut2">教學與練習</button><button class="sec" id="goSet">設定</button><button class="sec" id="goLog">更新紀錄</button><button class="sec" id="goFb" style="grid-column:1/-1">意見回饋</button>
+      </div>
+    </div>
+    <div class="row"><button class="sec" data-close>關閉</button></div>
+  </div></div>
+
+  <div class="ov" id="pracv"><div class="card">
+    <h2>教學與練習</h2>
+    <canvas class="revc" width="600" height="360" role="img" aria-label="示範：先畫一整圈，手指不放開，再沿原路反轉半圈，最後往上放手"></canvas>
+    <p><b>畫一圈，別放手，反轉半圈！</b><br>冰火融合後，下一甩能打破冰燈籠，還會引爆旁邊的燈。</p>
+    <div class="modes">
+      <button class="pri" id="goPrac">練習反轉<small>不計時、不計分，想練多久都可以</small></button>
+      <button class="sec" id="goTut3">重看新手教學<small>7 個步驟，大約 1 分鐘</small></button>
+    </div>
+    <p style="margin-top:14px"><b>手勢靈敏度</b><br><small>只在練習場試用，正式比賽大家都用標準。</small></p>
+    <div class="tabs" id="sens"><button data-s="0.8">較低</button><button data-s="1">標準</button><button data-s="1.25">較高</button></div>
+    <div class="row"><button class="sec" id="sensR">恢復預設</button><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="revv"><div class="card">
+    <h2>小風教你一招</h2>
+    <canvas class="revc" width="600" height="360" role="img" aria-label="示範：先畫一整圈，手指不放開，再沿原路反轉半圈，最後往上放手"></canvas>
+    <p><b>畫一圈，別放手，反轉半圈！</b><br>不會也沒關係，一般的畫圈就能玩。</p>
+    <div class="row"><button class="pri" id="revGo">知道了，開始玩</button><button class="sec" id="revPrac">先去練習</button></div>
+  </div></div>
+
+  <div class="ov" id="race"><div class="card">
+    <h2>極速挑戰 · 60 秒</h2><p id="raceGoal"></p>
+    <div class="modes" id="racePick"></div>
+    <p>畫一圈後反向半圈，甩出冰火風暴。<br>第 30 秒打王，最後 10 秒進入超級颱風。<br>不補秒、不能暫停，<b>離開畫面仍會計時</b>。所有人都用追蹤風暴。</p>
+    <div class="row"><button class="pri" id="raceTop">極速榜</button><button class="sec" data-close>返回</button></div>
+  </div></div>
+  <div class="ov" id="pick"><div class="card">
+    <h2 id="pt">清空了！挑一張能力</h2>
+    <p id="pp"></p>
+    <div class="picks" id="picks"></div>
+    <div class="chips" id="owned"></div>
+  </div></div>
+
+  <div class="ov" id="over"><div class="card">
+    <h2 id="ot">時間到！</h2>
+    <div class="big" id="of">0</div>
+    <p id="om"></p>
+    <p id="netS" role="status" style="font-weight:700;margin:4px 0"></p>
+    <div class="row" style="margin-top:4px"><button class="sec" id="netR" style="display:none">點此重試</button></div>
+    <p id="why" style="color:var(--ink);font-weight:700"></p>
+    <div class="stats"><div><b id="s1">0</b><span id="stat1">點亮燈籠</span></div><div><b id="s2">0</b>一甩吸入</div><div><b id="s3">0</b><span id="stat3">到達關數</span></div></div>
+    <div class="goals" id="goals"></div>
+    <div class="list" id="vsres" style="margin-top:10px"></div>
+    <div class="row" id="vwGo"></div>
+    <div class="row"><button class="pri" id="again">再颳一次</button><button class="sec" id="home">回主選單</button></div>
+    <div id="windResult"></div><div id="ovF"></div>
+    <div class="chips" id="build"></div>
+    <div class="row"><button class="sec" id="mkCard">產生戰績圖卡</button><button class="sec" id="share">複製文字戰績</button></div>
+  </div></div>
+
+  <div class="ov" id="board"><div class="card">
+    <h2>排行榜</h2>
+    <div class="tabs"><button id="tbFast">極速</button><button id="tbDay" class="on">今日</button><button id="tbWeek">本週賽季</button><button id="tbAll">歷史最高</button></div>
+    <div class="list" id="blist"></div>
+    <p id="bnote"></p>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="achv"><div class="card">
+    <h2>成就與天燈外觀</h2>
+    <p>達成成就解鎖新外觀，只改樣子，不影響分數。<br><b id="achN"></b></p>
+    <details id="shelf"></details><div class="ach" id="alist"></div>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="storyv"><div class="card">
+    <h2>故事模式</h2>
+    <p>元宵節前夕，天上的燈籠集體罷工。小風和天燈仔出發去把燈籠一盞盞點回來。</p>
+    <div class="ach" id="chlist"></div>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="mapv"><div class="card">
+    <h2 id="mapT"></h2>
+    <p id="mapP"></p>
+    <div class="mapbox" id="mapbox"></div>
+    <div class="row"><button class="sec" id="mapBack">章節列表</button><button class="sec" data-close>主選單</button></div>
+  </div></div>
+
+  <div class="ov" id="stv"><div class="card">
+    <h2 id="stT">過關！</h2>
+    <div class="stars" id="stS"></div>
+    <p id="stW" style="color:var(--ink);font-weight:700"></p>
+    <p id="stP"></p>
+    <div id="stF"></div>
+    <div class="row" id="stB"></div>
+  </div></div>
+
+  <div class="ov" id="bossv"><div class="card">
+    <h2>燈籠王圖鑑</h2>
+    <p id="bcnote">每 5 關出現一隻燈籠王，打倒過的會留下紀錄。</p>
+    <div class="ach" id="bclist"></div>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="pausev"><div class="card">
+    <h2>暫停中</h2>
+    <p id="pauseInfo"></p>
+    <div class="modes">
+      <button class="pri" id="pzGo">繼續</button>
+      <button class="sec" id="pzRe">重新開始</button>
+      <button class="sec" id="pzEnd">結束這局（看結算）</button>
+      <button class="sec" id="pzHome">回主選單（不計分）</button>
+    </div>
+  </div></div>
+
+  <div class="ov" id="cardv"><div class="card">
+    <h2>戰績圖卡</h2>
+    <p id="cardTip"></p>
+    <img id="cardImg" alt="戰績圖卡" style="width:100%;border-radius:14px;margin-top:6px;box-shadow:0 6px 18px rgba(0,0,0,.25)">
+    <div class="row"><button class="pri" id="cardShare">分享圖片</button><button class="sec" id="cardBack">返回結算</button></div>
+  </div></div>
+
+  <div class="ov" id="missv"><div class="card">
+    <h2>今日任務</h2>
+    <p>每天換 3 個任務，所有模式都算（教學除外）。累積完成數會解鎖任務限定造型。</p>
+    <div class="ach" id="mlist"></div>
+    <p id="mnote"></p>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="fbv"><div class="card">
+    <h2>意見回饋</h2>
+    <p>哪裡太難、太簡單、有 bug、想要什麼新功能，都可以寫。</p>
+    <textarea id="fbIn" rows="5" maxlength="500" aria-label="意見" placeholder="想說的話（最多 500 字）" style="width:100%;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:8px;font-size:16px;resize:vertical"></textarea>
+    <p id="fbNote"></p>
+    <div class="row"><button class="pri" id="fbGo">送出</button><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="logv"><div class="card">
+    <h2>更新紀錄</h2>
+    <p id="logSub">感謝大家的回饋，每次改了什麼都寫在這裡。</p>
+    <div class="log" id="loglist"></div>
+    <div class="row"><button class="pri" data-close>知道了</button></div>
+  </div></div>
+
+  <div class="ov" id="setv"><div class="card">
+    <h2>設定</h2>
+    <div class="ach" id="setlist"></div>
+    <h2 style="font-size:19px;margin-top:16px">重新開始</h2>
+    <p>把這台裝置上的福氣、修行、技能、故事星星、收藏、最高分全部歸零。排行榜上已經上傳的成績不會刪除。</p>
+    <div class="row"><button class="sec" id="rsBtn" style="color:var(--red)">清除全部進度</button></div>
+    <p id="rsNote" style="color:var(--red)" role="status"></p>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="skov"><div class="card">
+    <h2>變強</h2>
+    <div class="tabs gtab"><button data-gt="cu">修行</button><button data-gt="sk">技能</button><button data-gt="bd">夥伴</button></div>
+    <p>選一個帶進場。打中燈籠集風能量，集滿後連點兩下施放。<br>技能會升級：施放 +10 經驗，技能期間每點亮一盞 +1。Lv3 強化、Lv5 覺醒，Lv6～26 每級都更強。<br>好友對戰最多算到 Lv5，大家公平比。</p>
+    <div class="ach" id="sklist"></div>
+    <div class="row"><button class="sec" id="skX" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="codex"><div class="card">
+    <h2>能力圖鑑</h2>
+    <p>指定的卡同時拿到就會觸發組合。沒湊過的會顯示成「？？？」。</p>
+    <div class="tabs"><button id="cxSyn" class="on">隱藏組合</button><button id="cxCard">全部能力卡</button></div>
+    <div class="list cx" id="cxList"></div>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="ov" id="vs"><div class="card">
+    <h2>好友對戰</h2>
+    <div id="vsIn">
+      <button class="avo gold" id="goCoop"><img class="b" src="art/boss_king_a.webp" alt=""><span><b>合力打王</b><em>兩人</em><small>各畫各的，一起扣同一條血。默契好會多扣！</small></span></button>
+      <p style="margin-top:14px"><b>比分數</b></p>
+      <p>同一個房間的人一起開局，同一張圖、同一套卡，60 秒比分數。</p>
+      <div class="row"><button class="pri" id="vsNew">建立新房間</button></div>
+      <div class="codein"><input id="vsCode" inputmode="numeric" maxlength="4" placeholder="代碼" aria-label="房間代碼"><button class="sec" id="vsJoin">加入</button></div>
+    </div>
+    <div id="vsRoom" style="display:none">
+      <p>把代碼傳給朋友，叫他打開這個頁面輸入：</p>
+      <div class="code" id="vsShow"></div>
+      <div class="list" id="vsList"></div>
+      <div class="row"><button class="pri" id="vsShare">分享邀請連結</button></div>
+      <div class="codein"><input id="vsNick" maxlength="16" placeholder="你的暱稱" aria-label="暱稱" style="width:12em;letter-spacing:0;font-size:16px"></div>
+      <div class="row"><button class="pri" id="vsGo">大家到齊，開始！</button><button class="sec" id="vsLeave">離開房間</button></div>
+    </div>
+    <p id="vsNote"></p>
+    <div class="row"><button class="sec" data-close>返回</button></div>
+  </div></div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+{
+/*@js*/
+}
+</script>
+</body>

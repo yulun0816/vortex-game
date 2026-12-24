@@ -5,18 +5,44 @@
 
 ## 只維護 GitHub 版
 
-- 原始碼是 `index.html`，push 到 `main` 後 GitHub Pages 自動更新。成績、對戰、雲端存檔用 Apps Script + Google Sheet（`API_URL`、`api()`）。玩家身分是 localStorage 的 `vortex_pid` + 暱稱。
+- 遊戲頁是 `index.html`（由 `src/` 合併），push 到 `main` 後 GitHub Pages 自動更新。成績、對戰、雲端存檔用 Apps Script + Google Sheet（`API_URL`、`api()`）。玩家身分是 localStorage 的 `vortex_pid` + 暱稱。
 - claude.ai 版（`claude/index.html` 和使用者帳號裡的 artifact「畫圈颳颱風」）停在 4.5.3，**不再更新**（使用者 2026-12-23 決定：玩家不用那一版）。檔案留著，不要改、不要刪、不用測，也不用更新 artifact。
 - 圖片在 `art/`。
 - repo 是公開的：不要放密碼、金鑰或玩家資料。
 
+## 原始檔在 `src/`，不要直接改 `index.html`
+
+`index.html` 是 `tools/build.py` 合併出來的，玩家只拿到這一個檔案（所以不會一半新、一半舊）。直接改會在下次合併時被蓋掉。兩邊都要提交。
+
+- `src/page.html` 頁面骨架和視窗；`src/css/` 樣式；`src/face/` 包進程式裡的小風和天燈仔頭像。
+- `src/js/` 依檔名順序接成同一段程式，**全部同一個作用域**：不用 import，但 `const` 要在載入時就用到的話，必須排在前面的檔案。新增檔案取中間的號碼，並在 `tools/test.py` 的 `MAP` 加一行要跑哪些測試（沒加就會跑全部）。
+
+| 檔案 | 內容 |
+|---|---|
+| `00-base` | 畫布、存檔讀寫、設定、共用變數、節慶主題 |
+| `05-cards` | 能力卡、組合技、燈籠王清單、事件、技能表 |
+| `10-grow`／`12-buddy`／`14-unlock` | 修行、分批開放／夥伴／解鎖條件、外觀與成就清單 |
+| `16-missions-sound` | 每日任務、音效、音樂、提示字 |
+| `18-online` | 後端呼叫、成績上傳、遊玩摘要、排行榜 |
+| `20-vs`／`21-watch`／`34-coop` | 好友對戰／觀戰／合力打王 |
+| `22-run`／`40-wave` | 一局的邊界、回首頁／開局 `begin()`、出關、隊形、機關、詞綴 |
+| `24-home`／`26-race`／`38-race-end` | 首頁／極速換場與稱號／極速結算 |
+| `30-world`／`32-adventure`／`36-village` | 世界王／冒險／村莊 |
+| `42-tutorial`／`44-gesture`／`46-wind` | 教學與練習場／手指輸入／龍捲風、完美放手、風力、流派 |
+| `48-skills`／`50-throw`／`52-hit` | 主動技能／甩出去 `fling()`／繩子泡泡、命中、每格更新 `step()` |
+| `54-pick-end` | 挑卡、結算 |
+| `60-draw`／`62-boss`／`64-draw-game` | 背景和燈籠／王／天燈、龍捲風、`render()`、`loop()` |
+| `70-menu`／`72-changelog`／`74-collect` | 視窗和設定／更新紀錄 `CL`／收藏與圖鑑 |
+| `80-story-data`／`82-story`／`86-dialog` | 故事關卡資料／故事流程／對話 |
+| `90-pause-card`／`95-cloud`／`99-boot` | 暫停、戰績圖卡／雲端存檔／啟動 |
+
 ## 每次改完的流程
 
-1. 改 `index.html`。建議用「比對到剛好一處才取代」的腳本。
-2. 在 `CL` 陣列最上面加一筆更新紀錄（版本、日期、給玩家看的白話說明）。玩家會自動看到。
-3. 測試：
+1. 改 `src/` 裡的檔案。建議用「比對到剛好一處才取代」的腳本。
+2. 在 `src/js/72-changelog.js` 的 `CL` 陣列最上面加一筆更新紀錄（版本、日期、給玩家看的白話說明）。玩家會自動看到。
+3. 測試：**平常只跑 `python3 tools/test.py`**，它會合併、檢查語法，再依改到的檔案挑相關的測試同時跑（小修改約 1～3 分鐘）。大改版、動到核心玩法或測試工具才跑 `python3 tools/test.py all`（約 7 分鐘）。不要每次小修改都跑全部。各支測試也可以單獨跑：
    ```
-   python3 tools/harness.py              # 語法檢查 + 產生測試頁（不會連到正式成績表）
+   python3 tools/harness.py              # 合併 src/、語法檢查、產生測試頁（不會連到正式成績表）
    python3 tools/bot.py                  # 自動玩一局；加 god = 全卡全技能
    python3 tools/story_test.py           # 有動到故事模式時：跑完 100 關
    python3 tools/gesture_test.py         # 用真的滑鼠事件測教學、劃、點、王身上的繩子、組合格
@@ -39,11 +65,11 @@
    ```
    需要 `pip install playwright pillow numpy scipy`。畫面有變時一定要截圖看過（手機尺寸 390×760）。
    `story_test.py` 是直接把燈籠設成點亮，只驗流程，**不代表難度合理**；難度看 `sim.py`（只是模擬，仍以真人回饋為準）。
-4. commit、push。
+4. commit、push（`src/` 和 `index.html` 一起提交；提交前 `python3 tools/build.py check` 要說一致）。
 5. 數值有變時，同步「說明表」（使用者帳號裡的 Sheets artifact，分頁：技能等級、各技能強化、燈籠王、風暴等級、關卡詞綴）。說明表只是參考，改它不會影響遊戲。
 6. 改到 `apps-script/Code.gs` 時，提醒使用者到 Apps Script 重新部署新版本，否則不會生效。
 
-## 程式在哪裡（用名稱搜尋）
+## 程式在哪裡（用名稱在 `src/js/` 搜尋）
 
 | 想改什麼 | 找這個 |
 |---|---|
@@ -144,7 +170,7 @@
 
 「更多 → 設定」最下面的「清除全部進度」（`rsBtn`）會刪掉所有 `vortex_` 開頭的鍵，按兩次才執行；刪除後到重新載入前用 `NOSAVE` 擋住寫入。整頁是 `user-select:none`，輸入框要另外開放選取，否則 iPhone 可能貼不上文字。
 
-雲端存檔（4.6，入口在「更多 → 雲端存檔」`savev`，程式在 `index.html` 最後面的「雲端存檔」區塊，後端是 `Code.gs` 的 `cloud_()`）：進度先存手機，每局結束後上傳到試算表的 `saves` 工作表，一個存檔代碼一列。`vortex_cloud` 存代碼、裝置、`rev` 版本、`ep` 管理者重置／還原次數、`ra` 重置時間。`ep` 比手機新就強制換成雲端那份（空的＝歸零）；別台裝置有新版本而這台也有沒上傳的進度，才跳出選擇。玩到一半不換，等回主選單。管理者在「指令」欄選「重置／還原」由 `onEdit()` 執行。後端還是舊版時回 `unknown action`，遊戲照常、顯示尚未開通。改這塊一定要跑 `python3 tools/cloud_test.py`。正式的雲端存檔 2026-12-23 由使用者確認已啟用，舊的備份碼功能同日（4.6.2）移除。給玩家看的文字只說「雲端」，不要提 Google 試算表、成績表或開發者。
+雲端存檔（4.6，入口在「更多 → 雲端存檔」`savev`，程式在 `95-cloud`，後端是 `Code.gs` 的 `cloud_()`）：進度先存手機，每局結束後上傳到試算表的 `saves` 工作表，一個存檔代碼一列。`vortex_cloud` 存代碼、裝置、`rev` 版本、`ep` 管理者重置／還原次數、`ra` 重置時間。`ep` 比手機新就強制換成雲端那份（空的＝歸零）；別台裝置有新版本而這台也有沒上傳的進度，才跳出選擇。玩到一半不換，等回主選單。管理者在「指令」欄選「重置／還原」由 `onEdit()` 執行。後端還是舊版時回 `unknown action`，遊戲照常、顯示尚未開通。改這塊一定要跑 `python3 tools/cloud_test.py`。正式的雲端存檔 2026-12-23 由使用者確認已啟用，舊的備份碼功能同日（4.6.2）移除。給玩家看的文字只說「雲端」，不要提 Google 試算表、成績表或開發者。
 
 ## 已知待辦
 

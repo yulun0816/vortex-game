@@ -9,6 +9,7 @@ HOOK = ("window.__x=c=>eval(c);window.__S=()=>S;"
         "window.__give=ids=>ids.forEach(id=>{S.up[id]=(S.up[id]||0)+1;S.taken.push(id)});")
 
 def build():
+    import build as src; src.build()  # 先把 src/ 合併成 index.html
     OUT.mkdir(exist_ok=True)
     shutil.copytree(ROOT / 'art', OUT / 'art', dirs_exist_ok=True)
     for name, src in (('github', ROOT / 'index.html'),):

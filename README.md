@@ -52,10 +52,11 @@
 
 執行 `python3 tools/harness.py` 後，可用 `sprint_test.py`、`sprint_edge_test.py`（換場、截止、重開、稱號）、`sprint_sync_test.py`（上傳、重試、名次）、`coach_test.py`（教學、誤觸、練習場）檢查。接手開發請先看 `docs/HANDOFF.md`。
 
-遊戲程式就是一個 `index.html`，加上 `art/` 的圖片，沒有建置步驟。開發規範見 `CLAUDE.md`。
+玩家打開的是一個 `index.html`，加上 `art/` 的圖片。`index.html` 由 `src/` 的小檔合併出來（`python3 tools/build.py`），要改遊戲請改 `src/`。開發規範見 `CLAUDE.md`。
 
 ```
-index.html            遊戲本體（放到 GitHub Pages）
+index.html            遊戲本體（由 src/ 合併，放到 GitHub Pages）
+src/                  原始檔：page.html、css/、js/、face/
 art/                  遊戲圖片
 claude/index.html     claude.ai 版本（停在 4.5.3，不再更新）
 tools/                測試與切圖工具
@@ -113,7 +114,7 @@ apps-script/Code.gs   成績表後端（貼到 Google Apps Script）
 
 ## 二、把網址貼進遊戲
 
-打開 `index.html`，搜尋這一行：
+打開 `src/js/18-online.js`，搜尋這一行（改完跑 `python3 tools/build.py`）：
 
 ```js
 const API_URL='';

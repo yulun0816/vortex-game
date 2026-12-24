@@ -1,0 +1,1 @@
+const ART={"lan_happy":"@face/lan_happy.webp","lan_shock":"@face/lan_shock.webp","lan_smug":"@face/lan_smug.webp","lan_meh":"@face/lan_meh.webp","me_happy":"@face/me_happy.webp","me_shock":"@face/me_shock.webp","me_smug":"@face/me_smug.webp","me_meh":"@face/me_meh.webp","me":"@face/me.webp","lan":"@face/lan.webp"};

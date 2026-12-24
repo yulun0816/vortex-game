@@ -1,0 +1,45 @@
+/* ---------- battle (polling the Apps Script room every second) ---------- */
+let VS=null;
+const sNow=()=>Date.now()+(VS?VS.off:0);
+async function vsJoin(code){
+  $('vsNote').textContent='';
+  if(!API_URL){$('vsNote').textContent='對戰需要先接上 Apps Script（見 README）。';return}
+  await vsLeave();VS={code,players:[],go:0,myGo:0,off:0,mine:{st:'lobby',sc:0,w:0},t:0,poll:0};
+  $('vsIn').style.display='none';$('vsRoom').style.display='';$('vsShow').textContent=code;$('vsNick').value=NAME;try{history.replaceState(null,'','#vs-'+code)}catch(e){}vsRender();vsPoll();
+}
+async function vsPoll(){
+  if(!VS)return;const me=VS;
+  try{const st=S&&S.vs&&(mode==='play'||mode==='pick')?{st:'play',sc:S.score,w:S.wave}:me.mine;
+    const r=await api({a:'room',code:me.code,id:PID,name:NAME||'匿名',...st,go:me.myGo,v:vwPack()});
+    if(VS!==me)return;if(r.now)me.off=r.now-Date.now();me.wv=r.wv?1:0;me.players=vsKeep(me,Array.isArray(r.players)?r.players:[]);
+    vwIn();vsWatch();vsRender();vsBar();if(mode==='over'&&S&&S.vs)vsResult()}catch(e){}
+  if(VS===me)me.poll=setTimeout(vsPoll,1000);
+}
+async function vsLeave(){if(!VS)return;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}const me=VS;VS=null;clearTimeout(me.poll);clearTimeout(me.t);clearInterval(me.ci);try{await api({a:'room',code:me.code,id:PID,leave:1})}catch(e){}
+  $('vsIn').style.display='';$('vsRoom').style.display='none';$('vsbar').innerHTML=''}
+const ST={lobby:'等待中',play:'對戰中',done:'完成'};
+const pn=p=>p.me?'你':(p.n||'匿名');
+function vsRender(){if(!VS)return;$('vsList').innerHTML=VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span><b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>'}
+function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
+function vsSchedule(){vwStop();clearTimeout(VS.t);clearInterval(VS.ci);VS.keep={};VS.sh={};VS.mine={st:'lobby',sc:0,w:0};['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv'].forEach(i=>$(i).classList.remove('on'));mode='count';
+  const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
+  VS.t=setTimeout(()=>{clearInterval(VS.ci);cd.textContent='颳！';setTimeout(()=>cd.classList.remove('on'),500);begin('vs')},Math.max(0,VS.go-sNow()))}
+/* 一場裡每個人的分數只會往上，也不會消失：舊版手機挑卡時會誤報 0 分，斷線時會整個人不見，都用上一次的。
+   開打後要先看到「對戰中」才開始記，不然會拿到上一場的分數 */
+function vsKeep(v,ps){if(!v.go||!v.keep)return ps;const K=v.keep,n={},out=[],seen={},on=Date.now()+v.off>=v.go;
+  for(const p of ps){if(p.me){out.push(p);continue}const nm=String(p.n||''),k=nm+'#'+(n[nm]=(n[nm]||0)+1),o=K[k];seen[k]=1;
+    if(on&&(o||p.st==='play'))K[k]={...p,k,sc:Math.max(num(p.sc),o?o.sc:0),w:Math.max(num(p.w,999),o?o.w:0),st:p.st==='done'||(o&&o.st==='done')?'done':'play',off:0};out.push(K[k]||{...p,k,sc:0,st:p.st==='done'?'lobby':p.st})}
+  for(const k in K)if(!seen[k]){K[k].off=1;out.push(K[k])}return out}
+const vf=n=>Math.round(n).toLocaleString();
+/* 上方的比分：一對一用拔河條，三人以上排名次。數字會跑過去，不會一跳一跳 */
+function vsBar(){const e=$('vsbar');if(!VS||!S||!S.vs||mode!=='play'){e.innerHTML='';e.dataset.k='';return}
+  const sh=VS.sh||(VS.sh={}),o=VS.players.filter(p=>!p.me&&p.k).map(p=>{const v=sh[p.k]??num(p.sc),d=num(p.sc)-v;return{p,v:sh[p.k]=Math.abs(d)<2||reduced()?num(p.sc):v+d*.4}});if(!o.length){e.innerHTML='';e.dataset.k='';return}
+  const nm=p=>esc(pn(p)),tag=p=>p.off?'離線':p.st==='done'?'打完了':'';
+  if(o.length===1){const{p,v}=o[0],k='1'+p.k+tag(p);if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=`<div class="duel"><span class="a"><small>我</small><b></b></span><i><u></u><em></em></i><span class="z"><small>${nm(p)}${tag(p)?'・'+tag(p):''}</small><b></b></span></div>`}
+    const q=e.firstChild,d=Math.round(S.score-v),all=S.score+v;q.querySelector('.a b').textContent=vf(S.score);q.querySelector('.z b').textContent=vf(v);q.querySelector('u').style.width=(all?Math.max(8,Math.min(92,S.score/all*100)):50)+'%';q.querySelector('em').textContent=d?(d>0?'領先 ':'落後 ')+vf(Math.abs(d)):'平手';return}
+  const a=[...o,{me:1,v:S.score}].sort((x,y)=>y.v-x.v);e.dataset.k='n';e.innerHTML=a.slice(0,4).map((x,i)=>`<div class="rk${x.me?' me':''}"><i>${i+1}</i><span>${x.me?'我':nm(x.p)}</span><b>${vf(x.v)}</b></div>`).join('')}
+function vsResult(){if(!VS)return;let ps=VS.players.map(p=>({p,s:p.me?S.score:num(p.sc),d:p.me||p.st==='done'||!!p.off}));if(!ps.some(x=>x.p.me))ps.push({p:{me:true},s:S.score,d:true});ps.sort((a,b)=>b.s-a.s);
+  $('vsres').innerHTML=ps.map((x,i)=>`<div class="${x.p.me?'me':''}"><i>${i+1}</i><span>${esc(pn(x.p))}<small>${x.p.off?'離線':x.d?'完成':`還在颳…第 ${num(x.p.w,999)||1} 關`}</small></span><b>${vf(x.s)}</b></div>`).join('');
+  {const h=VS.wv?ps.filter(x=>!x.d&&x.p.k).slice(0,3).map(x=>`<button class="pri" data-vw="${esc(x.p.k)}">看 ${esc(pn(x.p))} 打</button>`).join(''):'';if($('vwGo').dataset.h!==h){$('vwGo').dataset.h=h;$('vwGo').innerHTML=h}}
+  if(ps.every(x=>x.d)&&ps.length>1)$('ot').textContent=ps[0].s===ps[1].s?(ps.some(x=>x.p.me&&x.s===ps[0].s)?'並列第一！':'第一名平手') : ps[0].p.me?(vsWin(),'你贏了！'):'輸了，再來一場？'}
+
