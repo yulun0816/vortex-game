@@ -10,7 +10,7 @@ function later(fn,ms){
 /* 放棄目前這一筆手勢，不算甩出 */
 function endStroke(){
   if(strokeId!=null)try{cv.releasePointerCapture(strokeId)}catch(e){}
-  strokeId=spareId=null;down=false;pts=[];trail=[];tapA=null;if(S){S.turn=null;S.fused=false}V.s=0;V.heat=0;humSet(0)
+  strokeId=spareId=null;down=false;cutS=false;pts=[];trail=[];tapA=null;if(S){S.turn=null;S.fused=false}V.s=0;V.heat=0;humSet(0)
 }
 /* 開新的一局：清掉上一局的手勢、熱度、慢動作和畫面特效；永久解鎖與設定不動 */
 function resetRunState(){

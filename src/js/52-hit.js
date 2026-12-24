@@ -15,7 +15,7 @@ function gHint(k,s1){const key='vortex_hint_'+k,n=store.get(key,0);if(n>=4||S.tu
 function addGuards(ro,bu){const c=S.tg.filter(t=>t.k==='n'&&!t.rope&&!t.bub&&!t.lk&&!t.key&&!t.tw);
   for(let i=0;i<ro&&c.length;i++)c.splice(Math.floor(RW()*c.length),1)[0].rope=1;
   for(let i=0;i<bu&&c.length;i++)c.splice(Math.floor(RW()*c.length),1)[0].bub=1;
-  if(ro)gHint('rope','繩子：手指劃過去砍斷');if(bu)later(()=>{gHint('bub','風泡泡：用手指點一下')},ro?1800:0)}
+  if(ro)gHint('cut','上面劃一刀砍繩子，下面畫圈颳風');if(bu)later(()=>{gHint('bub','風泡泡：用手指點一下')},ro?1800:0)}
 /* 技能、爆炸造成的傷害：一次扣 n 層；繩子只會被技能震斷，泡泡會被震破 */
 function dmgT(t,m,n,src,dep,group){if(t.lit||t.lk||t.k==='bad'||t.k==='boss')return;if(t.rope||t.bub){if(src==='bolt'||src==='sk'){t.rope=0;t.bub=0;unG(t,'cut')}return}
   if(t.hp>n){t.hp-=n;t.glow=.8;burst(t.x,t.y,'#ffb37a',5);return}t.hp=1;light(t,m,false,src==='sk'?null:src,false,dep,group)}

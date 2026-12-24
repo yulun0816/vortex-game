@@ -25,7 +25,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#2a1b4d,#170f2c);--card:light-dark(#fff7ea,#2b2140);--ink:light-dark(#2d1a33,#fbeee0);--soft:light-dark(#7d5a6e,#c7b0c4);--red:#d7343a;--gold:#ffc94a;--chip:light-dark(#f1e2d3,#3d3055)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Huninn,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100svh;user-select:none;-webkit-user-select:none}
+html,body{overscroll-behavior:none}
+body{touch-action:none;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Huninn,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip;min-height:100svh;user-select:none;-webkit-user-select:none}
 button,input{font:inherit}
 button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -1143,7 +1144,7 @@ function later(fn,ms){
 /* 放棄目前這一筆手勢，不算甩出 */
 function endStroke(){
   if(strokeId!=null)try{cv.releasePointerCapture(strokeId)}catch(e){}
-  strokeId=spareId=null;down=false;pts=[];trail=[];tapA=null;if(S){S.turn=null;S.fused=false}V.s=0;V.heat=0;humSet(0)
+  strokeId=spareId=null;down=false;cutS=false;pts=[];trail=[];tapA=null;if(S){S.turn=null;S.fused=false}V.s=0;V.heat=0;humSet(0)
 }
 /* 開新的一局：清掉上一局的手勢、熱度、慢動作和畫面特效；永久解鎖與設定不動 */
 function resetRunState(){
@@ -1933,7 +1934,7 @@ const TUT=[
  {t:'<b>第 3 步</b>　<b>逆時針</b>畫圈是冷風（龍捲風變藍），只有冷風打得亮<b>冰燈籠</b>',mk:()=>[0,1,2,3].map(c=>({k:'ice',bx:80+c*80,by:235,hp:1,mhp:1,lit:0,glow:0}))},
  {t:'<b>第 4 步</b>　換回<b>順時針</b>畫圈，用<b>金色天燈打金燈籠</b>，同色有加分！',mk:()=>[0,1,2,3,4,5].map(c=>({k:'n',c:'g',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0}))},
  {t:'<b>第 5 步</b>　外圈的<b>熱度條</b>只算這一甩，轉越久越滿，滿了會失控。轉到<b>綠色區</b>、菱形<b>◆</b>亮起、整個龍捲風<b>變綠</b>時放手，就是<b>完美放手</b>，威力更強！打中一盞試試',mk:()=>[0,1,2,3,4,5].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0}))},
- {t:'<b>第 6 步</b>　被<b>繩子</b>綁住的燈籠打不動。用手指像刀一樣<b>劃過去</b>，把繩子砍斷',mk:()=>[1,2,3,4].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0,rope:1}))},
+ {t:'<b>第 6 步</b>　被<b>繩子</b>綁住的燈籠打不動。用手指像刀一樣<b>劃過去</b>，把繩子砍斷。<b>上面</b>只會砍、不會起風，<b>下面</b>才是畫圈的地方',mk:()=>[1,2,3,4].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0,rope:1}))},
  {t:'<b>第 7 步</b>　包在<b>風泡泡</b>裡的燈籠也打不動。用手指<b>點一下</b>戳破它',mk:()=>[1,4].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0,bub:1}))}];
 function tutStep(i){S.fm=null;S.tut.i=i;S.tut.hold=S.tut.hot=S.tut.tr=S.tut.match=0;S.F=[];S.tg=TUT[i].mk();S.drop=1;S.sway={a:i>=3?20:0,sp:.6,ph:0};const tip=$('tip');tip.innerHTML=TUT[i].t;tip.classList.add('on');$('wv').textContent=`教學 ${i+1}/${TUT.length}`;$('tm').textContent='∞'}
 /* 練習場：不計時、不計分，燈籠點完會再出現。靈敏度只在這裡有效 */
@@ -1960,11 +1961,34 @@ function tutFinish(){mode='over';statSend('done');if(API_URL&&SET.stat)api({a:'l
 /* ---------- vortex from circling gesture ---------- */
 const toW=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/sc,(e.clientY-r.top)/sc]};
 let tapA=null,lastTap=null;
+/* 上面砍、下面颳（7.1.3）：玩家反映砍繩子時手一彎就起風、變成失誤。
+   從線上面（燈籠那一區）下手是「刀」：怎麼劃都不起風、不會甩出去；從線下面下手是「風」，和以前一樣。
+   刀移到下面繼續畫圈，會自動變成風；在下面還沒起風就直直往上劃，會變成刀。已經起風的，畫到線上面也不會斷。
+   cutS 只在這裡改。線的位置 cutY() 一定要比最低的燈籠（365）低。 */
+let cutS=false,cutHint=-99;const cutY=()=>Math.max(385,BAND-130);
+const cutOnly=()=>!!(S&&(S.es||(S.tut&&S.tut.i===5&&!S.prac)));// 護送關、教學砍繩子：整個畫面都是刀
+function cutMode(x,y){
+  if(cutOnly()){cutS=true;return}
+  if(cutS){if(y<=cutY())return;const n=performance.now(),q=pts.filter(p=>n-p.t<400);if(q.length>4&&q.reduce((s,p)=>s+p.y,0)/q.length>cutY()+8){cutS=false;pts=q.filter(p=>p.y>cutY());trail=[]}}
+  else if(V.s<.12&&!S.fused&&y<cutY()-20&&straight(300)>.9){cutS=true;V.s=0;V.heat=0}
+}
+/* 有東西要砍，或剛提醒過「到線下面畫圈」時，畫一條淡淡的分界線 */
+function cutLine(){
+  if(mode!=='play'||cutOnly()||S.drop>.2)return;const hint=T-cutHint<2.4;if(!hint&&!S.tg.some(t=>!t.lit&&(t.rope||t.k==='bad')))return;
+  const y=cutY();g.save();g.strokeStyle=`rgba(255,233,184,${hint||(down&&cutS)?.75:.3})`;g.lineWidth=2;g.lineCap='round';g.setLineDash([2,9]);g.beginPath();g.moveTo(10,y);g.lineTo(W-10,y);g.stroke();
+  g.setLineDash([]);g.font='700 12px "Noto Sans TC",sans-serif';g.textAlign='left';g.fillStyle=g.strokeStyle;g.fillText('↑ 砍',12,y-7);g.fillText('↓ 畫圈',12,y+17);g.restore()}
 /* 一次只認一根手指。換手時，另一根先碰到螢幕也沒關係：第一根放開後，由它接著畫 */
-function startStroke(e){spareId=null;strokeId=e.pointerId;down=true;trail=[];if(S.m.down<0){S.m.down=S.m.pt;S.m.by=e.pointerType||''}S.turn=null;S.fused=false;strokeN=0;pts=[];const[x,y]=toW(e),t=performance.now();pts.push({x,y,t});tapA={x,y,t,m:0};try{cv.setPointerCapture(e.pointerId)}catch(er){}}
+function startStroke(e){spareId=null;strokeId=e.pointerId;down=true;trail=[];if(S.m.down<0){S.m.down=S.m.pt;S.m.by=e.pointerType||''}S.turn=null;S.fused=false;strokeN=0;pts=[];const[x,y]=toW(e),t=performance.now();pts.push({x,y,t});cutS=cutOnly()||y<cutY();if(cutS){V.s=0;V.heat=0}tapA={x,y,t,m:0};try{cv.setPointerCapture(e.pointerId)}catch(er){}}
 cv.addEventListener('pointerdown',e=>{ac();if(mode!=='play')return;if(down&&strokeId!=null&&e.pointerId!==strokeId&&!e.isPrimary){spareId=e.pointerId;return}startStroke(e)});
-cv.addEventListener('pointermove',e=>{if(!down&&mode==='play'&&spareId!=null&&e.pointerId===spareId)startStroke(e);if(!down||(strokeId!=null&&e.pointerId!==strokeId))return;const[x,y]=toW(e);{const q=pts[pts.length-1];if(q&&straight(150)>.93&&(!S.tut||S.tut.i===5))blade(q.x,q.y,x,y)}pts.push({x,y,t:performance.now()});reverseArc(x,y);if(tapA)tapA.m=Math.max(tapA.m,Math.hypot(x-tapA.x,y-tapA.y))});
-const up=e=>{if(e.pointerId===spareId)spareId=null;if(!down||(strokeId!=null&&e.pointerId!==strokeId))return;strokeId=null;down=false;fling();pts=[];
+// 畫面比較寬時左右會空出細細的邊：從那裡下手也算，不然砍最旁邊的繩子會沒反應
+document.addEventListener('pointerdown',e=>{if(mode==='play'&&!down&&(e.target===document.body||e.target===document.documentElement)){ac();startStroke(e)}});
+/* 遊戲不需要捲動整個網頁：只有視窗裡真的捲得動的內容、輸入框可以滑，其他一律擋掉（iPhone 只能這樣擋） */
+document.addEventListener('touchmove',e=>{
+  if(!e.cancelable||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;
+  for(let n=e.target;n&&n.nodeType===1&&n!==document.body;n=n.parentElement){if(n.matches('input,textarea,select'))return;if(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY))return}
+  e.preventDefault()},{passive:false});
+cv.addEventListener('pointermove',e=>{if(!down&&mode==='play'&&spareId!=null&&e.pointerId===spareId)startStroke(e);if(!down||(strokeId!=null&&e.pointerId!==strokeId))return;const[x,y]=toW(e);{const q=pts[pts.length-1];if(q&&(cutS||straight(150)>.93)&&(!S.tut||S.tut.i===5))blade(q.x,q.y,x,y)}pts.push({x,y,t:performance.now()});cutMode(x,y);if(!cutS)reverseArc(x,y);if(tapA)tapA.m=Math.max(tapA.m,Math.hypot(x-tapA.x,y-tapA.y))});
+const up=e=>{if(e.pointerId===spareId)spareId=null;if(!down||(strokeId!=null&&e.pointerId!==strokeId))return;strokeId=null;down=false;if(cutS){V.s=0;V.heat=0}else fling();pts=[];cutS=false;
   const now=performance.now();if(tapA&&now-tapA.t<280&&tapA.m<14&&pop(tapA.x,tapA.y))lastTap=null;else if(tapA&&now-tapA.t<280&&tapA.m<14){if(lastTap&&now-lastTap.t<380&&Math.hypot(tapA.x-lastTap.x,tapA.y-lastTap.y)<70){cast(tapA.x,tapA.y);lastTap=null}else lastTap={x:tapA.x,y:tapA.y,t:now}}else lastTap=null;tapA=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{if(e.pointerId===spareId)spareId=null;else if(down&&(strokeId==null||e.pointerId===strokeId))endStroke()});
 // 按住畫一圈後，鎖定圓心測量反轉角度。短距離抖動不計。
@@ -2050,7 +2074,10 @@ function phaseDraw(){
 function updVortex(dt){
   if(S.vac>0){S.vac-=dt;V.s=1;V.heat=0;V.cool=0;V.dir=1;humSet(1);if(S.vac<=0){vx0={x:0,y:-1};fling(true)}return}
   const now=performance.now();pts=pts.filter(p=>now-p.t<550);V.cool=Math.max(0,V.cool-dt);
-  if(!down||pts.length<5||V.cool>0){V.s=Math.max(0,V.s-dt*3);V.heat=Math.max(0,V.heat-dt*1.5);humSet(V.s);return}
+  if(down&&cutS&&strokeN===0&&pts.length>5&&T-cutHint>5){ // 在上面一直畫圈：告訴他要到下面
+    const cx=pts.reduce((s,p)=>s+p.x,0)/pts.length,cy=pts.reduce((s,p)=>s+p.y,0)/pts.length;let a=0;for(let i=1;i<pts.length;i++){const d=Math.atan2(pts[i].y-cy,pts[i].x-cx)-Math.atan2(pts[i-1].y-cy,pts[i-1].x-cx);a+=Math.atan2(Math.sin(d),Math.cos(d))}
+    if(Math.abs(a)>3.6&&straight(550)<.55&&!cutOnly()){cutHint=T;texts.push({x:W/2,y:cutY()+34,s:'到線下面畫圈，才會起風',l:2,c:'#ffe9b8',big:1})}}
+  if(!down||cutS||pts.length<5||V.cool>0){V.s=Math.max(0,V.s-dt*3);V.heat=Math.max(0,V.heat-dt*1.5);humSet(V.s);return}
   let cx=0,cy=0;for(const p of pts){cx+=p.x;cy+=p.y}cx/=pts.length;cy/=pts.length;
   let ang=0,R=0;for(let i=1;i<pts.length;i++){const a1=Math.atan2(pts[i-1].y-cy,pts[i-1].x-cx),a2=Math.atan2(pts[i].y-cy,pts[i].x-cx);let d=a2-a1;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d}
   for(const p of pts)R+=Math.hypot(p.x-cx,p.y-cy);R/=pts.length;
@@ -2380,7 +2407,7 @@ function gHint(k,s1){const key='vortex_hint_'+k,n=store.get(key,0);if(n>=4||S.tu
 function addGuards(ro,bu){const c=S.tg.filter(t=>t.k==='n'&&!t.rope&&!t.bub&&!t.lk&&!t.key&&!t.tw);
   for(let i=0;i<ro&&c.length;i++)c.splice(Math.floor(RW()*c.length),1)[0].rope=1;
   for(let i=0;i<bu&&c.length;i++)c.splice(Math.floor(RW()*c.length),1)[0].bub=1;
-  if(ro)gHint('rope','繩子：手指劃過去砍斷');if(bu)later(()=>{gHint('bub','風泡泡：用手指點一下')},ro?1800:0)}
+  if(ro)gHint('cut','上面劃一刀砍繩子，下面畫圈颳風');if(bu)later(()=>{gHint('bub','風泡泡：用手指點一下')},ro?1800:0)}
 /* 技能、爆炸造成的傷害：一次扣 n 層；繩子只會被技能震斷，泡泡會被震破 */
 function dmgT(t,m,n,src,dep,group){if(t.lit||t.lk||t.k==='bad'||t.k==='boss')return;if(t.rope||t.bub){if(src==='bolt'||src==='sk'){t.rope=0;t.bub=0;unG(t,'cut')}return}
   if(t.hp>n){t.hp-=n;t.glow=.8;burst(t.x,t.y,'#ffb37a',5);return}t.hp=1;light(t,m,false,src==='sk'?null:src,false,dep,group)}
@@ -2840,7 +2867,7 @@ function render(){
   g.setTransform(dpr*sc,0,0,dpr*sc,0,0);if(shake>0&&!reduced())g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   bg();
   if(S)tempest();
-  if(S){drawMxBack();S.tg.forEach(drawTarget);S.tg.forEach(drawGuard);if(FADE()){const few=S.drop===0&&S.tg.filter(t=>!t.lit&&t.k!=='bad').length<=3;for(const t of S.tg)drawFade(t,few)}if(S.mx&&S.mx.length)S.tg.forEach(drawMxOn);if(down&&V.s<.3&&pts.length>1&&straight(150)>.93){const nw=performance.now(),q=pts.filter(p=>nw-p.t<160);if(q.length>1){g.save();g.lineCap=g.lineJoin='round';for(const[w,c]of[[12,'rgba(160,220,255,.35)'],[4,'#fff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();q.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke()}g.restore()}}if(S.dead&&S.dead.length){S.dead=S.dead.filter(d=>T-d.t0<1.8);for(const d of S.dead){const k=T-d.t0,im=IMG(d.n);if(!im)continue;const sz=d.r*2.9,f=Math.max(0,k-.6);g.save();g.globalAlpha=Math.max(0,1-f/1.2);g.translate(d.x+Math.sin(k*9)*(k<.6?4:0),d.y+f*f*260);g.rotate(f*.8);g.drawImage(im,-sz/2,-sz/2,sz,sz);g.restore()}}S.cl.forEach(drawCloud);
+  if(S){cutLine();drawMxBack();S.tg.forEach(drawTarget);S.tg.forEach(drawGuard);if(FADE()){const few=S.drop===0&&S.tg.filter(t=>!t.lit&&t.k!=='bad').length<=3;for(const t of S.tg)drawFade(t,few)}if(S.mx&&S.mx.length)S.tg.forEach(drawMxOn);if(down&&V.s<.3&&pts.length>1&&(cutS||straight(150)>.93)){const nw=performance.now(),q=pts.filter(p=>nw-p.t<160);if(q.length>1){g.save();g.lineCap=g.lineJoin='round';for(const[w,c]of[[12,'rgba(160,220,255,.35)'],[4,'#fff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();q.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke()}g.restore()}}if(S.dead&&S.dead.length){S.dead=S.dead.filter(d=>T-d.t0<1.8);for(const d of S.dead){const k=T-d.t0,im=IMG(d.n);if(!im)continue;const sz=d.r*2.9,f=Math.max(0,k-.6);g.save();g.globalAlpha=Math.max(0,1-f/1.2);g.translate(d.x+Math.sin(k*9)*(k<.6?4:0),d.y+f*f*260);g.rotate(f*.8);g.drawImage(im,-sz/2,-sz/2,sz,sz);g.restore()}}S.cl.forEach(drawCloud);
     if(!S.tut&&(S.streak>=2||S.shield)){g.fillStyle='#bfe8ff';g.font='900 15px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillText((S.streak>=2?`連中加成 +${Math.round((sMul()-1)*100)}%`:'')+(S.shield?'　護符 '+S.shield:''),W/2,H-16)}
     for(const f of S.F){if(f.fire&&Math.random()<.6)parts.push({x:f.x,y:f.y,vx:(Math.random()-.5)*40,vy:-30,l:.35,c:Math.random()<.5?'#ff8a3a':'#ffd24a',r:2+Math.random()*2});g.strokeStyle=S.wind?.lv===4&&!reduced()?'hsl('+Math.round((T*160+f.x)%360)+',98%,72%)':f.cold?'rgba(150,210,255,.4)':'rgba(255,220,150,.35)';g.lineWidth=6;g.lineCap='round';g.beginPath();f.tr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();drawLantern(f.x,f.y,f.rot,f.c,f.cold?'cold':'fly');if(f.rb)rbDraw(f)}
     budDraw();coachDemo();drawVortex();if(S.es)drawEsc();for(const l of S.L){const c=caught(l);drawLantern(l.x,l.y,l.rot,l.c,c?(V.dir<0?'cold':'in'):'')}for(const l of S.L){if(l.charm)windBadge(l);if(l.rb)rbDraw(l)}}
@@ -2925,6 +2952,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.1.3',d:'12/25',t:'砍繩子不再誤起風',i:['從燈籠那一區下手，手指就是刀：來回劃、劃歪都只會砍，不會起風也不會甩出去','畫圈移到下半部。場上有繩子或黑燈籠時，會有一條淡淡的虛線分開上下兩區','修好滑到畫面左右邊邊時，整個畫面跟著上下跑的問題','謝謝玩家回報']},
  {v:'7.1.2',d:'12/25',t:'觀戰變順了',i:['看朋友打的時候，天燈會照真正的路線飄、跟著龍捲風轉，不會停住再突然跳走','播放速度固定，不會忽快忽慢。畫面會比朋友晚幾秒','你和朋友都要更新到這一版才會順，重新打開遊戲就會更新']},
  {v:'7.1.1',d:'12/24',t:'換上新圖',i:['首頁換成黃昏的平溪山城','世界王有自己的樣子了：三層金冠，血少一半會冒火','三隻夥伴、土地公、黑暗森林、河岸、秘境都換上新圖','風力集滿時，小風會覺醒！爆燈、雷燈、冠燈的圖示也更好認']},
  {v:'7.1.0',d:'12/24',t:'好友對戰可以觀戰',i:['先打完的人，可以按「看朋友打」，看他怎麼畫圈、怎麼甩','畫面會慢幾秒，朋友打完會自動回到結算']},

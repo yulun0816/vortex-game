@@ -52,7 +52,10 @@ function phaseDraw(){
 function updVortex(dt){
   if(S.vac>0){S.vac-=dt;V.s=1;V.heat=0;V.cool=0;V.dir=1;humSet(1);if(S.vac<=0){vx0={x:0,y:-1};fling(true)}return}
   const now=performance.now();pts=pts.filter(p=>now-p.t<550);V.cool=Math.max(0,V.cool-dt);
-  if(!down||pts.length<5||V.cool>0){V.s=Math.max(0,V.s-dt*3);V.heat=Math.max(0,V.heat-dt*1.5);humSet(V.s);return}
+  if(down&&cutS&&strokeN===0&&pts.length>5&&T-cutHint>5){ // 在上面一直畫圈：告訴他要到下面
+    const cx=pts.reduce((s,p)=>s+p.x,0)/pts.length,cy=pts.reduce((s,p)=>s+p.y,0)/pts.length;let a=0;for(let i=1;i<pts.length;i++){const d=Math.atan2(pts[i].y-cy,pts[i].x-cx)-Math.atan2(pts[i-1].y-cy,pts[i-1].x-cx);a+=Math.atan2(Math.sin(d),Math.cos(d))}
+    if(Math.abs(a)>3.6&&straight(550)<.55&&!cutOnly()){cutHint=T;texts.push({x:W/2,y:cutY()+34,s:'到線下面畫圈，才會起風',l:2,c:'#ffe9b8',big:1})}}
+  if(!down||cutS||pts.length<5||V.cool>0){V.s=Math.max(0,V.s-dt*3);V.heat=Math.max(0,V.heat-dt*1.5);humSet(V.s);return}
   let cx=0,cy=0;for(const p of pts){cx+=p.x;cy+=p.y}cx/=pts.length;cy/=pts.length;
   let ang=0,R=0;for(let i=1;i<pts.length;i++){const a1=Math.atan2(pts[i-1].y-cy,pts[i-1].x-cx),a2=Math.atan2(pts[i].y-cy,pts[i].x-cx);let d=a2-a1;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d}
   for(const p of pts)R+=Math.hypot(p.x-cx,p.y-cy);R/=pts.length;
