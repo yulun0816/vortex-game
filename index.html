@@ -1174,7 +1174,9 @@ function raceFire(){
    伺服器確認可以開局才開始倒數。手機只負責算自己的傷害，共同血量在結算時由伺服器扣。
    vortex_world 只屬於這台裝置：打到一半的那場、還沒送出的結果。徽章在 vortex_wbadge，會跟著雲端走。 */
 const WKEY='vortex_world',WMS=60000,WDMG={hit:10,pf:5,fu:5,br:5,cnt:30,cap:8};
-const WPH=[['正常','金圈亮起時完美放手，可以反擊'],['召喚雷雲','雷雲會吃掉天燈，劃一下就散'],['紅光震盪','看到紅光先放手，不然天燈會被震散'],['暴走','攻擊變快，金圈也更常出現']];
+const WPH=[['丟火球','王會朝你丟火球，放手閃開，或劃一下切掉'],['火球加雷雲','雷雲會吃掉天燈，劃一下就散'],['加上紅光','看到紅光先放手，不然天燈會被震散'],['暴走','一次丟兩顆火球，攻擊更快']];
+/* 每個階段的招式輪流出，gap 是兩招之間隔幾秒（不能小於 3）。每一招都有預告，也都有辦法躲 */
+const WAT=[['fire'],['fire','cloud'],['fire','red','cloud'],['fire2','red','fire2','cloud']],WGAP=[4.6,4.2,3.8,3.2],WFLY=1,WLOCK=.45; // 火球飛多久、落地前多久鎖定落點
 const wPhase=(h,m)=>h>=m*.75?0:h>=m*.5?1:h>=m*.25?2:3,wName=id=>BKN[id]||'燈籠王',wDay=w=>`${Math.floor(w/100)%100}/${w%100}`;
 let WS=null,wsAt2=0,wsOff=false,wOfs=0,wTimer=0,wBusy=false,wReq='',WQ=(()=>{const q=store.get(WKEY,null);return q&&q.id===PID&&typeof q==='object'?{id:PID,run:q.run&&typeof q.run.runId==='string'?q.run:null,fin:Array.isArray(q.fin)?q.fin.filter(f=>f&&typeof f.runId==='string').slice(-6):[]}:{id:PID,run:null,fin:[]}})();
 const wSave=()=>store.set(WKEY,WQ),wNow=()=>Date.now()+wOfs;
@@ -1182,29 +1184,60 @@ function worldBegin(run){WRUN=run;begin('world')}
 let WRUN=null;
 function worldStart(){
   const u=WRUN,gone=u.prac?0:Math.max(0,Math.min(WMS-1,Date.now()-u.at));
-  S.fast={world:u,start:performance.now()-gone,now:0,hold:null,settle:false,phase:-2,dmg:num(u.d),hits:num(u.h),pfh:num(u.p),cnt:num(u.c),sv:0,red:7,last:-9};
+  S.fast={world:u,start:performance.now()-gone,now:0,hold:null,settle:false,phase:-2,dmg:num(u.d),hits:num(u.h),pfh:num(u.p),cnt:num(u.c),sv:0,ai:0,next:3,red:0,fb:[],cuts:0,hurt:0};
   S.kin=[];S.mods=[];S.mx=[];S.sway={a:46,sp:.7,ph:0};S.fm=null;S.en=.5;S.wave=1;S.wind.wait=2;S.bossT=1e9;S.drop=.62;S.score=S.fast.dmg;
   const hp=Math.max(1,u.hp);
   S.tg=[{k:'boss',bt:u.boss,bx:200,by:128,r:52,hp:Math.max(1,hp-S.fast.dmg),hp0:hp,mhp:Math.max(hp,u.max),lit:0,glow:0,rage:true,pulse:5}];preBoss(u.boss);
   $('wv').textContent=(u.prac?'練習・':'世界王・')+WPH[u.phase][0];
   windNote(S.wind,WPH[u.phase][1]);raceClock(performance.now())
 }
-/* 王的招式：開局時的血量決定階段，中途不換。兩次干擾至少隔 3 秒 */
+/* 王的招式：開局時的血量決定階段，中途不換。破防時不出招 */
 function worldTick(dt){
-  const r=S.fast,ph=r.world.phase,b=S.tg[0];if(!b)return;const t=60-S.time,ok=()=>t-r.last>=3;
+  const r=S.fast,ph=r.world.phase,b=S.tg[0];if(!b)return;const t=60-S.time;
   S.score=r.dmg;b.hp=Math.max(1,b.hp0-r.dmg);if(r.hs!==r.dmg){r.hs=r.dmg;$('bs').textContent=Math.max(0,b.hp0-r.dmg)}
   if(!r.world.prac&&t-r.sv>2){r.sv=t;worldKeep()}
+  for(const f of r.fb){f.t+=dt;if(!f.side&&V.s>.12&&f.t<WFLY-WLOCK){const q=worldAim();f.tx+=(q.x-f.tx)*Math.min(1,dt*9);f.ty+=(q.y-f.ty)*Math.min(1,dt*9)}const k=Math.min(1,f.t/WFLY);f.x=f.x0+(f.tx-f.x0)*k;f.y=f.y0+(f.ty-f.y0)*k*k;if(k>=1){f.off=1;worldBurn(f)}}
+  r.fb=r.fb.filter(f=>!f.off);
+  if(r.red>0&&(r.red-=dt)<=0)worldQuake(b);
   if(b.stun>0){b.stun-=dt;return}
-  b.pulse-=dt;
-  if(b.pulse<=0){
-    b.pulse=[7,6.5,6,4.8][ph];burst(b.x,b.y,'#ff7954',14);
-    if(ph>=1&&ok()&&!r.warn&&S.cl.filter(c=>!(c.off>0)).length<3){r.last=t;S.cl.push({x:b.x,y:230+RW()*70,s:(b.x>200?-1:1)*(70+RW()*50)});noise(.3,400,1500,.1)}
-  }
-  if(ph<2)return;
-  r.red-=dt;if(r.red<=1.2&&!r.warn){if(!ok()&&r.red>0){r.red=1.3;return}r.warn=1;tone(196,.35,'sawtooth',.07);windNote(S.wind,'紅光！先放手')}
-  if(r.red<=0){r.red=ph===3?6:8;r.warn=0;r.last=t;parts.push({ring:1,x:b.x,y:b.y,vx:0,vy:0,l:.7,c:'#ff6a6a',r0:b.r});noise(.4,90,500,.2);shake=reduced()?0:8;
-    for(const l of S.L)if(!l.held)l.vx+=(l.x<200?-1:1)*(V.s>.12?320:120);
-    if(V.s>.12){V.s=0;V.heat=0;V.cool=.6;pts=[];S.fused=false;S.turn=null;texts.push({x:V.x,y:V.y-60,s:'被震散了！',l:1,c:'#ff9a9a',big:1})}}
+  if((b.pulse-=dt)<=0)b.pulse=[7,6.5,6,4.8][ph];
+  if((r.next-=dt)>0||S.time<2)return;
+  const a=WAT[ph][r.ai%WAT[ph].length];
+  if(a!=='cloud'&&V.s<.12&&r.next>-1.5)return;// 等玩家開始畫圈才出手，最多等 1.5 秒
+  r.ai++;r.next=WGAP[ph];
+  if(a==='cloud'){if(S.cl.filter(c=>!(c.off>0)).length<3)S.cl.push({x:b.x,y:230+RW()*70,s:(b.x>200?-1:1)*(70+RW()*50)});noise(.3,400,1500,.1)}
+  else if(a==='red'){r.red=1.2;tone(196,.35,'sawtooth',.07)}
+  else{ // 瞄準玩家正在畫圈的地方；第二顆丟在旁邊
+    const {x,y}=worldAim();
+    for(let i=0;i<(a==='fire2'?2:1);i++)r.fb.push({x:b.x,y:b.y,x0:b.x,y0:b.y,tx:i?(x>200?x-130:x+130):x,ty:y,side:i,t:-i*.35});
+    b.glow=1;noise(.3,900,200,.18);tone(260,.25,'sawtooth',.06);if(!r.told){r.told=1;windNote(S.wind,'火球！放手閃開，或劃一下切掉')}}
+}
+const worldAim=()=>({x:Math.max(70,Math.min(W-70,V.x)),y:Math.max(BAND-90,Math.min(H-150,V.y))});
+/* 手勢被打斷：吸住的天燈散掉，停一下才能再颳 */
+function worldStop(cool,s){const r=S.fast;r.hurt++;V.s=0;V.heat=0;V.cool=cool;pts=[];S.fused=false;S.turn=null;shake=reduced()?0:10;buzz([40,30,60]);texts.push({x:V.x,y:V.y-60,s,l:1.1,c:'#ff9a9a',big:1})}
+const WFR=95; // 火球落地的範圍：圓心在裡面而且還在畫，就會被打中
+function worldBurn(f){
+  parts.push({ring:1,x:f.tx,y:f.ty,vx:0,vy:0,l:.5,c:'#ff8a4a',r0:20});burst(f.tx,f.ty,'#ff9a4a',22);noise(.4,500,90,.2);
+  for(const l of S.L){const dx=l.x-f.tx,dy=l.y-f.ty,d=Math.hypot(dx,dy)||1;if(!l.held&&d<WFR){l.vx+=dx/d*260;l.vy+=dy/d*200}}
+  if(V.s>.12&&Math.hypot(V.x-f.tx,V.y-f.ty)<WFR){worldStop(1.5,'被火球打中！');S.wind.power=Math.max(0,S.wind.power-12)}
+}
+function worldQuake(b){
+  parts.push({ring:1,x:b.x,y:b.y,vx:0,vy:0,l:.7,c:'#ff6a6a',r0:b.r});noise(.4,90,500,.2);
+  for(const l of S.L)if(!l.held)l.vx+=(l.x<200?-1:1)*(V.s>.12?320:120);
+  if(V.s>.12)worldStop(.6,'被震散了！')
+}
+/* 劃過火球：切掉，多一點風能量 */
+function worldCut(x1,y1,x2,y2){const r=S.fast;for(const f of r.fb)if(!f.off&&f.t>0&&dSeg(f.x,f.y,x1,y1,x2,y2)<38){f.off=1;r.cuts++;S.en=Math.min(1,S.en+.2);burst(f.x,f.y,'#ffd27a',20);noise(.12,5000,1800,.14);buzz(15);texts.push({x:f.x,y:f.y-26,s:'切掉了！',l:.9,c:'#ffe08a',big:1})}r.fb=r.fb.filter(f=>!f.off)}
+function worldDraw(){
+  const r=S.fast,b=S.tg[0];if(!b)return;g.save();g.textAlign='center';
+  if(r.red>0){const u=r.red/1.2;g.strokeStyle='#ff5a5a';g.lineWidth=5;g.setLineDash([10,8]);g.beginPath();g.arc(b.x,b.y,b.r+16+u*26,0,7);g.stroke();g.setLineDash([]);g.font='900 20px "Noto Sans TC",sans-serif';g.lineWidth=5;g.strokeStyle='#3a0a1a';g.strokeText('紅光！先放手',W/2,BAND-120);g.fillStyle='#ffb0a8';g.fillText('紅光！先放手',W/2,BAND-120)}
+  for(const f of r.fb){if(f.t<0)continue;const k=Math.min(1,f.t/WFLY);
+    const lk=f.side||f.t>=WFLY-WLOCK;g.fillStyle=`rgba(255,80,50,${lk?.3:.1})`;g.strokeStyle=lk?'#ff4a3a':'#ff9a6a';g.lineWidth=3;g.setLineDash([9,7]);g.beginPath();g.arc(f.tx,f.ty,WFR,0,7);g.fill();g.stroke();g.setLineDash([]);
+    g.lineWidth=4;g.strokeStyle='#ffd27a';g.beginPath();g.arc(f.tx,f.ty,WFR*(1-k),0,7);g.stroke();
+    const s=18+k*10,q=g.createRadialGradient(f.x,f.y,2,f.x,f.y,s*1.7);q.addColorStop(0,'#fff6c8');q.addColorStop(.4,'#ffb03a');q.addColorStop(.7,'rgba(240,70,30,.85)');q.addColorStop(1,'rgba(240,70,30,0)');
+    for(let i=3;i>0;i--){const p=Math.max(0,k-i*.05);g.globalAlpha=.28-i*.06;g.fillStyle='#ff8a3a';g.beginPath();g.arc(f.x0+(f.tx-f.x0)*p,f.y0+(f.ty-f.y0)*p*p,s*(1-i*.15),0,7);g.fill()}
+    g.globalAlpha=1;g.fillStyle=q;g.beginPath();g.arc(f.x,f.y,s*1.7,0,7);g.fill()}
+  g.restore()
 }
 function worldHit(t,f){
   const r=S.fast,q=f.grp;t.glow=.5;burst(f.x,f.y,'#ffb37a',8);
@@ -1221,9 +1254,9 @@ const wFin=(u,d,h,p,c,el)=>({runId:u.runId,weekId:u.weekId,damage:d,hitCount:h,p
 function worldEnd(){
   const r=S.fast,u=r.world,el=Math.max(0,Math.min(WMS,Math.round(r.now-r.start)));S.score=r.dmg;
   $('ot').textContent=u.prac?'練習結束':'出戰結束！';$('of').textContent=fmt(r.dmg);$('om').textContent=u.prac?'練習不計入傷害':`你對${wName(u.boss)}造成的傷害`;
-  $('why').textContent=r.cnt?'':'金圈亮起時完美放手，反擊一次多 30';
+  $('why').textContent=r.hurt>=3?`被打斷 ${r.hurt} 次，看到火球先放手或劃掉`:r.cnt?'':'金圈亮起時完美放手，反擊一次多 30';
   $('s1').textContent=r.hits;$('s2').textContent=S.maxFling+' 盞';$('s3').textContent=r.cnt;$('stat1').textContent='命中';$('stat3').textContent='反擊成功';
-  $('goals').innerHTML=`<div>完美命中 <b>${r.pfh}</b> 盞　最高連續完美 <b>${S.wind.best}</b> 次</div>`;
+  $('goals').innerHTML=`<div>完美命中 <b>${r.pfh}</b> 盞　切掉火球 <b>${r.cuts}</b> 顆　被打斷 <b>${r.hurt}</b> 次</div>`;
   $('vsres').replaceChildren();$('build').replaceChildren();$('mkCard').style.display='none';$('again').textContent='回世界王';$('share').textContent='複製戰績';
   show('over');$('over').scrollTop=0;
   if(u.prac)S.netMsg='';
@@ -1622,7 +1655,7 @@ function bossPhase(dt){
   }
 }
 function phaseDraw(){
-  if(S.fast&&S.fast.world&&S.fast.warn&&S.tg[0]){const b=S.tg[0],u=Math.max(0,S.fast.red/1.2);g.save();g.strokeStyle='#ff5a5a';g.lineWidth=5;g.setLineDash([10,8]);g.beginPath();g.arc(b.x,b.y,b.r+16+u*26,0,7);g.stroke();g.setLineDash([]);g.textAlign='center';g.font='900 20px "Noto Sans TC",sans-serif';g.lineWidth=5;g.strokeStyle='#3a0a1a';g.strokeText('紅光！先放手',W/2,BAND-120);g.fillStyle='#ffb0a8';g.fillText('紅光！先放手',W/2,BAND-120);g.restore()}
+  if(S.fast&&S.fast.world)worldDraw();
   for(const b of S.tg)if(b.rage&&!b.lit&&(b.pulse<=1.8||b.stun>0)){
     g.save();g.strokeStyle=b.stun>0?'#87ffdd':'#ffdf68';g.lineWidth=4;g.beginPath();g.arc(b.x,b.y,b.r+7,0,Math.PI*2*(b.stun>0?b.stun/3:b.pulse/1.8));g.stroke();
     g.font='bold 14px sans-serif';g.fillStyle=g.strokeStyle;g.textAlign='center';g.fillText(b.stun>0?(S.fast&&S.fast.world?'破防 +5':'破防 ×2'):'完美反擊',b.x,b.y+b.r+26);g.restore()
@@ -1949,7 +1982,7 @@ let strokeN=0;
 function straight(ms){const n=performance.now(),q=pts.filter(p=>n-p.t<ms);if(q.length<2)return 1;let L=0;for(let i=1;i<q.length;i++)L+=Math.hypot(q[i].x-q[i-1].x,q[i].y-q[i-1].y);const a=q[0],b=q[q.length-1];return L<8?1:Math.hypot(b.x-a.x,b.y-a.y)/L}
 function unG(t,how){t.glow=1;strokeN++;if(!S.tut){S.score+=5;cutT++;S.en=Math.min(1,S.en+.02)}burst(t.x,t.y,how==='pop'?'#d8f4ff':'#f1d9a6',12);buzz(12);
   if(how==='pop'){tone(1400,.09,'sine',.1);parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.25,c:'#d8f4ff',r0:16})}else noise(.1,5000,1800,.12)}
-function blade(x1,y1,x2,y2){if(!S||(mode!=='play'))return;
+function blade(x1,y1,x2,y2){if(!S||(mode!=='play'))return;if(S.fast&&S.fast.world)worldCut(x1,y1,x2,y2);
   for(const t of S.tg){if(t.lit||!t.rope||S.drop>.2||T-(t.rT??-9)<.25||dSeg(t.x,t.y,x1,y1,x2,y2)>(t.r||20))continue;t.rT=T;t.rope--;unG(t,'cut');
     if(t.k==='boss')texts.push({x:t.x,y:t.y-t.r-28,s:t.rope?`再砍 ${t.rope} 刀`:'掙脫不了了，快打！',l:.8,c:'#f1d9a6',big:!t.rope})}
   for(const t of S.tg)if(t.k==='bad'&&!t.lit&&S.drop<=.2&&dSeg(t.x,t.y,x1,y1,x2,y2)<=22){t.k='badgone';t.lit=1;t.hp=0;unG(t,'cut');(S.dead=S.dead||[]).push({n:'obj_bad',x:t.x,y:t.y,r:14,t0:T-.6});texts.push({x:t.x,y:t.y-20,s:'剪掉了！',l:.7,c:'#e0a0ff'})}
@@ -2500,6 +2533,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'5.3.1',d:'12/24',t:'世界王會還手了',i:['世界王從一開始就會朝你丟火球。地上會先出現紅圈：放手閃開，或劃一下把火球切掉，還能多拿風能量','血越少越兇：加上雷雲、紅光，最後一次丟兩顆','被火球打中，龍捲風會散掉、風力變弱，停一下才能再颳','主力徽章改成一週貢獻 8,000 傷害（王的血比較少時會跟著降低），已經領到的保留']},
  {v:'5.3.0',d:'12/24',t:'每週世界王來襲',i:['所有玩家一起打同一隻王，大家的傷害加在一起。每人每天 3 場、每場 60 秒，每週一換新的王','大家能力都一樣：不帶修行、技能等級和夥伴，靠畫圈的技術。金圈亮起時完美放手可以反擊','王的血越少招式越多：召喚雷雲、紅光震盪。看到紅光記得先放手','打過就有參與徽章，全體打倒王還有當週限定的討伐稱號，貢獻多的人再加主力徽章，都放在收藏裡']},
  {v:'5.2.0',d:'12/24',t:'燈籠王跟你回家',i:['打倒同一種燈籠王 5 次，他就願意跟你回家當夥伴；15 次進化、30 次覺醒。以前打倒的次數都算','第一批有三隻：迷你燈籠王幫你吹散雷雲，小月兔把天燈變成彩虹，小舞龍多點一盞旁邊的燈籠','到「變強 → 夥伴」帶一隻上場。自由玩會幫忙，故事陪在旁邊；每日、極速和好友對戰不出場，大家公平比','從存檔點開始的局不算收服次數']},
  {v:'5.1.0',d:'12/24',t:'小風站上首頁',i:['首頁換新：小風和天燈仔直接站在平溪夜景裡，點點小風，他會跟你說話','最大的按鈕只有一顆，打開就能玩。收到朋友的挑戰連結，首頁會直接寫要超越幾分','故事記得你上次玩到哪一關，每日挑戰直接看到今日最佳','時間到會告訴你還差幾盞、下次先做什麼；「再玩一次」不用往下滑就按得到','右上角可以直接開關聲音和進設定，意見回饋搬到「更多」']},

@@ -84,7 +84,7 @@ function doGet(e) {
     if (p.a === 'worldStatus') return out_(worldStatus_(clean_(p.me, 40)));
     if (p.a === 'worldBoard') return out_(worldBoard_(int_(p.weekId, 99999999), clean_(p.me, 40)));
     if (p.a === 'board') return out_(board_(p.kind, int_(p.d, 99999999), clean_(p.me, 40)));
-    return out_({ ok: true, ver: 4, feat: ['sprint', 'myRank', 'stat', 'world'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
+    return out_({ ok: true, ver: 5, feat: ['sprint', 'myRank', 'stat', 'world'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
   } catch (err) {
     return out_({ error: String(err) });
   }
@@ -285,7 +285,7 @@ const WORLD_HP = 100000;           // 第一週的血量（一場大約打 1200�
 const WORLD_BOSS = ['king'];       // 第一隻穩定後再往後加，每週輪一隻
 const WORLD_DAILY = 3, WORLD_MS = 60000, WORLD_LATE = 120000, WORLD_RULES = 1;
 const WORLD_CAP = 20000;           // 一場最多認列的傷害
-const WORLD_TOP = 0.03;            // 貢獻達到總血量的 3% 就有主力徽章（大約兩場）
+const topAt_ = max => Math.min(8000, Math.ceil(max * 0.25)); // 主力徽章：一週貢獻 8000（認真打三四場），血量少時最多要四分之一
 
 const dayYmd_ = n => { const d = new Date(n * 864e5); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
 const monday_ = n => n - (n + 3) % 7;                      // 1970-01-01 是星期四
@@ -340,21 +340,21 @@ const phase_ = (hp, max) => hp >= max * 0.75 ? 0 : hp >= max * 0.5 ? 1 : hp >= m
 const usedToday_ = (rows, id, day) => rows.filter(v => Number(v[W_.day]) === day && pidOf_(v[W_.player_id]) === id).length;
 function rewards_(w, sum, id) { // 這位玩家在這一週達成哪些
   const q = sum.pl[id]; if (!q) return [];
-  return ['join'].concat(sum.used >= w.max ? ['win'] : [], q.c >= w.max * WORLD_TOP ? ['top'] : []);
+  return ['join'].concat(sum.used >= w.max ? ['win'] : [], q.c >= topAt_(w.max) ? ['top'] : []);
 }
 function worldStatus_(me) {
   const day = taipeiDay_(), mon = monday_(day), w = week_(mon), sum = worldSum_(w.id), hp = Math.max(0, w.max - sum.used), q = sum.pl[me];
-  const claimed = {}, cs = ssSheet_('world_claims');
-  if (me && cs && cs.getLastRow() > 1) cs.getDataRange().getValues().slice(1).forEach(v => { if (pidOf_(v[1]) === me) claimed[v[0] + '|' + v[2]] = 1; });
-  const claimable = [], got = [];
+  // 已領的直接看領獎紀錄：之後改門檻或血量，領過的都不會不見
+  const claimed = {}, claimable = [], got = [], cs = ssSheet_('world_claims');
+  if (me && cs && cs.getLastRow() > 1) cs.getDataRange().getValues().slice(1).forEach(v => { if (pidOf_(v[1]) === me) { claimed[v[0] + '|' + v[2]] = 1; got.push({ weekId: Number(v[0]), rewardId: v[2], bossId: (weekRow_(Number(v[0])) || {}).boss || 'king' }); } });
   let prev = null;
   if (me) for (const m of [mon, mon - 7]) {
     const x = m === mon ? w : week_(m), s = m === mon ? sum : worldSum_(x.id);
     if (m !== mon && x.row) prev = { weekId: x.id, bossId: x.boss, defeated: s.used >= x.max };
-    rewards_(x, s, me).forEach(r => (claimed[x.id + '|' + r] ? got : claimable).push({ weekId: x.id, rewardId: r, bossId: x.boss }));
+    rewards_(x, s, me).forEach(r => { if (!claimed[x.id + '|' + r]) claimable.push({ weekId: x.id, rewardId: r, bossId: x.boss }); });
   }
   return {
-    ok: true, feature: 'world', rulesVersion: WORLD_RULES, serverNow: Date.now(), weekId: w.id, bossId: w.boss, hp, maxHp: w.max, endAt: w.end, defeated: hp <= 0, topAt: Math.ceil(w.max * WORLD_TOP), players: sum.rank.length,
+    ok: true, feature: 'world', rulesVersion: WORLD_RULES, serverNow: Date.now(), weekId: w.id, bossId: w.boss, hp, maxHp: w.max, endAt: w.end, defeated: hp <= 0, topAt: topAt_(w.max), players: sum.rank.length,
     left: me ? Math.max(0, WORLD_DAILY - usedToday_(rowsFrom_(ssSheet_('world_runs'), w.id).v, me, dayYmd_(day))) : WORLD_DAILY,
     mine: q ? { credited: q.c, damage: q.d, runs: q.r, rank: q.k } : { credited: 0, damage: 0, runs: 0, rank: 0 }, claimable, got, prev
   };

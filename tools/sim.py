@@ -53,7 +53,7 @@ window.__sim=(o)=>{
     if(V.cool>0){down=false;pts=[];st='think';tm=.6}}
   loop(now)}
  const f=sets.map(s=>s[0]),z=f.filter(x=>x<=1).length;
- return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,lit:S?S.lit:0,wd:S&&S.fast&&S.fast.world?[S.fast.dmg,S.fast.hits,S.fast.pfh,S.fast.cnt]:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完|打下來|掉到地上/)&&(!!S.goal||S.tg.every(t=>t.lit||t.k==='bad')):0,best:S?S.gK||0:0,hp:S&&S.es?S.es.hp:-1,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
+ return{fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,lit:S?S.lit:0,wd:S&&S.fast&&S.fast.world?[S.fast.dmg,S.fast.hits,S.fast.pfh,S.fast.cnt,S.fast.hurt]:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完|打下來|掉到地上/)&&(!!S.goal||S.tg.every(t=>t.lit||t.k==='bad')):0,best:S?S.gK||0:0,hp:S&&S.es?S.es.hp:-1,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
 """
 CH = [int(x) for x in next((a[3:] for a in sys.argv if a.startswith('ch=')),'0,1,2,3,4,5,6,7,8,9').split(',')]
 PAGE = next((a for a in sys.argv if a.endswith('.html')), '/tmp/vortex-test/github.html')
@@ -72,7 +72,7 @@ async def main():
                 for ph in range(4):
                     r = [await pg.evaluate("o=>__sim(o)", dict(good=good, act='eye', xp=100, seed=k*1013+11, cap=99, world=ph)) for k in range(24)]
                     m = lambda i: sorted(x['wd'][i] for x in r)
-                    print('高手' if good else '一般', '階段', ph, '傷害 最低/中位/最高', m(0)[0], m(0)[12], m(0)[-1], '命中', m(1)[12], '最高', m(1)[-1], '反擊中位', m(3)[12], '甩', sorted(x['fl'] for x in r)[12], {x['err'] for x in r}, flush=True)
+                    print('高手' if good else '一般', '階段', ph, '傷害 最低/中位/最高', m(0)[0], m(0)[12], m(0)[-1], '命中', m(1)[12], '最高', m(1)[-1], '反擊中位', m(3)[12], '被打斷', m(4)[12], '甩', sorted(x['fl'] for x in r)[12], {x['err'] for x in r}, flush=True)
         elif 'buddy' in sys.argv:
             n = int(next((a[2:] for a in sys.argv if a.startswith('n=')), '30'))
             for good in (0, 1):
