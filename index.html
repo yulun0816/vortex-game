@@ -245,7 +245,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .avs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-weight:700;font-size:14px;margin:0 0 8px}.avs span{background:var(--chip);border-radius:999px;padding:3px 11px}.avs .h{color:#d7343a;letter-spacing:1px}
 #advb h3{margin:6px 0 2px;font-size:19px}#advb p{margin:4px 0 8px}
 .avo{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;border-radius:18px;padding:8px;margin:8px 0;background:var(--chip);color:var(--ink);line-height:1.35;border:2px solid transparent}.avo.hard{border-color:#d7343a}.avo.gold{border-color:#d99a10}
-.avo img{width:62px;height:62px;object-fit:cover;border-radius:12px}.avo img.b{object-fit:contain}.avo b{font-size:17px}.avo small{display:block;font-weight:500}.avo em{font-style:normal;font-size:12px;font-weight:900;border-radius:999px;padding:1px 8px;margin-left:6px;background:#3a8a6a;color:#fff}.avo.hard em{background:#d7343a}.avo.gold em{background:#a5720c}.avo:disabled{opacity:.55}
+.avo img{width:62px;height:62px;object-fit:cover;border-radius:12px}.avo img{object-position:50% 88%}.avo img.b{object-fit:contain;object-position:center}.god{display:block;width:150px;height:150px;object-fit:contain;margin:0 auto}.avo b{font-size:17px}.avo small{display:block;font-weight:500}.avo em{font-style:normal;font-size:12px;font-weight:900;border-radius:999px;padding:1px 8px;margin-left:6px;background:#3a8a6a;color:#fff}.avo.hard em{background:#d7343a}.avo.gold em{background:#a5720c}.avo:disabled{opacity:.55}
 .hBtns .skip{min-height:44px;background:none;color:#ffe7c2;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 .dock{display:flex;gap:4px;background:#120a28;border:1px solid rgba(255,214,140,.3);border-radius:20px;padding:4px}.dock button{flex:1 1 0;min-height:48px;background:none;color:#fff;border-radius:16px}.dock small{color:#d9c8f2;font-size:11px}
 /* iOS 26 起，主畫面 App 頂端沒有「固定、全寬、實色」的元素時，系統會蓋一層模糊。這條給系統取色用，background-clip:text 讓它不會真的畫出來 */
@@ -718,9 +718,9 @@ function cuOpen(k='cu'){cuBack=['over','stv'].find(i=>$(i).classList.contains('o
    vortex_buddy 只存帶誰、看過哪一階、要不要顯示。能力只在自由玩；故事只有外觀。
    p 是三階的冷卻：秒，或甩幾次。再加夥伴時先在這裡加一筆，效果寫在 budTick／budHit。 */
 const BUD={
- king:{n:'迷你燈籠王',pic:'boss_king_n',d:p=>`有雷雲時，每 ${p} 秒吹散最近的一朵`,p:[28,25,22]},
- rabbit:{n:'小月兔',pic:'boss_rabbit_n',d:p=>`每 ${p} 秒把一盞天燈變成彩虹，什麼顏色都算同色，還能打破冰燈籠`,p:[30,27,24]},
- dragon:{n:'小舞龍',pic:'boss_dragonfull_n',d:p=>`每甩 ${p} 次，下一次命中時多點一盞旁邊的燈籠`,p:[7,6,5]}};
+ king:{n:'迷你燈籠王',pic:'buddy_king',d:p=>`有雷雲時，每 ${p} 秒吹散最近的一朵`,p:[28,25,22]},
+ rabbit:{n:'小月兔',pic:'buddy_rabbit',d:p=>`每 ${p} 秒把一盞天燈變成彩虹，什麼顏色都算同色，還能打破冰燈籠`,p:[30,27,24]},
+ dragon:{n:'小舞龍',pic:'buddy_dragon',d:p=>`每甩 ${p} 次，下一次命中時多點一盞旁邊的燈籠`,p:[7,6,5]}};
 const BTH=[5,15,30],BLV=['','夥伴','進化','覺醒'];
 let BUDS=(()=>{const q=store.get('vortex_buddy',null),o=q&&typeof q==='object'&&!Array.isArray(q)?q:{};
   return{v:num0(o.v)||1,equipped:typeof o.equipped==='string'?o.equipped:'',seen:o.seen&&typeof o.seen==='object'&&!Array.isArray(o.seen)?o.seen:{},visible:o.visible!==false}})();
@@ -1130,7 +1130,7 @@ function startMenu(){vBack=0;skUI();$('fuq').style.display='none';if(typeof logB
   homeUI();$('bl').textContent='最高';$('bs').textContent=store.get('vortex_best',0);$('sc').textContent=0;$('tm').textContent=60;$('wv').textContent='第 1 關'}
 /* ---------- 首頁 ----------
    最大的按鈕只有一顆：新手學畫圈、收到挑戰就超越好友，其他人直接極速。 */
-const HOME_BG='';// 首頁夜景畫好後放 art/home_twilight.webp，這裡填 'home_twilight'；沒填或還沒載好就用 bg_pingxi
+const HOME_BG='home_twilight';// 首頁夜景；沒填或還沒載好就用 bg_pingxi
 const fmt=n=>num(n).toLocaleString('en-US');
 let INV=null;// 好友挑戰：關掉選流派的視窗後，首頁還找得到
 /* 故事停在哪：上次玩的那關；已經過關就指到下一關。沒玩過回傳 null */
@@ -1184,7 +1184,7 @@ const TITLES=[
  {n:'煙火大師',h:'一甩點亮十六盞',f:'shock',t:'這一甩比跨年煙火還熱鬧！',ok:s=>s.recordLit>=16},
  {n:'冰火使者',h:'三次冰火融合',f:'happy',t:'一下冷一下熱，我要穿哪件？',ok:s=>s.fusions>=3},
  {n:'風之藝術家',h:'連續完美六次',f:'smug',t:'這節奏，我都想跟著跳舞了！',ok:s=>s.wind.best>=6},
- {n:'超級颱風',h:'自己把風力集滿 100',f:'shock',t:'差點連我都一起捲上天！',ok:s=>s.wind.natural===4},
+ {n:'超級颱風',p:'wind_awake',h:'自己把風力集滿 100',f:'shock',t:'差點連我都一起捲上天！',ok:s=>s.wind.natural===4},
  {n:'追燈高手',h:'使用三盞特殊燈',f:'happy',t:'哪盞會發光，你一眼就找到了！',ok:s=>s.wind.used>=3},
  {n:'天燈吸塵器',h:'一次吸入九盞',f:'shock',t:'你想把整個平溪都吸進來嗎？',ok:s=>s.maxFling>=9},
  {n:'熱血旋風',h:'失控三次',f:'meh',t:'下次看到綠光，就趁機放手吧！',ok:s=>s.ov>=3},
@@ -1291,7 +1291,7 @@ function worldStart(){
   S.fast={world:u,len:u.co?COMS/1000:60,start:performance.now()-gone,now:0,hold:null,settle:false,phase:-2,dmg:num(u.d),hits:num(u.h),pfh:num(u.p),cnt:num(u.c),sv:0,ai:0,next:3,red:0,fb:[],cuts:0,hurt:0};
   S.kin=[];S.mods=[];S.mx=[];S.sway={a:46,sp:.7,ph:0};S.fm=null;S.en=.5;S.wave=1;S.wind.wait=2;S.bossT=1e9;S.drop=.62;S.score=S.fast.dmg;
   const hp=Math.max(1,u.hp);
-  S.tg=[{k:'boss',bt:u.boss,bx:200,by:128,r:52,hp:Math.max(1,hp-S.fast.dmg),hp0:hp,mhp:Math.max(hp,u.max),lit:0,glow:0,rage:true,pulse:5}];preBoss(u.boss);
+  S.tg=[{k:'boss',bt:u.boss,bx:200,by:128,r:52,hp:Math.max(1,hp-S.fast.dmg),hp0:hp,mhp:Math.max(hp,u.max),lit:0,glow:0,rage:true,pulse:5}];preBoss(u.boss);if(!u.co&&WART[u.boss]){IMG(wPic(u.boss,'n'));IMG(wPic(u.boss,'a'))}
   if(u.co){S.kind='coop';S.fast.seen=0;$('wv').textContent='合力打王';windNote(S.wind,'兩人 5 秒內都打中，多扣 2')}else{$('wv').textContent=(u.prac?'練習・':'世界王・')+WPH[u.phase][0];
   windNote(S.wind,WPH[u.phase][1])}raceClock(performance.now())
 }
@@ -1403,12 +1403,12 @@ function wGot(w,r,b){w=num(w,99999999);if(!w||!WB[r])return;const q=store.get('v
 function worldPaint(){
   const first=!got.tut&&!store.get('vortex_tutseen',0),b=$('goWorld'),pend=worldPending(),on=WS&&!first;b.style.display=on?'':'none';
   if(on){const n=(WS.claimable||[]).length,pc=Math.max(0,Math.min(100,WS.hp/WS.maxHp*100));
-    b.innerHTML=`<img src="art/boss_${BKN[WS.bossId]?WS.bossId:'king'}_${WS.defeated?'d':pc<50?'a':'n'}.webp" alt=""><span>${WS.defeated?'世界王被打倒了！':'世界王來襲'}<small>${pend?'還有一場沒打完':n?'有獎勵可以領':WS.defeated?'下週一換新的王':`今天還能打 ${num(WS.left,3)} 次`}</small>${n||pend?'<span class="dot"></span>':''}</span><span class="hpb"><i style="width:${pc}%"></i></span>`}
+    b.innerHTML=`<img src="art/${wPic(WS.bossId,WS.defeated?'d':pc<50?'a':'n',1)}.webp" alt=""><span>${WS.defeated?'世界王被打倒了！':'世界王來襲'}<small>${pend?'還有一場沒打完':n?'有獎勵可以領':WS.defeated?'下週一換新的王':`今天還能打 ${num(WS.left,3)} 次`}</small>${n||pend?'<span class="dot"></span>':''}</span><span class="hpb"><i style="width:${pc}%"></i></span>`}
   if(!wOpen())return;
   const go=$('wGo'),pr=$('wPrac');pr.disabled=false;
-  if(!WS){$('wTop').innerHTML=`<img src="art/boss_king_n.webp" alt=""><b>${wsOff?'世界王還沒開放':'連不上，等一下再試'}</b>`;$('wTip').textContent='可以先練習，不計入傷害。';go.style.display='none';$('wRew').innerHTML='';$('wList').innerHTML='';return}
+  if(!WS){$('wTop').innerHTML=`<img src="art/${wPic('king','n',1)}.webp" alt=""><b>${wsOff?'世界王還沒開放':'連不上，等一下再試'}</b>`;$('wTip').textContent='可以先練習，不計入傷害。';go.style.display='none';$('wRew').innerHTML='';$('wList').innerHTML='';return}
   const ph=wPhase(WS.hp,WS.maxHp),pc=Math.max(0,Math.min(100,WS.hp/WS.maxHp*100)),m=WS.mine||{};
-  $('wTop').innerHTML=`<img class="${WS.defeated?'dead':''}" src="art/boss_${BKN[WS.bossId]?WS.bossId:'king'}_${WS.defeated?'d':pc<50?'a':'n'}.webp" alt=""><b>${wName(WS.bossId)}${WS.defeated?'　已被打倒':''}</b><span class="hpb" style="margin-top:8px"><i style="width:${pc}%"></i></span><p>剩 ${fmt(WS.hp)} / ${fmt(WS.maxHp)}　${WS.defeated?'新的王':'還有'} ${wLeftT()}${WS.defeated?'後登場':''}</p>`;
+  $('wTop').innerHTML=`<img class="${WS.defeated?'dead':''}" src="art/${wPic(WS.bossId,WS.defeated?'d':pc<50?'a':'n',1)}.webp" alt=""><b>${wName(WS.bossId)}${WS.defeated?'　已被打倒':''}</b><span class="hpb" style="margin-top:8px"><i style="width:${pc}%"></i></span><p>剩 ${fmt(WS.hp)} / ${fmt(WS.maxHp)}　${WS.defeated?'新的王':'還有'} ${wLeftT()}${WS.defeated?'後登場':''}</p>`;
   $('wTip').innerHTML=WS.defeated?'大家一起把他打倒了！這週打過的人都有討伐稱號。':`<b>${WPH[ph][0]}</b>：${WPH[ph][1]}。<br>每人每天 3 場、每場 60 秒，大家能力一樣。<b>開打就算一次</b>，中途離開也不退，離開畫面仍會計時。`;
   go.style.display='';go.disabled=!!wGoing||(!pend&&(WS.defeated||!(WS.left>0)));go.textContent=wGoing?'準備中…':pend?`回到戰鬥（剩 ${Math.ceil((WMS-(Date.now()-pend.at))/1000)} 秒）`:WS.defeated?'本週已討伐':WS.left>0?`出戰（今天剩 ${num(WS.left,3)} 場）`:'今天打完了';
   const cl=WS.claimable||[],all=store.get('vortex_wbadge',{}),mine=all&&all[WS.weekId]||{};
@@ -1460,9 +1460,9 @@ const AST=[
  [{n:'老街',t:'fight',g:45,c:10,ro:3,bg:'oldstreet',d:'點亮 45 盞，有的綁了繩子'},{n:'暴風山谷',t:'fight',g:72,c:25,hard:1,fx:'wind',bg:'storm',d:'點亮 72 盞，每 8 秒換風向'}],
  [{n:'廟口夜市',t:'shop',bg:'market',d:'用旅錢買東西'},{n:'天燈神社',t:'shrine',bg:'temple',d:''}],
  [{n:'燈籠王',t:'boss',b:'king',g:22,s:45,c:20,bg:'temple',d:'45 秒內打中他 22 下。甩中算一下，完美放手算兩下'}],
- [{n:'山路',t:'fight',g:36,c:15,arm:.2,ro:2,bu:2,bg:'sakura',d:'點亮 36 盞，有繩子也有泡泡'},{n:'黑暗森林',t:'fight',g:58,c:30,hard:1,arm:.2,fx:'dark',bg:'pingxi',d:'點亮 58 盞。燈光只照得到一塊，會跟著手指左右移；甩出去會全亮 1 秒'}],
+ [{n:'山路',t:'fight',g:36,c:15,arm:.2,ro:2,bu:2,bg:'sakura',d:'點亮 36 盞，有繩子也有泡泡'},{n:'黑暗森林',t:'fight',g:58,c:30,hard:1,arm:.2,fx:'dark',bg:'forest',d:'點亮 58 盞。燈光只照得到一塊，會跟著手指左右移；甩出去會全亮 1 秒'}],
  [{n:'山中小店',t:'shop',bg:'market',d:'用旅錢買東西'},{n:'土地公廟',t:'god',bg:'temple',d:'付 10 旅錢抽一次，也可以拜拜就走'}],
- [{n:'河岸',t:'fight',g:40,c:15,arm:.3,bu:3,bg:'festival',d:'點亮 40 盞，泡泡點一下就破'},{n:'精英燈陣',t:'fight',g:54,c:30,hard:1,arm:.4,ro:3,fx:'elite',bg:'parade',d:'點亮 54 盞，裡面有要打三下的精英'},{n:'秘境',t:'fight',g:16,c:30,sec:1,ro:2,fx:'gold',bg:'snow',d:'收集 16 盞金燈，紅燈不算'}],
+ [{n:'河岸',t:'fight',g:40,c:15,arm:.3,bu:3,bg:'river',d:'點亮 40 盞，泡泡點一下就破'},{n:'精英燈陣',t:'fight',g:54,c:30,hard:1,arm:.4,ro:3,fx:'elite',bg:'parade',d:'點亮 54 盞，裡面有要打三下的精英'},{n:'秘境',t:'fight',g:16,c:30,sec:1,ro:2,fx:'gold',bg:'secret',d:'收集 16 盞金燈，紅燈不算'}],
  [{n:'終點前整備',t:'shop',bg:'oldstreet',d:''}],
  [{n:'舞龍燈',t:'boss',b:'dragon',g:34,s:60,c:0,bg:'parade',d:'60 秒內打中他 34 下，打到一半他會加速'}]];
 const AAB={wind:{n:'順風',v:[.1,.18],d:v=>`甩得更快 +${Math.round(v*100)}%，吸天燈的範圍也變大`,i:'風',c:'#3aa8a0'},long:{n:'長明',v:[2,4],d:v=>`每一場多 ${v} 秒`,i:'明',c:'#e0a313'},wide:{n:'廣照',v:[.08,.14],d:v=>`更容易打中，範圍 +${Math.round(v*100)}%`,i:'廣',c:'#d7343a'}};
@@ -1557,7 +1557,7 @@ function advSettle(win){const r=S.fast,o=r.adv;r.done=1;endStroke();
 /* 森林：燈光範圍是平常的 75%，外面只剩淡淡的影子 */
 const ASEE=150*.75;
 function advDim(t){const r=S.fast;if(r.adv.fx!=='dark'||t.lit||r.see>0)return 1;return Math.hypot(t.x-(r.lx??200),(t.y-190)*.9)<ASEE?1:.13}
-/* 森林的背景：平溪夜景壓暗，加兩排樹影。之後有 art/bg_forest.webp 就把那一站的 bg 改成 'forest'、拿掉這個 */
+/* 森林的背景：平溪夜景壓暗，加兩排樹影。bg_forest 還沒下載好時才用這個代替 */
 function advWood(){g.fillStyle='rgba(5,10,26,.6)';g.fillRect(0,0,W,H);for(const[c,y,n,h]of[['#0d1a30',H-150,9,190],['#070f1e',H-70,7,240]]){g.fillStyle=c;g.fillRect(0,y,W,H-y);for(let i=0;i<n;i++){const x=(i+.5)*W/n+((i*37)%19-9),q=h*(.7+((i*53)%10)/30),w=W/n*.62;for(let k=0;k<3;k++){const t=y-q+k*q*.27;g.beginPath();g.moveTo(x,t);g.lineTo(x-w*(.5+k*.25),t+q*.46);g.lineTo(x+w*(.5+k*.25),t+q*.46);g.fill()}}}}
 function advDraw(){const r=S.fast,o=r.adv;g.save();
   if(o.fx==='dark'&&!r.done){const u=r.see>0?.1:.24,x=r.lx??200,q=g.createRadialGradient(x,190,20,x,190,ASEE*1.1);q.addColorStop(0,`rgba(255,226,150,${u})`);q.addColorStop(1,'rgba(255,226,150,0)');g.fillStyle=q;g.beginPath();g.arc(x,190,ASEE*1.1,0,7);g.fill()}
@@ -1575,13 +1575,13 @@ function advPaint(){const a=ADV,b=$('advb'),btn=(k,t,c='pri',x='')=>`<button cla
     ab=AAB[a.ab],its=[a.it.time?'下一場 +5 秒':'',a.it.rad?'下一場更好打中':''].filter(Boolean),
     st=`<div class="avs"><span class="h" aria-label="${a.hp} 顆心">${'♥'.repeat(a.hp)+'♡'.repeat(AHP-a.hp)}</span><span>旅錢 ${a.coin}</span>${ab?`<span>${ab.n}${a.evo?'・進化':''}</span>`:''}${its.map(x=>`<span>${x}</span>`).join('')}</div>`,msg=a.msg?`<p role="status"><b>${esc(a.msg)}</b></p>`:'',
     card=(o,i)=>{const lk=o.sec&&!aSecret(a),d=o.t==='shrine'?(a.hp<AHP?'回復一顆心':'心是滿的，改送 5 旅錢'):o.d;if(lk)return'';
-      return`<button class="avo${o.hard?' hard':o.sec?' gold':''}" data-av="go:${i}"><img${o.b?' class="b"':''} ${o.fx==='dark'?' style="filter:brightness(.45)"':''} src="art/${o.b?(o.b==='dragon'?'boss_dragonfull':'boss_'+o.b)+'_n':'bg_'+o.bg}.webp" alt=""><span><b>${o.n}</b>${o.t==='fight'?`<em>${o.hard?'危險':o.sec?'隱藏':'安全'}</em>`:''}<small>${d}</small>${o.t==='fight'?`<small>30 秒・過站拿 <b style="font-size:inherit">${o.c}</b> 旅錢${o.sec?'＋徽章':''}</small>`:''}</span></button>`};
+      return`<button class="avo${o.hard?' hard':o.sec?' gold':''}" data-av="go:${i}"><img${o.b||o.t==='god'?' class="b"':''} src="art/${o.t==='god'?'adv_earthgod':o.b?(o.b==='dragon'?'boss_dragonfull':'boss_'+o.b)+'_n':'bg_'+o.bg}.webp" alt=""><span><b>${o.n}</b>${o.t==='fight'?`<em>${o.hard?'危險':o.sec?'隱藏':'安全'}</em>`:''}<small>${d}</small>${o.t==='fight'?`<small>30 秒・過站拿 <b style="font-size:inherit">${o.c}</b> 旅錢${o.sec?'＋徽章':''}</small>`:''}</span></button>`};
   let h='';
   if(a.st==='road'){const os=AST[a.at-1];h=`<h3>第 ${a.at} 站${os.length>1?'：走哪條路？':''}</h3>`+os.map(card).join('')+(a.at===7&&!aSecret(a)?'<p><small>聽說第 2、5 站都走危險的路、又沒少過心的人，會在這裡看到另一條路…</small></p>':'')+(os.length===1?row(btn('go:0',a.at===9?'挑戰舞龍燈':a.at===4?'挑戰燈籠王':'出發')):'')}
   else if(a.st==='fight'||a.st==='retry'){const o=aOpt(a);h=`<h3>第 ${a.at} 站：${o.n}</h3><p>${o.d}。${a.st==='fight'?'<br>上次打到一半離開，這一站從頭開始。':''}</p>`+row(btn('fight',a.st==='fight'?'回到這一站':'再試一次'))}
   else if(a.st==='pick')h='<h3>選一個能力，陪你走完全程</h3>'+Object.keys(AAB).map(k=>`<button class="avo" data-av="ab:${k}"><span class="cui" style="background:${AAB[k].c};justify-self:center">${AAB[k].i}</span><span><b>${AAB[k].n}</b><small>${AAB[k].d(AAB[k].v[0])}</small><small>打倒燈籠王後進化：${AAB[k].d(AAB[k].v[1])}</small></span></button>`).join('');
   else if(a.st==='shop')h=`<h3>第 ${a.at} 站：${aOpt(a).n}</h3><p>每樣限買一次。旅錢只在這一趟有用。</p>`+Object.keys(ASHOP).map(k=>{const no=aCan(a,k);return`<div class="cug" style="justify-content:space-between"><span><b style="color:inherit">${ASHOP[k].n}</b></span>${btn('buy:'+k,no||ASHOP[k].p+' 旅錢','',no?' disabled style="opacity:.55"':'')}</div>`}).join('')+row(btn('leave',a.at===8?'準備好了，去見舞龍燈':'繼續趕路'));
-  else if(a.st==='god')h=`<h3>第 6 站：土地公廟</h3>`+(a.ev.god?row(btn('leave','謝謝土地公，繼續趕路')):`<p>添 10 旅錢的香油，抽一次，兩種機會<b>各一半</b>：<br>拿到 25 旅錢，或${a.it.time?'5 旅錢（你已經有加時道具）':'下一場加 5 秒'}。<br>離開後就不能再抽。</p>`+row(btn('draw',a.coin<10?'旅錢不夠':'付 10 旅錢抽一次','pri',a.coin<10?' disabled style="opacity:.55"':'')+btn('leave','拜拜就走','sec')));
+  else if(a.st==='god')h=`<h3>第 6 站：土地公廟</h3><img class="god" src="art/adv_earthgod.webp" alt="土地公">`+(a.ev.god?row(btn('leave','謝謝土地公，繼續趕路')):`<p>添 10 旅錢的香油，抽一次，兩種機會<b>各一半</b>：<br>拿到 25 旅錢，或${a.it.time?'5 旅錢（你已經有加時道具）':'下一場加 5 秒'}。<br>離開後就不能再抽。</p>`+row(btn('draw',a.coin<10?'旅錢不夠':'付 10 旅錢抽一次','pri',a.coin<10?' disabled style="opacity:.55"':'')+btn('leave','拜拜就走','sec')));
   else{const nb=a.nb&&ABAD[a.nb];h=a.win?`<h3>走完全程！</h3><p>小風和天燈仔在終點看著滿天的燈。剩 <b>${a.hp}</b> 顆心${a.hurt?'':'，<b>一顆心都沒少</b>'}。</p><div class="chips"><span class="syn">★ ${ABAD.night}</span></div><p>${nb&&a.nb==='night'?'拿到新稱號，放在收藏裡！':'這個稱號你已經有了。'}</p>`:`<h3>這趟走到第 ${a.at} 站</h3><p>${a.at<=4?'時間快到時，挑燈籠密的地方甩。':'心少的時候，選安全的路或先補心。'}下次再走遠一點！</p>`;
     h+=`<p><small>${Object.keys(a.path).map(k=>AST[k-1][a.path[k]].n).join(' → ')}</small></p>`+row(btn('new','再出發一次'))}
   b.innerHTML=map+st+msg+h}
@@ -1665,9 +1665,9 @@ const vBuds=()=>Object.keys(BUD).filter(id=>budLv(id)),vWhy=()=>[['收服 3 隻�
 /* 可以擺的東西：編號 → {n 名字, p 圖, g 分類}。編號會存檔，不能改 */
 function vItems(){const o={},add=(id,n,p,k)=>{o[id]={n,p,g:k}},me=k=>ART['me_'+k]||ART.me;
   for(const id of vBuds())add('b:'+id,BUD[id].n,`art/${BUD[id].pic}.webp`,'夥伴');
-  const w=store.get('vortex_wbadge',{});if(w&&typeof w==='object'&&!Array.isArray(w))for(const k of Object.keys(w).filter(k=>/^\d{8}$/.test(k)&&w[k]).sort().reverse())for(const r of['win','top','join'])if(w[k][r])add(`w:${k}:${r}`,wTitle(+k,r,w[k].b),`art/boss_${BKN[w[k].b]?w[k].b:'king'}_${r==='win'?'d':r==='top'?'a':'n'}.webp`,'世界王');
+  const w=store.get('vortex_wbadge',{});if(w&&typeof w==='object'&&!Array.isArray(w))for(const k of Object.keys(w).filter(k=>/^\d{8}$/.test(k)&&w[k]).sort().reverse())for(const r of['win','top','join'])if(w[k][r])add(`w:${k}:${r}`,wTitle(+k,r,w[k].b),`art/${wPic(w[k].b,r==='win'?'d':r==='top'?'a':'n',1)}.webp`,'世界王');
   const a=aOwn();for(const k in ABAD)if(a[k])add('a:'+k,ABAD[k],k==='night'?'art/boss_dragonfull_d.webp':k==='pair'?'art/boss_king_d.webp':'art/obj_elite.webp','冒險與合力');
-  const t=store.get('vortex_titles',[]);for(const x of TITLES)if(Array.isArray(t)&&t.includes(x.n))add('t:'+x.n,x.n,me(x.f),'小風稱號');
+  const t=store.get('vortex_titles',[]);for(const x of TITLES)if(Array.isArray(t)&&t.includes(x.n))add('t:'+x.n,x.n,x.p?`art/${x.p}.webp`:me(x.f),'小風稱號');
   for(const x of[{sk:'def'},...ACH])if(!x.id||got[x.id])add('s:'+x.sk,SKIN[x.sk].n,skinPic(x.sk),'天燈外觀');return o}
 /* 讀出來的不合理就當空格；格數不夠或暫時沒有的先不顯示，但不刪掉 */
 const vShow=()=>{const q=store.get(VKEY,null),a=q&&Array.isArray(q.show)?q.show:[];return[0,1,2].map(i=>typeof a[i]==='string'&&a[i].length<60?a[i]:'')};
@@ -2117,7 +2117,8 @@ function windBadge(l){
   const [name,c]=CHARMS[l.charm-1];
   g.save();g.translate(l.x,l.y);g.strokeStyle=c;g.lineWidth=3;
   g.beginPath();g.arc(0,0,23,-Math.PI/2,Math.PI*(.4*l.ttl-.5));g.stroke();
-  g.translate(l.x>W-34?-15:15,-16);g.fillStyle='#1a1236';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.lineWidth=1.6;g.stroke();
+  g.translate(l.x>W-34?-15:15,-16);const ci=IMG('charm_'+['blast','bolt','crown'][l.charm-1]);if(ci){g.drawImage(ci,-14,-14,28,28);g.restore();return}
+  g.fillStyle='#1a1236';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.lineWidth=1.6;g.stroke();
   g.fillStyle=c;
   if(l.charm===1){g.beginPath();g.arc(-1,1,6,0,7);g.fill();g.beginPath();g.moveTo(1,-4);g.lineTo(4,-8);g.lineTo(7,-6);g.stroke()}
   else{const points=l.charm===2?[-1,-9,-7,2,-1,2,-3,9,7,-2,1,-2,4,-9]:[-8,-5,-4,0,0,-7,4,0,8,-5,6,5,-6,5];g.beginPath();for(let i=0;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);g.closePath();g.fill()}
@@ -2159,6 +2160,7 @@ function windTrails(){
   }g.restore()
 }
 function windFace(){
+  const w=S.wind;if(w.rush>0&&!reduced()){const k=7-w.rush,im=k<1.8&&IMG('wind_awake');if(im){const u=Math.min(1,k/.25),z=104*(.6+.4*u+.15*Math.sin(Math.min(1,k/.4)*Math.PI));g.save();g.globalAlpha=Math.min(u,(1.8-k)/.35);g.drawImage(im,62-z/2,BAND-150-z/2,z,z);g.restore();return}}
   if(!(S.cheer>T)||reduced())return;
   const img=windFace.img||(windFace.img=Object.assign(new Image(),{src:ART.me_shock}));
   if(img.naturalWidth)g.drawImage(img,8,222,68,68)
@@ -2219,7 +2221,7 @@ function windResult(){
   const got1=TITLES.filter(t=>t.ok(S)),top=got1[0],have=store.get('vortex_titles',[]),fresh=S.cp?[]:got1.filter(t=>!have.includes(t.n));S.title=top.n;
   if(fresh.length)store.set('vortex_titles',have.concat(fresh.map(t=>t.n)));
   const n=S.recordLit||0,b=BRAVO.filter(q=>q[0]<=n).pop();
-  $('windResult').innerHTML='<img alt="小風" src="'+ART['me_'+top.f]+'"><div><b>'+top.n+'</b><br>'+top.t+(fresh.length?'<br><span style="color:#8affbc">新收藏 '+fresh.length+' 個稱號</span>':'')+'<br><small>'+(b?'最高評價：'+b[1]+'，':'最佳一甩：')+'一甩點亮 '+n+' 盞<br>最高連續完美 '+w.best+' 次　特殊燈命中 '+w.used+' 次</small></div>';
+  $('windResult').innerHTML='<img alt="小風" src="'+(top.p?'art/'+top.p+'.webp':ART['me_'+top.f])+'"><div><b>'+top.n+'</b><br>'+top.t+(fresh.length?'<br><span style="color:#8affbc">新收藏 '+fresh.length+' 個稱號</span>':'')+'<br><small>'+(b?'最高評價：'+b[1]+'，':'最佳一甩：')+'一甩點亮 '+n+' 盞<br>最高連續完美 '+w.best+' 次　特殊燈命中 '+w.used+' 次</small></div>';
 }
 
 function overload(){
@@ -2542,12 +2544,14 @@ const IMC={},IMT={};function IMG(n){let i=IMC[n];if(!i){i=IMC[n]=new Image();i.d
 /* 王的圖要提早下載：先抓下一隻，開場後再慢慢把全部抓好，才不會換表情時露出舊圖 */
 const bossImgs=id=>(id==='twins'?['twinsL','twinsR']:[id]).flatMap(b=>['_n','_a','_d'].map(x=>'boss_'+b+x)).concat(id==='dragon'?['dragon_body','dragon_tail']:[]);
 const preBoss=id=>bossImgs(id).forEach(IMG);
+/* 世界王有自己的圖（目前只有燈籠王），別的王沿用一般的圖。s 是 n 平常／a 生氣／d 被打敗；_p 是縮圖用的頭像 */
+const WART={king:'world_king'},WSF={n:'',a:'_rage',d:'_break'},wPic=(id,s,p)=>WART[id]?WART[id]+WSF[s]+(p?'_p':''):'boss_'+(BKN[id]?id:'king')+'_'+s;
 {const q=BORD.flatMap(bossImgs),go=()=>{const n=q.shift();if(!n)return;IMG(n);const i=IMC[n],nx=()=>setTimeout(go,120);if(i.complete)nx();else{i.addEventListener('load',nx,{once:true});i.addEventListener('error',nx,{once:true})}};setTimeout(go,2500)}
 ['bg_pingxi','bg_temple','bg_moon','bg_parade','bg_snow','bg_oldstreet','bg_market','bg_sakura','bg_storm','bg_festival','sky_r','sky_g','sky_b','lan_r0','lan_r1','lan_g0','lan_g1','obj_ice','obj_elite','obj_bad','obj_boom','obj_cloud'].forEach(IMG);
 function bg(){
   const SC=S&&S.story?SCN[STORY[S.story.ch].sc]:null,TQ=SC||THM,ab=S&&S.fast&&S.fast.adv;
   {const bk=SC?IMG('bg_'+STORY[S.story.ch].sc):ab?IMG('bg_'+S.fast.adv.bg)||IMG('bg_pingxi'):(!S&&HOME_BG&&IMG(HOME_BG))||IMG('bg_pingxi');if(bk){const k=Math.max(W/bk.naturalWidth,H/bk.naturalHeight),w=bk.naturalWidth*k,h=bk.naturalHeight*k;g.drawImage(bk,(W-w)/2,H-h,w,h);
-    const sh=g.createLinearGradient(0,0,0,H);const dk=SC&&STORY[S.story.ch].sc==='temple'?1.6:1;sh.addColorStop(0,`rgba(10,5,30,${.1*dk})`);sh.addColorStop(.55,`rgba(10,5,30,${.3*dk})`);sh.addColorStop(1,`rgba(10,5,30,${.45*dk})`);g.fillStyle=sh;g.fillRect(0,0,W,H);if(ab&&S.fast.adv.fx==='dark')advWood();
+    const sh=g.createLinearGradient(0,0,0,H);const dk=SC&&STORY[S.story.ch].sc==='temple'?1.6:1;sh.addColorStop(0,`rgba(10,5,30,${.1*dk})`);sh.addColorStop(.55,`rgba(10,5,30,${.3*dk})`);sh.addColorStop(1,`rgba(10,5,30,${.45*dk})`);g.fillStyle=sh;g.fillRect(0,0,W,H);if(ab&&S.fast.adv.fx==='dark'&&!IMG('bg_forest'))advWood();
     if(!SC&&THM.deco==='yuan'){for(let i=0;i<10;i++){const x=(i*71+T*6)%(W+40)-20,y=360+Math.sin(T*.6+i)*30+(i%3)*60;g.globalAlpha=.18;g.fillStyle=i%2?'#ffd1dc':'#fff';g.beginPath();g.arc(x,y,6+(i%3)*3,0,7);g.fill()}g.globalAlpha=1}
     return}}
   const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,TQ.sky[0]);gr.addColorStop(.5,TQ.sky[1]);gr.addColorStop(1,TQ.sky[2]);g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -2632,10 +2636,10 @@ function drawBoss(t){
   const r=t.r,B=BOSS.find(b=>b.id===t.bt)||BOSS[0],id=B.id,hpF=Math.max(0,t.hp)/t.mhp;
   g.rotate(Math.sin(T*1.8+t.bx*.01+(t.side||0))*.05);g.scale(1+t.glow*.07,1-t.glow*.05);
   const lanternPath=()=>{g.beginPath();g.ellipse(0,0,r,r*.82,0,0,7)};
-  const bn='boss_'+id+(id==='twins'?(t.side>0?'R':'L'):''),IM=id==='dragon'&&t.seg?IMG(t.seg===5?'dragon_tail':'dragon_body'):(IMG(bn+(hpF<.5?'_a':'_n'))||IMG(bn+(hpF<.5?'_n':'_a')));
+  const bn='boss_'+id+(id==='twins'?(t.side>0?'R':'L'):''),wo=S&&S.fast&&S.fast.world&&!S.fast.world.co&&WART[id]&&IMG(wPic(id,hpF<.5?'a':'n')),IM=wo||(id==='dragon'&&t.seg?IMG(t.seg===5?'dragon_tail':'dragon_body'):(IMG(bn+(hpF<.5?'_a':'_n'))||IMG(bn+(hpF<.5?'_n':'_a'))));
   const wait=!IM&&(IMT[id==='dragon'&&t.seg?(t.seg===5?'dragon_tail':'dragon_body'):bn+'_n']||0)<4; // 圖還在下載：先畫一團光，不要畫舊圖；真的抓不到才用程式畫的版本
   if(wait){const gl=g.createRadialGradient(0,0,2,0,0,r*1.4);gl.addColorStop(0,'rgba(255,225,150,.9)');gl.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,r*1.4,0,7);g.fill()
-  }else if(IM){const sz=r*(id==='twins'?2.4:id==='dragon'?(t.seg?3.1:3):id==='mother'?2.6:2.9),oy=0;
+  }else if(IM){const sz=r*(wo?4.35:id==='twins'?2.4:id==='dragon'?(t.seg?3.1:3):id==='mother'?2.6:2.9),oy=wo?10:0;/* 世界王皇冠高，往下移才不會被分數列切到 */
     if(!SET.lite){const gl=g.createRadialGradient(0,0,r*.3,0,0,r*1.8);gl.addColorStop(0,id==='ice'?'rgba(150,210,255,.4)':id==='thunder'?'rgba(190,140,255,.4)':'rgba(255,180,90,.4)');gl.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=gl;g.beginPath();g.arc(0,0,r*1.8,0,7);g.fill()}
     const closed=id==='horse'&&t.sh;if(closed)g.globalAlpha=.55;
     g.drawImage(IM,-sz/2,-sz/2+oy,sz,sz);g.globalAlpha=1;
@@ -2889,6 +2893,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.1.1',d:'12/24',t:'換上新圖',i:['首頁換成黃昏的平溪山城','世界王有自己的樣子了：三層金冠，血少一半會冒火','三隻夥伴、土地公、黑暗森林、河岸、秘境都換上新圖','風力集滿時，小風會覺醒！爆燈、雷燈、冠燈的圖示也更好認']},
  {v:'7.1.0',d:'12/24',t:'好友對戰可以觀戰',i:['先打完的人，可以按「看朋友打」，看他怎麼畫圈、怎麼甩','畫面會慢幾秒，朋友打完會自動回到結算']},
  {v:'7.0.1',d:'12/24',t:'好友對戰修正',i:['修好朋友的分數有時候變成 0、過一下又跳回來','上面的比分重新設計：看得出領先還是落後多少，三個人以上會排名次','朋友斷線時，分數會留著並標示離線']},
  {v:'7.0.0',d:'12/24',t:'平溪村莊',i:['首頁左邊多了「村莊」：小風之家看外觀，夥伴小屋看夥伴，燈會廣場看稱號和紀錄','廣場的舞台可以擺出最得意的收藏，夥伴、徽章、稱號、天燈外觀都行','一開始擺一樣；收服 3 隻夥伴、第一次走完冒險，各多一格。以前達成的馬上算']},

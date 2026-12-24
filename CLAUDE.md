@@ -135,8 +135,8 @@
 - 使用者用 ChatGPT 產圖，提示詞在他帳號裡的文件「畫圈颳颱風 AI 繪圖提示詞」。要新圖時把提示詞加進那份文件，寫成可以整段複製的中文。
 - 王的圖只用 `boss_王_n／a／d`；沒有字尾的 `boss_王.webp` 是更早一批的舊圖，不要再拿來顯示。圖由 `preBoss()` 提早下載，還沒好時先畫光團，重試 3 次都失敗才退回程式畫的版本。
 - 缺圖時程式會自動退回用畫布畫的版本。
-- 夥伴的圖畫好後放 `art/buddy_king.webp` 等，把 `BUD` 裡的 `pic` 改成 `buddy_king` 就會換上；現在用王的 `_n` 圖。
-- 首頁夜景畫好後放 `art/home_twilight.webp`，把 `HOME_BG` 填成 `'home_twilight'` 就會換上；留空時用 `bg_pingxi`。
+- 7.1.1 起首頁用 `home_twilight`（`HOME_BG`）、夥伴用 `buddy_id`（`BUD` 的 `pic`，256）、特殊燈圖示用 `charm_blast／bolt／crown`（96）、小風覺醒 `wind_awake`（風力集滿時 `windFace()` 跳出 1.8 秒）、土地公 `adv_earthgod`。
+- 世界王的圖和一般燈籠王分開：`world_king`、`_rage`、`_break`（560，身體中心一定要在圖的正中間，切換才不會跳），加 `_p` 是縮圖用的頭像。一律用 `wPic(王, 'n'／'a'／'d', 要不要頭像)` 取，沒有專屬圖的王會用一般的圖。
 
 ## 存檔
 
