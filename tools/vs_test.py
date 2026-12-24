@@ -42,7 +42,7 @@ async def watch(A, D, until, shot, chk):
     async def play(sec):
         import math
         t0 = time.time()
-        while time.time() - t0 < sec:
+        while time.time() - t0 < sec or (seen['lit'] == 0 and time.time() - t0 < 40):
             q = await D.x('(()=>{const n=l=>S.L.filter(m=>Math.hypot(m.x-l.x,m.y-l.y)<120).length,l=S.L.slice().sort((a,b)=>n(b)-n(a))[0];return[Math.max(90,Math.min(310,l.x)),Math.min(l.y,H-110)]})()'); cx, cy = bx['x'] + q[0] * z, bx['y'] + q[1] * z; await D.mouse.move(cx + 60 * z, cy); await D.mouse.down(); a = 0
             for i in range(90):
                 a += .33; await D.mouse.move(cx + 60 * z * math.cos(a), cy + 60 * z * math.sin(a)); await asyncio.sleep(.008)
@@ -50,16 +50,22 @@ async def watch(A, D, until, shot, chk):
             await D.mouse.up(); await asyncio.sleep(.3)
     await D.x('S.time=60'); mine = await A.x('S.score'); await A.click('#vwGo button'); chk('打開觀戰', await A.x("mode==='watch'") and await A.is_visible('#vwBar')); seen = {'v': 0, 'F': 0, 'lit': 0, 'big': 0}
     async def look():
-        for n in range(60):
+        for n in range(230):
+            if n >= 60 and seen['lit']: break
             q = await A.x("VW?[V.s,S.F.length,S.tg.filter(t=>t.lit).length,(VW.raw||'').length,S.tg.length]:null")
             if q: seen['v'] = max(seen['v'], q[0]); seen['F'] = max(seen['F'], q[1]); seen['lit'] = max(seen['lit'], q[2]); seen['big'] = max(seen['big'], q[3])
             if q and q[0] > .5 and n > 15 and not seen.get('s'): seen['s'] = 1; await shot(A, 'watch')
             await asyncio.sleep(.2)
     await asyncio.gather(play(12), look()); chk('看得到龍捲風、甩出的天燈、點亮', seen['v'] > .3 and seen['F'] > 0 and seen['lit'] > 0, seen); chk('資料不大（不到 8KB）', 200 < seen['big'] < 8000, seen['big']); print('   一份', seen['big'], '字')
+    await A.evaluate('''()=>{window.__m=[];const f=()=>{const a=__x("mode==='watch'&&VW&&VW.ph!=null?[performance.now(),VW.ph,VW.ks.length,S.L.length]:null");if(a){__m.push(a);requestAnimationFrame(f)}};f()}'''); await play(6)
+    m = await A.evaluate('()=>__m'); sp = [(m[i + 30][1] - m[i][1]) / (m[i + 30][0] - m[i][0]) for i in range(0, len(m) - 30, 10)]; chk('播放速度穩定，不停也不衝', len(sp) > 5 and min(sp) > .8 and max(sp) < 1.2, [round(x, 2) for x in sp]); chk('有收到天燈的路線', m[-1][2] > 10 and m[-1][3] > 3, m[-1])
     d = await A.x('performance.now()-VW.at'); chk('畫面持續更新', d < 4000, d); same = await A.evaluate("()=>1"); await A.wait_for_timeout(500)
     p1 = await D.x("JSON.stringify(S.tg.map(t=>[t.k,t.c||'r']))"); await A.wait_for_timeout(4500); chk('燈籠種類和顏色一樣', await A.x("JSON.stringify(S.tg.map(t=>[t.k,t.c]))") == p1)
     await D.x('S.drop=0;offer()'); await until(A, "$('vwBar').innerText.includes('挑卡')", 9000); chk('朋友挑卡會寫出來', True); await D.x("$('picks').querySelector('button').click()"); await until(D, "mode==='play'")
     await D.x("S.wave=4;newWave();S.drop=0"); await D.wait_for_timeout(300); isb = await D.x("S.tg.some(t=>t.k==='boss')"); await until(A, "S.tg.some(t=>t.k==='boss')", 9000) if isb else None; await A.wait_for_timeout(1200); chk('打王也看得到', isb and await A.x("mode==='watch'"), isb); await shot(A, 'watchboss')
+    chk('路線的位置壓縮再還原，誤差 1 以內', await A.x("[[0,0],[399,-60],[200,1200],[13,481]].every(([x,y])=>{const p=vDec(vEnc(x,y),0);return Math.abs(p[0]-x)<=1&&Math.abs(p[1]-y)<=1})"))
+    old = await A.x("(()=>{const o=JSON.parse(VW.raw),p=VS.players.find(p=>p.k===VW.k);delete o.ks;delete o.K;delete o.P;o.m+=1;p.v=JSON.stringify(o);const n=VW.at;vwIn();return VW.ps[VW.ps.length-1].K.length===0&&VW.at>n})()"); chk('朋友是舊版（沒有路線）也能看', old)
+    odd = await A.x("(()=>{const o=JSON.parse(VW.raw),p=VS.players.find(p=>p.k===VW.k);o.m+=1;o.K=[[1,0,0,'<b>']];o.ks=[[1,2]];o.P=[];p.v=JSON.stringify(o);const n=VW.K.size;vwIn();return VW.K.size===n})()"); chk('路線格式不對：不收', odd)
     for v in ('x', '{}', '{"m":1e99}', json.dumps({'m': 9e11, 't': 1, 'w': 1, 's': 1, 'h': 1, 'g': 1, 'T': [['<b>', 1, 1, 1, 1, 1]], 'L': [], 'q': [], 'e': [], 'F': []})): await A.evaluate("v=>__x('('+(v=>{const p=VS.players.find(p=>p.k===VW.k),n=VW.ps.length;p.v=v;vwIn();window.__bad=VW.ps.length>n}).toString()+')('+JSON.stringify(v)+')')", v); chk('壞資料不收：' + v[:12], not await A.evaluate('()=>window.__bad'))
     await A.click('#vwX'); chk('回結算：我的分數沒變', await A.x("mode==='over'") and await A.x('S.score') == mine and await A.is_visible('#over')); await A.click('#vwGo button'); await A.wait_for_timeout(2500); chk('可以再看', await A.x("mode==='watch'&&VW.ps.length>0")); await D.x('S.score=Math.max(S.score,14000)'); await D.x("S.time=.01"); await until(A, "mode==='over'", 12000); chk('朋友打完自動回結算', await A.is_visible('#over')); await D.wait_for_timeout(300)
 if __name__ == '__main__':

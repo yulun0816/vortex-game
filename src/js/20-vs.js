@@ -8,12 +8,12 @@ async function vsJoin(code){
   $('vsIn').style.display='none';$('vsRoom').style.display='';$('vsShow').textContent=code;$('vsNick').value=NAME;try{history.replaceState(null,'','#vs-'+code)}catch(e){}vsRender();vsPoll();
 }
 async function vsPoll(){
-  if(!VS)return;const me=VS;
+  if(!VS)return;const me=VS,t0=performance.now();
   try{const st=S&&S.vs&&(mode==='play'||mode==='pick')?{st:'play',sc:S.score,w:S.wave}:me.mine;
     const r=await api({a:'room',code:me.code,id:PID,name:NAME||'匿名',...st,go:me.myGo,v:vwPack()});
     if(VS!==me)return;if(r.now)me.off=r.now-Date.now();me.wv=r.wv?1:0;me.players=vsKeep(me,Array.isArray(r.players)?r.players:[]);
     vwIn();vsWatch();vsRender();vsBar();if(mode==='over'&&S&&S.vs)vsResult()}catch(e){}
-  if(VS===me)me.poll=setTimeout(vsPoll,1000);
+  if(VS===me)me.poll=setTimeout(vsPoll,mode==='watch'||(vwOn()&&mode==='play')?Math.max(250,1000-(performance.now()-t0)):1000); // 觀戰中少等一點
 }
 async function vsLeave(){if(!VS)return;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}const me=VS;VS=null;clearTimeout(me.poll);clearTimeout(me.t);clearInterval(me.ci);try{await api({a:'room',code:me.code,id:PID,leave:1})}catch(e){}
   $('vsIn').style.display='';$('vsRoom').style.display='none';$('vsbar').innerHTML=''}
