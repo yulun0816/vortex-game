@@ -305,20 +305,20 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #race .row:last-child{margin:10px -16px -16px;border-radius:0 0 24px 24px}
 
 /* 燈會選單。只調整非戰鬥畫面，保留原本的捲動容器與返回鍵。 */
-:is(#budv,#vilv,#achv,#morev,#setv,#vs,#board,#coopv) :is(button,small,input,b,span,h2,p,div,summary){
+:is(#cultv,#skov,#budv,#vilv,#achv,#morev,#setv,#vs,#board,#coopv) :is(button,small,input,b,span,h2,p,div,summary){
   font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
   line-height:1.45
 }
-:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card{
+:is(#cultv,#skov,#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card{
   background:#fff8ed;box-shadow:0 16px 45px #0b071780,0 0 0 2px #efc482
 }
-:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child{
+:is(#cultv,#skov,#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child{
   color:#ffedbc;background:linear-gradient(105deg,#33204f,#563066,#33204f);
   padding:13px 12px;margin-bottom:14px;border-bottom:3px solid #eab764;font-size:21px
 }
-:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child:before,
-:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child:after{content:"✦";font-size:14px;margin:0 10px;color:#efbf71;vertical-align:middle}
-:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>.row:last-child [data-close]{min-width:58%;min-height:44px}
+:is(#cultv,#skov,#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child:before,
+:is(#cultv,#skov,#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child:after{content:"✦";font-size:14px;margin:0 10px;color:#efbf71;vertical-align:middle}
+:is(#cultv,#skov,#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>.row:last-child [data-close]{min-width:58%;min-height:44px}
 :is(#budlist,#alist,#setlist)>div{border:1px solid #ebd8be;background:#fffdf8;box-shadow:0 2px #efdfca;padding:10px 9px;gap:7px}
 :is(#budlist,#alist,#setlist)>div small{color:#72556a;line-height:1.55}
 :is(#budlist,#alist,#setlist) button{min-height:44px;padding-inline:12px;font-weight:700}
@@ -499,6 +499,44 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #blist>div:nth-child(-n+3) b{font-size:clamp(12px,3.6vw,16px)}
 #blist>div.me{outline-color:#b62843}
 #board #bnote:not(:empty){position:sticky;bottom:58px;background:#422653;color:#fff1c9;padding:8px;border-radius:13px;z-index:1;font-size:13px}
+
+/* 變強 */
+.gtab{position:sticky;top:45px;z-index:1;background:#fff8ed;padding:8px 0;margin:-14px 0 2px}
+.gtab button{flex:1;min-height:44px;padding:0;font-weight:700}
+.gtab button.on{background:#523168;color:#ffedbc}
+.growTop,.growHelp,:is(#culist,#sklist,#budlist) article{font-size:14px;line-height:1.45;text-align:left}
+.growTop{background:#ffedc2;border-radius:14px;padding:10px 12px;color:#56304e}
+.growTop header,.ach article header{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.growTop b,.ach article b{font-size:16px}
+.growTop strong{color:#8a4016}
+.growTop .bar{margin:7px 0 2px}
+.growTop .bar i{background:linear-gradient(90deg,#b75327,#e89525)}
+.growHelp{padding:4px 6px;color:#664b64}
+.growHelp summary{padding:9px 0;font-weight:700;cursor:pointer}
+.growHelp+.ach{margin-top:0}
+.ach article{padding:10px 12px;border-radius:16px;border:1px solid #ead7c1;background:#fffdfa;box-shadow:0 2px #efdfca}
+.ach article.chosen{background:#fff5d9;border-color:#d69730}
+.ach article header section{flex:1}
+.ach article strong,#culist article i{color:#14685f}
+.ach article small,.growTop small{display:block;color:#674d60;font-size:13px;line-height:1.5}
+.ach article>small{margin-top:4px}
+.ach article button{min-height:44px;min-width:64px;font-weight:700}
+.ach article button.cur{background:#156b65}
+.ach article .bar{margin:7px 0 3px}
+.ach article .bar i{background:linear-gradient(90deg,#19796e,#50b497)}
+#culist article button{min-width:80px;border-radius:15px}
+#culist article button:disabled{opacity:1;background:#efe6de;color:#755465}
+#culist article .cue b{font-size:14px}
+#sklist article .tier{background:#745487}
+#sklist article .t-普通{background:#156b65}
+#sklist article .t-強力{background:#4259a3}
+#sklist article .t-傳說{background:#a25019}
+.growSpec{display:grid;grid-template-columns:1fr 1.2fr;gap:6px;margin-top:5px}
+.ach .growSpec button,#budlist article .bGo{background:#f1e6f6;color:#523168;border:1px solid #d6bfdc;border-radius:13px;font-size:12px;padding:5px 2px}
+.ach .growSpec button.cur{background:#523168;color:white}
+.ach .growSpec b{font-size:14px}
+.ach article .growWhere{border-top:1px dashed #d7bda0;padding-top:6px;margin-top:7px}
+#budlist article .bGo{width:100%;font-size:14px;margin:6px 0 0}
 </style>
 <div class="pwatop" aria-hidden="true"></div>
 <div class="stage">
@@ -555,10 +593,10 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
   <div class="ov" id="cultv"><div class="card">
     <h2>變強</h2>
     <div class="tabs gtab"><button data-gt="cu">修行</button><button data-gt="sk">技能</button><button data-gt="bd">夥伴</button></div>
-    <p id="cuTop"></p>
+    <section id="cuTop" class="growTop"></section>
     <div class="ach" id="culist"></div>
-    <p>每玩一局都有福氣，走越遠、打倒越多燈籠王拿越多。<br>修行在每日挑戰、自由玩和故事都有效；只有好友對戰不套用。</p>
-    <div class="row"><button class="sec" id="cuX" data-close>關閉</button></div>
+    <p>過關、打倒燈籠王可累積福氣。修行只在每日挑戰、自由玩和故事生效。</p>
+    <div class="row"><button class="sec" id="cuX" data-close>返回</button></div>
   </div></div>
 
   <div class="ov" id="worldv"><div class="card">
@@ -602,7 +640,8 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
   <div class="ov" id="budv"><div class="card">
     <h2>變強</h2>
     <div class="tabs gtab"><button data-gt="cu">修行</button><button data-gt="sk">技能</button><button data-gt="bd">夥伴</button></div>
-    <p>打倒同一種燈籠王 5 次，他就願意跟你回家。一次帶一隻。<br><b>每個模式都會幫忙</b>。遇到世界王這種大王，他會自己上去打；沒事做的時候，就幫你點燈籠。</p>
+    <section id="bdTop" class="growTop"></section>
+    <details class="growHelp"><summary>怎麼收服和培養夥伴？</summary>同一種燈籠王打倒 5 次可帶回家，15 次進化，30 次覺醒。故事可重複打，自由玩從存檔點開始的局不算。一次帶一隻，夥伴會幫你點燈、打世界王。</details>
     <div class="ach" id="budlist"></div>
     <div class="row"><button class="sec" id="bdX" data-close>返回</button></div>
   </div></div>
@@ -779,7 +818,8 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
   <div class="ov" id="skov"><div class="card">
     <h2>變強</h2>
     <div class="tabs gtab"><button data-gt="cu">修行</button><button data-gt="sk">技能</button><button data-gt="bd">夥伴</button></div>
-    <p>選一個帶進場。打中燈籠集風能量，集滿後連點兩下施放。<br>技能會升級：施放 +10 經驗，技能期間每點亮一盞 +1。Lv3 強化、Lv5 覺醒，Lv6～26 每級都更強。<br>好友對戰最多算到 Lv5，大家公平比。</p>
+    <section id="skTop" class="growTop"></section>
+    <details class="growHelp"><summary>怎麼施放和升級？</summary>打中燈籠集風能量，集滿後連點兩下施放。施放得 10 經驗，期間每點亮一盞再加 1。Lv3 強化、Lv5 覺醒，最高 Lv26。好友對戰最多算到 Lv5。</details>
     <div class="ach" id="sklist"></div>
     <div class="row"><button class="sec" id="skX" data-close>返回</button></div>
   </div></div>
@@ -970,8 +1010,19 @@ function grUI(){const b=$('goGrow'),n=Object.keys(ACT).filter(open).length,nk=RV
 function grTab(k){if(k==='sk'){store.set('vortex_sknew',0);skList();show('skov')}else if(k==='bd'){budUI();show('budv')}else{cuUI();show('cultv')}
   const ok={cu:RV.cu,sk:RV.sk,bd:budOpen()},two=Object.values(ok).filter(Boolean).length>1;document.querySelectorAll('.gtab').forEach(e=>{e.style.display=two?'':'none';e.parentNode.querySelector('h2').textContent=two?'變強':{cu:'小風修行',sk:'主動技能',bd:'夥伴'}[k]});document.querySelectorAll('[data-gt]').forEach(b=>{b.classList.toggle('on',b.dataset.gt===k);b.style.display=ok[b.dataset.gt]?'':'none'})}
 function grOpen(){cuBack='start';grTab(budNew().length?'bd':!RV.cu||(RV.sk&&store.get('vortex_sknew',0))?'sk':'cu')}
-function cuUI(){const s=cuSum(),nx=CUR_.find(r=>r[0]>s);$('cuTop').innerHTML=`境界：<b>${cuRank()}</b>　福氣：<b>${CUL.f}</b>${nx?`<br><small>再升 ${nx[0]-s} 級到「${nx[1]}」</small>`:''}`;
-  $('culist').innerHTML=Object.keys(CUD).map(k=>{const v=CUD[k],l=cuLv(k),mx=l>=CUM,c=cuCost(k);return`<div><em class="cui" style="background:${v.c}">${v.i}</em><span><b>${v.n}　<i>Lv${l}</i></b><small>${v.d}</small><small class="cue">${mx?v.t(l):(l?v.t(l):'0')+' → <b>'+v.t(l+1)+'</b>'}</small></span>${mx?'<small>滿級</small>':`<button data-c="${k}" class="${CUL.f>=c?'cur':''}" ${CUL.f>=c?'':'disabled'}>升級<br><small>${c} 福氣</small></button>`}</div>`}).join('')}
+const growBar=p=>`<span class="bar"><i style="width:${Math.min(100,Math.max(0,p))}%"></i></span>`;
+function cuUI(){
+  const s=cuSum(),nx=CUR_.find(r=>r[0]>s);
+  $('cuTop').innerHTML=`<header><b>境界 · ${cuRank()}</b><strong>福氣 ${CUL.f}</strong></header>
+    ${growBar(nx?s/nx[0]*100:100)}<small>${nx?`再升 ${nx[0]-s} 級成為「${nx[1]}」`:'已達最高境界'} · 累計 ${s} 級</small>`;
+  $('culist').innerHTML=Object.keys(CUD).map(k=>{
+    const v=CUD[k],l=cuLv(k),mx=l>=CUM,c=cuCost(k),gap=c-CUL.f;
+    return `<article><header><em class="cui" style="background:${v.c}">${v.i}</em>
+      <section><b>${v.n} <i>Lv${l}</i></b><small class="cue">${l?v.t(l):'0'}${mx?'':` → <b>${v.t(l+1)}</b>`}</small></section>
+      ${mx?'<strong>滿級</strong>':`<button data-c="${k}" ${gap>0?'disabled':'class="cur"'}>${gap>0?`差 ${gap}`:'升級'}<br><small>${c} 福氣</small></button>`}</header>
+      <small>${v.d}</small></article>`
+  }).join('')
+}
 function cuOpen(k='cu'){cuBack=['over','stv'].find(i=>$(i).classList.contains('on'))||'start';grTab(k)}
 /* ---------- 迷你王夥伴 ----------
    階級直接從打王紀錄 vortex_bst 推算（5／15／30 次），不另存次數，換裝置、還原後都對得上。
@@ -1007,11 +1058,20 @@ const budOpen=()=>Object.keys(BUD).some(id=>budK(id)>0),budNew=()=>Object.keys(B
 const budNext=id=>{const k=budK(id),n=BTH.find(t=>t>k);return n?`再打倒 ${n-k} 次就${n===5?'能帶回家':n===15?'會進化':'會覺醒'}`:'已經覺醒'};
 /* 去找他：還沒覺醒的都有。那一章還沒開，就帶去目前打到的那一章 */
 const budGo=id=>{const c=BORD.indexOf(id);if(chOpen(c))return`<button class="bGo" data-b="go:${c}">去找他</button>`;let q=c;while(q>0&&!chOpen(q))q--;return`<button class="bGo" data-b="go:${q}">去故事，先過第 ${q+1} 章</button>`};
-function budUI(){const eq=budEq(),nw=budNew();
-  $('budlist').innerHTML=Object.keys(BUD).map(id=>{const B=BUD[id],k=budK(id),l=budLv(id),n=BTH.find(t=>t>k)||30;
-    return`<div class="${id===eq?'on':''}"><img src="art/${B.pic}.webp" alt="" class="${l?'':'sil'}"><span><b>${k?B.n:'？？？'}</b>${l?` <small class="tier t-${['','普通','強力','傳說'][l]}" style="display:inline">${BLV[l]}</small>`:''}${nw.includes(id)?' <small class="ok" style="display:inline">新！</small>':''}<small>${l?B.d(B.p[l-1]):k?BKN[id]+'好像對你有點興趣…':`先打倒「${BKN[id]}」`}</small>${l<3?`<small class="bWh">哪裡找：${budWhere(id)}</small>${budGo(id)}`:''}${k?`<div class="bar"><i style="width:${Math.min(100,k/n*100)}%"></i></div><small>${Math.min(k,n)}/${n}　${budNext(id)}${l&&l<3?`（${B.u||'冷卻'} ${B.p[l-1]} → ${B.p[l]}）`:''}</small>`:''}</span>${l?`<button data-b="${id}" class="${id===eq?'cur':''}">${id===eq?'換下':'帶上'}</button>`:'<small>還沒收服</small>'}</div>`}).join('')
-    +(eq?`<div style="grid-template-columns:minmax(0,1fr) auto"><span><b>遊戲中顯示夥伴</b><small>關掉只是看不到，照樣會幫忙</small></span><button data-b="vis" class="${BUDS.visible?'cur':''}">${BUDS.visible?'開':'關'}</button></div>`:'')
-    +'<div style="grid-template-columns:1fr"><small>故事打倒的也算，同一關可以重複打。自由玩從存檔點開始的局不算。</small></div>';
+function budUI(){
+  const eq=budEq(),nw=budNew(),ids=Object.keys(BUD);
+  $('bdTop').innerHTML=`<header><b>${eq?'同行 · '+BUD[eq].n:'尚未帶上夥伴'}</b><strong>收服 ${ids.filter(id=>budLv(id)).length} / ${ids.length}</strong></header>`;
+  $('budlist').innerHTML=(eq?`<article><header><section><b>遊戲中顯示夥伴</b><small>隱藏後仍會幫忙</small></section><button data-b="vis" class="${BUDS.visible?'cur':''}">${BUDS.visible?'開':'關'}</button></header></article>`:'')
+    +ids.map(id=>{
+      const B=BUD[id],k=budK(id),l=budLv(id),n=BTH.find(t=>t>k)||30;
+      return `<article class="${id===eq?'chosen':''}">
+        <header><img src="art/${B.pic}.webp" alt="" class="${l?'':'sil'}">
+        <section><b>${k?B.n:'？？？'}</b>${l?`<span class="tier t-${['','普通','強力','傳說'][l]}">${BLV[l]}</span>`:''}${nw.includes(id)?'<strong>新！</strong>':''}</section>
+        ${l?`<button data-b="${id}" class="${id===eq?'cur':''}">${id===eq?'換下':'帶上'}</button>`:'<strong>未收服</strong>'}</header>
+        <small>${l?B.d(B.p[l-1]):`打倒「${BKN[id]}」`}</small>
+        ${growBar(k/n*100)}<small><strong>${Math.min(k,n)} / ${n}</strong>　${budNext(id)}${l&&l<3?`（${B.u||'冷卻'} ${B.p[l-1]} → ${B.p[l]}）`:''}</small>
+        ${l<3?`<small class="bWh growWhere">${budWhere(id)}</small>${budGo(id)}`:''}</article>`
+    }).join('')
   if(nw.length){nw.forEach(id=>{BUDS.seen[id]=budLv(id)});budSave()}}
 $('budlist').addEventListener('click',e=>{const b=e.target.closest('button[data-b]');if(!b)return;const k=b.dataset.b;if(k.startsWith('go:')){vBack=0;mapOpen(+k.slice(3));return}
   if(k==='vis')BUDS.visible=!BUDS.visible;else{BUDS.equipped=budEq()===k?'':k;if(BUDS.equipped){tone(660,.15,'triangle',.1);setTimeout(()=>tone(990,.2,'triangle',.1),90)}}budSave();budUI()});
@@ -1532,8 +1592,22 @@ function clearGridEffects(){S.F=[];S.cl=[];S.bolts=[];S.beam=S.zap=S.phx=S.hole=
 /* ---------- game state ---------- */
 const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
 function skUI(){grUI()}
-function skList(){$('sklist').innerHTML=Object.keys(TIER).map(k=>[k,ACT[k]]).map(([k,v])=>{const o=open(k),L0=LOCK[k],lv=skLv(k),x=SKX[k]||0,base=LVX[lv-1],hi=lv<SKM?LVX[lv]:LVX[lv-1]+1,pct=Math.min(100,(x-base)/(hi-base)*100);
-  return`<div class="${o?'':'lock'}"><span><b>${v.n}</b> <small class="tier t-${TIER[k]}" style="display:inline">${TIER[k]}</small>${o?` <small class="ok" style="display:inline;margin-right:6px">${lvName(k)}</small>`:''}<small>${v.d}${o?'':`<br>解鎖：${L0.t}${L0.prog?`（${L0.prog()}）`:''}`}</small>${o?`<div class="bar"><i style="width:${pct}%"></i></div>${lv>5?`<small>現在：${lvText(k,lv)}</small>`:''}<small>${lv<SKM?`經驗 ${x}/${hi}・下一級：${lvText(k,lv+1)}`:'已經滿級'}</small>${lv>=5?`<div class="spec"><small>專精路線（可隨時切換）</small><button data-sp="${k}:a" class="${SPEC[k]==='a'?'cur':''}">充能：風能量 +20%</button><button data-sp="${k}:b" class="${SPEC[k]==='b'?'cur':''}">爆發：放完 4 秒分數 ×1.5</button></div>`:'<small>Lv5 可以選專精路線</small>'}`:''}</span>${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
+function skList(){
+  $('skTop').innerHTML=`<header><b>使用中 · ${ACT[act].n}</b><strong>${lvName(act)}</strong></header>`;
+  $('sklist').innerHTML=Object.keys(TIER).map(k=>{
+    const v=ACT[k],o=open(k),lock=LOCK[k],lv=skLv(k),x=SKX[k]||0,base=LVX[lv-1],hi=LVX[lv];
+    return `<article class="${k===act?'chosen':''}">
+      <header><section><b>${v.n}</b><span class="tier t-${TIER[k]}">${TIER[k]}</span>${o?lvName(k):''}</section>
+      ${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<strong>未解鎖</strong>'}</header>
+      <small>${v.d}</small>
+      ${o?`${growBar(lv===SKM?100:(x-base)/(hi-base)*100)}
+      <small><strong>${lv===SKM?'已經滿級':`經驗 ${x} / ${hi}`}</strong>${lv<5?'　Lv5 開放專精':''}</small>
+      ${lv>5?`<small>目前效果 · ${lvText(k,lv)}</small>`:''}
+      ${lv<SKM?`<small>下一級 · ${lvText(k,lv+1)}</small>`:''}
+      ${lv>=5?`<small>專精可切換，再點一次取消</small><section class="growSpec">
+      ${['a','b'].map(t=>`<button data-sp="${k}:${t}" aria-pressed="${SPEC[k]===t}" class="${SPEC[k]===t?'cur':''}">${t==='a'?'<b>充能</b>風能量 +20%':'<b>爆發</b>施放後 4 秒分數 ×1.5'}</button>`).join('')}</section>`:''}`
+      :`<small class="growWhere">解鎖 · ${lock.t}${lock.prog?`（${lock.prog()}）`:''}</small>`}</article>`
+  }).join('')}
 function startMenu(){vBack=0;skUI();$('fuq').style.display='none';if(typeof logBadge==='function')logBadge();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';endStroke();S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
   homeUI();$('bl').textContent='最高';$('bs').textContent=store.get('vortex_best',0);$('sc').textContent=0;$('tm').textContent=60;$('wv').textContent='第 1 關'}
 /* ---------- 首頁 ----------
@@ -3377,6 +3451,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.6.2',d:'12/26',t:'小風的修行手冊',i:['修行顯示下一個境界和升級還差多少福氣','技能可對照兩種專精，滿級經驗條會填滿','夥伴分開列出成長進度和出沒地點，帶誰出門一眼就知道']},
  {v:'7.6.1',d:'12/26',t:'平溪燈會開張',i:['村莊換上山城夜景、雲朵小屋、燈籠小屋和廟口舞台。點建築進入收藏和夥伴','挑能力時能看到組合配方、已用格數和等待中的組合。湊齊後有空格才啟動，傳說優先','設定分區，從設定也能到練習場調手勢。更新紀錄可展開舊版本，回饋可以選類別']},
  {v:'7.5.0',d:'12/26',t:'燈會換新裝',i:['首頁按鈕和說明更好讀，極速流派加上不同的圖案，結算時更容易找到這局的表現','夥伴和收藏會標出目前使用的款式，排行榜前三名有金銀銅標記','村莊、好友對戰、更多和設定也換了新配色']},
  {v:'7.4.4',d:'12/25',t:'觀戰有聲音了',i:['看朋友打的時候，龍捲風、甩出去、點亮、連爆、完美放手、技能、打王都有聲音','聲音跟著畫面走。不想聽的話，到「設定」關掉音效就好']},

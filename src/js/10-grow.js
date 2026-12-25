@@ -25,6 +25,17 @@ function grUI(){const b=$('goGrow'),n=Object.keys(ACT).filter(open).length,nk=RV
 function grTab(k){if(k==='sk'){store.set('vortex_sknew',0);skList();show('skov')}else if(k==='bd'){budUI();show('budv')}else{cuUI();show('cultv')}
   const ok={cu:RV.cu,sk:RV.sk,bd:budOpen()},two=Object.values(ok).filter(Boolean).length>1;document.querySelectorAll('.gtab').forEach(e=>{e.style.display=two?'':'none';e.parentNode.querySelector('h2').textContent=two?'變強':{cu:'小風修行',sk:'主動技能',bd:'夥伴'}[k]});document.querySelectorAll('[data-gt]').forEach(b=>{b.classList.toggle('on',b.dataset.gt===k);b.style.display=ok[b.dataset.gt]?'':'none'})}
 function grOpen(){cuBack='start';grTab(budNew().length?'bd':!RV.cu||(RV.sk&&store.get('vortex_sknew',0))?'sk':'cu')}
-function cuUI(){const s=cuSum(),nx=CUR_.find(r=>r[0]>s);$('cuTop').innerHTML=`境界：<b>${cuRank()}</b>　福氣：<b>${CUL.f}</b>${nx?`<br><small>再升 ${nx[0]-s} 級到「${nx[1]}」</small>`:''}`;
-  $('culist').innerHTML=Object.keys(CUD).map(k=>{const v=CUD[k],l=cuLv(k),mx=l>=CUM,c=cuCost(k);return`<div><em class="cui" style="background:${v.c}">${v.i}</em><span><b>${v.n}　<i>Lv${l}</i></b><small>${v.d}</small><small class="cue">${mx?v.t(l):(l?v.t(l):'0')+' → <b>'+v.t(l+1)+'</b>'}</small></span>${mx?'<small>滿級</small>':`<button data-c="${k}" class="${CUL.f>=c?'cur':''}" ${CUL.f>=c?'':'disabled'}>升級<br><small>${c} 福氣</small></button>`}</div>`}).join('')}
+const growBar=p=>`<span class="bar"><i style="width:${Math.min(100,Math.max(0,p))}%"></i></span>`;
+function cuUI(){
+  const s=cuSum(),nx=CUR_.find(r=>r[0]>s);
+  $('cuTop').innerHTML=`<header><b>境界 · ${cuRank()}</b><strong>福氣 ${CUL.f}</strong></header>
+    ${growBar(nx?s/nx[0]*100:100)}<small>${nx?`再升 ${nx[0]-s} 級成為「${nx[1]}」`:'已達最高境界'} · 累計 ${s} 級</small>`;
+  $('culist').innerHTML=Object.keys(CUD).map(k=>{
+    const v=CUD[k],l=cuLv(k),mx=l>=CUM,c=cuCost(k),gap=c-CUL.f;
+    return `<article><header><em class="cui" style="background:${v.c}">${v.i}</em>
+      <section><b>${v.n} <i>Lv${l}</i></b><small class="cue">${l?v.t(l):'0'}${mx?'':` → <b>${v.t(l+1)}</b>`}</small></section>
+      ${mx?'<strong>滿級</strong>':`<button data-c="${k}" ${gap>0?'disabled':'class="cur"'}>${gap>0?`差 ${gap}`:'升級'}<br><small>${c} 福氣</small></button>`}</header>
+      <small>${v.d}</small></article>`
+  }).join('')
+}
 function cuOpen(k='cu'){cuBack=['over','stv'].find(i=>$(i).classList.contains('on'))||'start';grTab(k)}

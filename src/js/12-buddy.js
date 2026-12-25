@@ -32,11 +32,20 @@ const budOpen=()=>Object.keys(BUD).some(id=>budK(id)>0),budNew=()=>Object.keys(B
 const budNext=id=>{const k=budK(id),n=BTH.find(t=>t>k);return n?`再打倒 ${n-k} 次就${n===5?'能帶回家':n===15?'會進化':'會覺醒'}`:'已經覺醒'};
 /* 去找他：還沒覺醒的都有。那一章還沒開，就帶去目前打到的那一章 */
 const budGo=id=>{const c=BORD.indexOf(id);if(chOpen(c))return`<button class="bGo" data-b="go:${c}">去找他</button>`;let q=c;while(q>0&&!chOpen(q))q--;return`<button class="bGo" data-b="go:${q}">去故事，先過第 ${q+1} 章</button>`};
-function budUI(){const eq=budEq(),nw=budNew();
-  $('budlist').innerHTML=Object.keys(BUD).map(id=>{const B=BUD[id],k=budK(id),l=budLv(id),n=BTH.find(t=>t>k)||30;
-    return`<div class="${id===eq?'on':''}"><img src="art/${B.pic}.webp" alt="" class="${l?'':'sil'}"><span><b>${k?B.n:'？？？'}</b>${l?` <small class="tier t-${['','普通','強力','傳說'][l]}" style="display:inline">${BLV[l]}</small>`:''}${nw.includes(id)?' <small class="ok" style="display:inline">新！</small>':''}<small>${l?B.d(B.p[l-1]):k?BKN[id]+'好像對你有點興趣…':`先打倒「${BKN[id]}」`}</small>${l<3?`<small class="bWh">哪裡找：${budWhere(id)}</small>${budGo(id)}`:''}${k?`<div class="bar"><i style="width:${Math.min(100,k/n*100)}%"></i></div><small>${Math.min(k,n)}/${n}　${budNext(id)}${l&&l<3?`（${B.u||'冷卻'} ${B.p[l-1]} → ${B.p[l]}）`:''}</small>`:''}</span>${l?`<button data-b="${id}" class="${id===eq?'cur':''}">${id===eq?'換下':'帶上'}</button>`:'<small>還沒收服</small>'}</div>`}).join('')
-    +(eq?`<div style="grid-template-columns:minmax(0,1fr) auto"><span><b>遊戲中顯示夥伴</b><small>關掉只是看不到，照樣會幫忙</small></span><button data-b="vis" class="${BUDS.visible?'cur':''}">${BUDS.visible?'開':'關'}</button></div>`:'')
-    +'<div style="grid-template-columns:1fr"><small>故事打倒的也算，同一關可以重複打。自由玩從存檔點開始的局不算。</small></div>';
+function budUI(){
+  const eq=budEq(),nw=budNew(),ids=Object.keys(BUD);
+  $('bdTop').innerHTML=`<header><b>${eq?'同行 · '+BUD[eq].n:'尚未帶上夥伴'}</b><strong>收服 ${ids.filter(id=>budLv(id)).length} / ${ids.length}</strong></header>`;
+  $('budlist').innerHTML=(eq?`<article><header><section><b>遊戲中顯示夥伴</b><small>隱藏後仍會幫忙</small></section><button data-b="vis" class="${BUDS.visible?'cur':''}">${BUDS.visible?'開':'關'}</button></header></article>`:'')
+    +ids.map(id=>{
+      const B=BUD[id],k=budK(id),l=budLv(id),n=BTH.find(t=>t>k)||30;
+      return `<article class="${id===eq?'chosen':''}">
+        <header><img src="art/${B.pic}.webp" alt="" class="${l?'':'sil'}">
+        <section><b>${k?B.n:'？？？'}</b>${l?`<span class="tier t-${['','普通','強力','傳說'][l]}">${BLV[l]}</span>`:''}${nw.includes(id)?'<strong>新！</strong>':''}</section>
+        ${l?`<button data-b="${id}" class="${id===eq?'cur':''}">${id===eq?'換下':'帶上'}</button>`:'<strong>未收服</strong>'}</header>
+        <small>${l?B.d(B.p[l-1]):`打倒「${BKN[id]}」`}</small>
+        ${growBar(k/n*100)}<small><strong>${Math.min(k,n)} / ${n}</strong>　${budNext(id)}${l&&l<3?`（${B.u||'冷卻'} ${B.p[l-1]} → ${B.p[l]}）`:''}</small>
+        ${l<3?`<small class="bWh growWhere">${budWhere(id)}</small>${budGo(id)}`:''}</article>`
+    }).join('')
   if(nw.length){nw.forEach(id=>{BUDS.seen[id]=budLv(id)});budSave()}}
 $('budlist').addEventListener('click',e=>{const b=e.target.closest('button[data-b]');if(!b)return;const k=b.dataset.b;if(k.startsWith('go:')){vBack=0;mapOpen(+k.slice(3));return}
   if(k==='vis')BUDS.visible=!BUDS.visible;else{BUDS.equipped=budEq()===k?'':k;if(BUDS.equipped){tone(660,.15,'triangle',.1);setTimeout(()=>tone(990,.2,'triangle',.1),90)}}budSave();budUI()});

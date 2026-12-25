@@ -257,20 +257,20 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #race .row:last-child{margin:10px -16px -16px;border-radius:0 0 24px 24px}
 
 /* 燈會選單。只調整非戰鬥畫面，保留原本的捲動容器與返回鍵。 */
-:is(#budv,#vilv,#achv,#morev,#setv,#vs,#board,#coopv) :is(button,small,input,b,span,h2,p,div,summary){
+:is(#cultv,#skov,#budv,#vilv,#achv,#morev,#setv,#vs,#board,#coopv) :is(button,small,input,b,span,h2,p,div,summary){
   font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
   line-height:1.45
 }
-:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card{
+:is(#cultv,#skov,#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card{
   background:#fff8ed;box-shadow:0 16px 45px #0b071780,0 0 0 2px #efc482
 }
-:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child{
+:is(#cultv,#skov,#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child{
   color:#ffedbc;background:linear-gradient(105deg,#33204f,#563066,#33204f);
   padding:13px 12px;margin-bottom:14px;border-bottom:3px solid #eab764;font-size:21px
 }
-:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child:before,
-:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child:after{content:"✦";font-size:14px;margin:0 10px;color:#efbf71;vertical-align:middle}
-:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>.row:last-child [data-close]{min-width:58%;min-height:44px}
+:is(#cultv,#skov,#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child:before,
+:is(#cultv,#skov,#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child:after{content:"✦";font-size:14px;margin:0 10px;color:#efbf71;vertical-align:middle}
+:is(#cultv,#skov,#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>.row:last-child [data-close]{min-width:58%;min-height:44px}
 :is(#budlist,#alist,#setlist)>div{border:1px solid #ebd8be;background:#fffdf8;box-shadow:0 2px #efdfca;padding:10px 9px;gap:7px}
 :is(#budlist,#alist,#setlist)>div small{color:#72556a;line-height:1.55}
 :is(#budlist,#alist,#setlist) button{min-height:44px;padding-inline:12px;font-weight:700}
@@ -451,3 +451,41 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #blist>div:nth-child(-n+3) b{font-size:clamp(12px,3.6vw,16px)}
 #blist>div.me{outline-color:#b62843}
 #board #bnote:not(:empty){position:sticky;bottom:58px;background:#422653;color:#fff1c9;padding:8px;border-radius:13px;z-index:1;font-size:13px}
+
+/* 變強 */
+.gtab{position:sticky;top:45px;z-index:1;background:#fff8ed;padding:8px 0;margin:-14px 0 2px}
+.gtab button{flex:1;min-height:44px;padding:0;font-weight:700}
+.gtab button.on{background:#523168;color:#ffedbc}
+.growTop,.growHelp,:is(#culist,#sklist,#budlist) article{font-size:14px;line-height:1.45;text-align:left}
+.growTop{background:#ffedc2;border-radius:14px;padding:10px 12px;color:#56304e}
+.growTop header,.ach article header{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.growTop b,.ach article b{font-size:16px}
+.growTop strong{color:#8a4016}
+.growTop .bar{margin:7px 0 2px}
+.growTop .bar i{background:linear-gradient(90deg,#b75327,#e89525)}
+.growHelp{padding:4px 6px;color:#664b64}
+.growHelp summary{padding:9px 0;font-weight:700;cursor:pointer}
+.growHelp+.ach{margin-top:0}
+.ach article{padding:10px 12px;border-radius:16px;border:1px solid #ead7c1;background:#fffdfa;box-shadow:0 2px #efdfca}
+.ach article.chosen{background:#fff5d9;border-color:#d69730}
+.ach article header section{flex:1}
+.ach article strong,#culist article i{color:#14685f}
+.ach article small,.growTop small{display:block;color:#674d60;font-size:13px;line-height:1.5}
+.ach article>small{margin-top:4px}
+.ach article button{min-height:44px;min-width:64px;font-weight:700}
+.ach article button.cur{background:#156b65}
+.ach article .bar{margin:7px 0 3px}
+.ach article .bar i{background:linear-gradient(90deg,#19796e,#50b497)}
+#culist article button{min-width:80px;border-radius:15px}
+#culist article button:disabled{opacity:1;background:#efe6de;color:#755465}
+#culist article .cue b{font-size:14px}
+#sklist article .tier{background:#745487}
+#sklist article .t-普通{background:#156b65}
+#sklist article .t-強力{background:#4259a3}
+#sklist article .t-傳說{background:#a25019}
+.growSpec{display:grid;grid-template-columns:1fr 1.2fr;gap:6px;margin-top:5px}
+.ach .growSpec button,#budlist article .bGo{background:#f1e6f6;color:#523168;border:1px solid #d6bfdc;border-radius:13px;font-size:12px;padding:5px 2px}
+.ach .growSpec button.cur{background:#523168;color:white}
+.ach .growSpec b{font-size:14px}
+.ach article .growWhere{border-top:1px dashed #d7bda0;padding-top:6px;margin-top:7px}
+#budlist article .bGo{width:100%;font-size:14px;margin:6px 0 0}

@@ -23,7 +23,21 @@ function clearGridEffects(){S.F=[];S.cl=[];S.bolts=[];S.beam=S.zap=S.phx=S.hole=
 /* ---------- game state ---------- */
 const U=k=>S.up[k]||0,Y=k=>S.syn[k]?1:0;
 function skUI(){grUI()}
-function skList(){$('sklist').innerHTML=Object.keys(TIER).map(k=>[k,ACT[k]]).map(([k,v])=>{const o=open(k),L0=LOCK[k],lv=skLv(k),x=SKX[k]||0,base=LVX[lv-1],hi=lv<SKM?LVX[lv]:LVX[lv-1]+1,pct=Math.min(100,(x-base)/(hi-base)*100);
-  return`<div class="${o?'':'lock'}"><span><b>${v.n}</b> <small class="tier t-${TIER[k]}" style="display:inline">${TIER[k]}</small>${o?` <small class="ok" style="display:inline;margin-right:6px">${lvName(k)}</small>`:''}<small>${v.d}${o?'':`<br>解鎖：${L0.t}${L0.prog?`（${L0.prog()}）`:''}`}</small>${o?`<div class="bar"><i style="width:${pct}%"></i></div>${lv>5?`<small>現在：${lvText(k,lv)}</small>`:''}<small>${lv<SKM?`經驗 ${x}/${hi}・下一級：${lvText(k,lv+1)}`:'已經滿級'}</small>${lv>=5?`<div class="spec"><small>專精路線（可隨時切換）</small><button data-sp="${k}:a" class="${SPEC[k]==='a'?'cur':''}">充能：風能量 +20%</button><button data-sp="${k}:b" class="${SPEC[k]==='b'?'cur':''}">爆發：放完 4 秒分數 ×1.5</button></div>`:'<small>Lv5 可以選專精路線</small>'}`:''}</span>${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<small>未解鎖</small>'}</div>`}).join('')}
+function skList(){
+  $('skTop').innerHTML=`<header><b>使用中 · ${ACT[act].n}</b><strong>${lvName(act)}</strong></header>`;
+  $('sklist').innerHTML=Object.keys(TIER).map(k=>{
+    const v=ACT[k],o=open(k),lock=LOCK[k],lv=skLv(k),x=SKX[k]||0,base=LVX[lv-1],hi=LVX[lv];
+    return `<article class="${k===act?'chosen':''}">
+      <header><section><b>${v.n}</b><span class="tier t-${TIER[k]}">${TIER[k]}</span>${o?lvName(k):''}</section>
+      ${o?`<button data-a="${k}" class="${k===act?'cur':''}">${k===act?'使用中':'選用'}</button>`:'<strong>未解鎖</strong>'}</header>
+      <small>${v.d}</small>
+      ${o?`${growBar(lv===SKM?100:(x-base)/(hi-base)*100)}
+      <small><strong>${lv===SKM?'已經滿級':`經驗 ${x} / ${hi}`}</strong>${lv<5?'　Lv5 開放專精':''}</small>
+      ${lv>5?`<small>目前效果 · ${lvText(k,lv)}</small>`:''}
+      ${lv<SKM?`<small>下一級 · ${lvText(k,lv+1)}</small>`:''}
+      ${lv>=5?`<small>專精可切換，再點一次取消</small><section class="growSpec">
+      ${['a','b'].map(t=>`<button data-sp="${k}:${t}" aria-pressed="${SPEC[k]===t}" class="${SPEC[k]===t?'cur':''}">${t==='a'?'<b>充能</b>風能量 +20%':'<b>爆發</b>施放後 4 秒分數 ×1.5'}</button>`).join('')}</section>`:''}`
+      :`<small class="growWhere">解鎖 · ${lock.t}${lock.prog?`（${lock.prog()}）`:''}</small>`}</article>`
+  }).join('')}
 function startMenu(){vBack=0;skUI();$('fuq').style.display='none';if(typeof logBadge==='function')logBadge();if(DM.d!==today())DM=dmLoad();$('goMiss').textContent=`今日任務 ${DM.done.length}/3`;mode='start';endStroke();S=null;$('vsbar').innerHTML='';$('tip').classList.remove('on');['race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv'].forEach(i=>$(i).classList.remove('on'));$('start').classList.add('on');
   homeUI();$('bl').textContent='最高';$('bs').textContent=store.get('vortex_best',0);$('sc').textContent=0;$('tm').textContent=60;$('wv').textContent='第 1 關'}
