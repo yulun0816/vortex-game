@@ -17,7 +17,7 @@ function fling(auto){
     S.F.push({x:l.x,y:l.y,vx:dx*sp*k*(pf?1.15:1),vy:dy*sp*k*(pf?1.15:1),m:Math.min(n,8)+(pf?1+Math.min(S.pf,3):0),pf,nr,c:l.c,cold,pure,life:2.2,rot:0,tr:[],grp,rb:l.rb,fire:S.blaze>0})});
   const firstVolley=S.F.length-n;
   if(S.mirror){S.mirror--;S.castT=4;const add=S.F.slice(-n).filter((f,i)=>i%2===0).map(f=>({...f,rb:0,x:W-f.x,vx:-f.vx,tr:[],grp,pen:(L()>=3?2:1)+Math.floor(PW()/8),m:L()>=5?f.m:Math.max(1,Math.round(f.m/2))}));grp.alive+=add.length;S.F.push(...add);texts.push({x:W/2,y:V.y-V.R-40,s:'鏡像！',l:.9,c:'#d9c2ff'})}
-  if(!auto)routeFire(grp,n,firstVolley);
+  if(!auto){budTwin(grp,firstVolley,n);routeFire(grp,n,firstVolley)}
   S.L=S.L.filter(l=>!C.includes(l));
   noise(.35,cold?600:300,cold?4000:2500,.12+n*.02);buzz(Math.min(60,10+n*5));
   const lab=(cold?'冷風 ':'')+(pure?(C[0].c==='g'?'純金 ':'純紅 '):'');

@@ -204,3 +204,4 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 /* iOS 26 起，主畫面 App 頂端沒有「固定、全寬、實色」的元素時，系統會蓋一層模糊。這條給系統取色用，background-clip:text 讓它不會真的畫出來 */
 .pwatop{position:fixed;top:0;left:0;right:0;height:12px;background-color:#120a28;-webkit-background-clip:text;background-clip:text;pointer-events:none;z-index:9999}
 .bWh{color:var(--ink)!important;opacity:.85}
+.ach button.bGo{min-height:44px;margin:4px 0;padding:0 16px;font-size:14px;background:var(--red);color:#fff}
