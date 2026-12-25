@@ -205,3 +205,120 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .pwatop{position:fixed;top:0;left:0;right:0;height:12px;background-color:#120a28;-webkit-background-clip:text;background-clip:text;pointer-events:none;z-index:9999}
 .bWh{color:var(--ink)!important;opacity:.85}
 .ach button.bGo{min-height:44px;margin:4px 0;padding:0 16px;font-size:14px;background:var(--red);color:#fff}
+
+/* 7.5 首頁、極速、結算 */
+:is(#start,#race,#over),:is(#start,#race,#over) :is(button,small,input,b,span,h1,h2,p,div){font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif}
+#start .hTop{background:linear-gradient(#160c32,#21153e);border:0}
+#start .hTop input,#start .hTop button{background:#21163ec9;border:1px solid #ffe1a150}
+#start .hBtns small{line-height:1.55;overflow:visible;white-space:normal}
+#start .hBtns button{padding-block:4px;font-weight:700}
+#start .hBtns .main{background:linear-gradient(#f04b40,#bc2037);border:2px solid #ffd383;box-shadow:0 4px #731f35,0 6px 12px #170c3599,inset 0 2px #ffffff33;text-shadow:0 2px #9b1d2d}
+#start .main small{color:#fff3bf}
+#start .card2{background:linear-gradient(#fffbef,#ffeacb);border:1px solid #ffce88;box-shadow:0 3px #a35c4b}
+#start .thin{background:linear-gradient(#483169,#30204f);font-size:16px}
+#start .thin small{color:#ebddff}
+#start .dock{background:#160e30b3;border-color:#ffffff20;border-radius:16px}
+#start .dock button{font-size:15px}
+#start .dock button+button{border-left:1px solid #ffffff24;border-radius:0}
+#start #goVil{background:#301941dc;border-color:#ffd991}
+#race>.card,#over>.card{background:linear-gradient(#fff1d5,#fffaf0 140px);border:2px solid #f4cb8a;padding:16px}
+#racePick button{position:relative;text-align:left;padding:9px 24px 9px 62px;background:linear-gradient(110deg,#503677,#291c47);color:#ffe292;border-radius:16px;font-weight:800;line-height:1.4}
+#racePick button:before{content:var(--mark,'✦');position:absolute;left:12px;top:50%;transform:translateY(-50%);width:37px;height:37px;border:1px solid currentColor;border-radius:50%;text-align:center;font:700 23px/37px sans-serif;background:#ffffff12}
+#racePick button:after{content:'›';position:absolute;right:13px;top:50%;transform:translateY(-53%);font-size:24px}
+#racePick [data-race=sniper]{--mark:'◎'}
+#racePick [data-race=shower]{--mark:'✧';background:linear-gradient(110deg,#8e3549,#502038)}
+#racePick [data-race=mix]{--mark:'◈';background:linear-gradient(110deg,#22687e,#382450)}
+#racePick [data-race=blast]{--mark:'✹';background:#873447}
+#racePick [data-race=spark]{--mark:'ϟ'}
+#racePick [data-race=freeze]{--mark:'❄';background:#215473}
+#racePick [data-race=copy]{--mark:'◇'}
+#racePick [data-race=pull]{--mark:'◉'}
+#racePick small{opacity:1;font-size:13px}
+#racePick+p{margin:12px 0;text-align:left;background:#f6ecdf;border-radius:12px;padding:10px 12px;line-height:1.65;font-size:13px;color:#654554}
+#racePick+p b{color:#ad273c}
+#race .row:last-child{box-shadow:none;background:#fffaf0}
+#race .row button,#again,#home{flex:1}
+#over #ot{font-size:20px}
+#over #of{line-height:1.15;color:#c32a39;text-shadow:0 3px #ffd395;font-variant-numeric:tabular-nums}
+#over .stats{background:#33204f;padding:10px 0;border-radius:17px;gap:0}
+#over .stats div{background:transparent;color:#f5eaff;border-radius:0;padding:0;line-height:1.7}
+#over .stats div+div{border-left:1px solid #ffffff38}
+#over .stats b{color:#ffe198;line-height:1.45}
+#over .goals{gap:0}
+#over .goals div{background:none;padding:3px 5px;font-size:13px;color:#64455c}
+#over .goals div:before{content:'✦';color:#b26b28;margin-right:6px}
+#over #windResult:not(:empty){background:#f6e8d9;color:#503451;border:none}
+#over #windResult b{color:#933644}
+#over #windResult small{color:#534679}
+#over #windResult span{color:#126955!important}
+#over .row:last-child button{font-size:14px;padding:6px 10px;background:transparent;border:1px solid #dfc8b3}
+@media(max-height:680px){#start .hBtns{gap:6px}#start .hBtns button{padding-block:2px}#start h1{font-size:34px;margin-top:5px}#start .theme{margin-top:7px}}
+#race>.card>h2,#over>.card>h2{margin:-16px -16px 0;background:#fff1d5;border-radius:24px 24px 0 0}
+#race .row:last-child{margin:10px -16px -16px;border-radius:0 0 24px 24px}
+
+/* 燈會選單。只調整非戰鬥畫面，保留原本的捲動容器與返回鍵。 */
+:is(#budv,#vilv,#achv,#morev,#setv,#vs,#board,#coopv) :is(button,small,input,b,span,h2,p,div,summary){
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
+  line-height:1.45
+}
+:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card{
+  background:#fff8ed;box-shadow:0 16px 45px #0b071780,0 0 0 2px #efc482
+}
+:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child{
+  color:#ffedbc;background:linear-gradient(105deg,#33204f,#563066,#33204f);
+  padding:13px 12px;margin-bottom:14px;border-bottom:3px solid #eab764;font-size:21px
+}
+:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child:before,
+:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>h2:first-child:after{content:"✦";font-size:14px;margin:0 10px;color:#efbf71;vertical-align:middle}
+:is(#budv,#achv,#morev,#setv,#vs,#board,#coopv)>.card>.row:last-child [data-close]{min-width:58%;min-height:44px}
+:is(#budlist,#alist,#setlist)>div{border:1px solid #ebd8be;background:#fffdf8;box-shadow:0 2px #efdfca;padding:10px 9px;gap:7px}
+:is(#budlist,#alist,#setlist)>div small{color:#72556a;line-height:1.55}
+:is(#budlist,#alist,#setlist) button{min-height:44px;padding-inline:12px;font-weight:700}
+:is(#budlist,#alist,#setlist) button.cur{background:#156b65}
+#budlist>div.on,#alist>div:has(.cur){background:#fff2cb;border-color:#dea247}
+#budlist img{background:radial-gradient(ellipse,#ffecc6 26%,#f8d48c66 68%,transparent 70%)}
+#budlist .bar{margin:7px 0 3px;background:#e4d7cd}
+#budlist .bar i{background:linear-gradient(90deg,#19796e,#50b497);border-radius:6px}
+#budlist .t-普通{background:#156b65}#budlist .t-強力{background:#4259a3}#budlist .t-傳說{background:#a25019}
+#alist>div.lock{opacity:1;background:#f6efe6;box-shadow:none}
+#alist>div.lock b{color:#725e70}
+#shelf summary{color:#fff0bf;background:#41275b;padding:12px;border-radius:14px}
+#achN{display:inline-block;background:#fae7c4;color:#833737;border-radius:16px;padding:5px 16px;margin-top:8px}
+#vilv .vTop{background:linear-gradient(105deg,#24183d,#452253);color:#ffe9b1;border-bottom:2px solid #dba351}
+#vilv .vTop b{font-size:20px}
+#vilv #vSay{background:#fff6e2;color:#40213c;border:2px solid #ebbb72;box-shadow:0 3px 8px #30102760;border-radius:20px;padding:6px 14px}
+#vilv .vB svg{filter:drop-shadow(0 4px 4px #35122e99)}
+#vilv .vB>span{background:linear-gradient(#502b60,#29183c);border-color:#ecc47c;box-shadow:0 3px #391b37}
+#vSt button:not(.no){border-color:#ffe2a2;background:#27173dcc;color:#fff2c7}
+#vsIn #goCoop{background:linear-gradient(110deg,#fff0c5,#ffe4bd);border:2px solid #dc994a;padding:10px}
+#vsIn>p:first-of-type{color:#54305d;border-top:1px solid #ead6bd;padding-top:12px;font-size:18px}
+#vsNew,#vsPaste{width:100%}
+#vs .codein input{min-width:0;max-width:100%;background:#fff;border:2px solid #c9b5cd;color:#39234b;border-radius:14px}
+#vsIn .codein input{flex:1;width:0}
+#vsJoin{background:#432957;color:white}
+#vsShow{background:#432957;border-radius:16px;color:#ffe7a3;letter-spacing:.12em;padding:8px}
+#vsList small{font-size:13px}
+#board .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#board .tabs button{min-height:44px;padding:4px;font-size:15px;border-radius:14px}
+#board .tabs button.on{background:#45295b;color:#ffe4a0}
+:is(#blist,#vsList)>div{padding:9px 7px;border:1px solid #ecdac4;background:#fffdf6}
+:is(#blist,#vsList)>div.me{background:#fff1c9;outline:2px solid #cf8e37;outline-offset:-2px}
+#blist>div:nth-child(-n+3) i{background:#ffd468;color:#5e361d;line-height:30px;border-radius:50%;font-size:16px;box-shadow:inset 0 -3px #56364620}
+#blist>div:nth-child(2) i{background:#dae4ef;color:#354765}
+#blist>div:nth-child(3) i{background:#f3bf99;color:#703411}
+#blist b{font-variant-numeric:tabular-nums;color:#9a2b40}
+#morev .modes button{border-radius:15px;font-weight:700;min-height:50px}
+#morev .two button{background:#fffcf5;border:1px solid #e7d2b9;box-shadow:0 2px #ecd9c6}
+#morev #goMiss{background:linear-gradient(120deg,#ffdf90,#ffc57a);color:#5c2935}
+#morev #goSave{background:#432957;color:#fff1c6}
+#morev #goSave small{color:#fff;opacity:1}
+#morev #goFb{grid-column:1/-1}
+#setlist button[data-k]{min-width:52px;background:#ede3da;color:#61475c}
+#setlist button[data-k].cur{background:#156b65;color:#fff}
+@media(max-width:360px){
+  #budlist>div,#alist>div{grid-template-columns:44px minmax(0,1fr) auto;padding:8px 5px;gap:5px}
+  #budlist img,#alist .skp{width:44px;height:44px}
+  :is(#budlist,#alist) button{padding-inline:8px}
+  #budlist>div>small{max-width:3em}
+  #vilv #vSay{font-size:13px}
+}
