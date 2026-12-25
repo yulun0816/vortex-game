@@ -1,7 +1,7 @@
 /* ---------- 雲端存檔（只有 GitHub 版） ----------
    進度先存手機，每局結束後再傳一份到試算表的 saves 工作表。一個存檔代碼一列。
    rev 版本、ep 管理者重置／還原的次數、ra 重置時間、dirty 有還沒上傳的進度 */
-const CKEY='vortex_cloud',CSKIP=[CKEY,'vortex_set','vortex_seenver',QKEY,TKEY,WKEY,AKEY]/* 待送成績和摘要只屬於這台裝置 */;
+const CKEY='vortex_cloud',CSKIP=[CKEY,'vortex_set','vortex_seenver',QKEY,TKEY,WKEY,AKEY,'vortex_here']/* 待送成績和摘要只屬於這台裝置 */;
 let CLD=store.get(CKEY,null),cldOff='',cldBusy=0,cldLast=0,cldFail=0,cldWait=null,cldAsk=null,cldTxt='';
 const cldRand=n=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',u=new Uint8Array(n);crypto.getRandomValues(u);return[...u].map(x=>A[x%32]).join('')};
 const cldFmt=s=>{s=String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');return/^[A-HJ-NP-Z2-9]{12}$/.test(s)?`風-${s.slice(0,4)}-${s.slice(4,8)}-${s.slice(8)}`:''};

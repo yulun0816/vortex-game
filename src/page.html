@@ -105,6 +105,11 @@
     <div class="vPick" id="vPick" style="display:none"></div>
   </div>
 
+  <div class="ov" id="invv"><div class="card">
+    <h2 id="invT"></h2>
+    <div id="invB"></div>
+  </div></div>
+
   <div class="ov" id="coopv"><div class="card">
     <h2>合力打王</h2>
     <div id="cob"></div>
@@ -314,7 +319,8 @@
       <p style="margin-top:14px"><b>比分數</b></p>
       <p>同一個房間的人一起開局，同一張圖、同一套卡，60 秒比分數。</p>
       <div class="row"><button class="pri" id="vsNew">建立新房間</button></div>
-      <div class="codein"><input id="vsCode" inputmode="numeric" maxlength="4" placeholder="代碼" aria-label="房間代碼"><button class="sec" id="vsJoin">加入</button></div>
+      <div class="codein"><input id="vsCode" inputmode="numeric" maxlength="6" placeholder="代碼" aria-label="房間代碼"><button class="sec" id="vsJoin">加入</button></div>
+      <div class="row"><button class="sec" id="vsPaste">貼上邀請</button></div>
     </div>
     <div id="vsRoom" style="display:none">
       <p>把代碼傳給朋友，叫他打開這個頁面輸入：</p>
@@ -323,6 +329,7 @@
       <div class="row"><button class="pri" id="vsShare">分享邀請連結</button></div>
       <div class="codein"><input id="vsNick" maxlength="16" placeholder="你的暱稱" aria-label="暱稱" style="width:12em;letter-spacing:0;font-size:16px"></div>
       <div class="row"><button class="pri" id="vsGo">大家到齊，開始！</button><button class="sec" id="vsLeave">離開房間</button></div>
+      <div class="row"><button class="sec" id="vsApp" style="display:none">看不到紀錄？改用主畫面的 App</button></div>
     </div>
     <p id="vsNote"></p>
     <div class="row"><button class="sec" data-close>返回</button></div>

@@ -5,7 +5,7 @@ async function vsJoin(code){
   $('vsNote').textContent='';
   if(!API_URL){$('vsNote').textContent='對戰需要先接上 Apps Script（見 README）。';return}
   await vsLeave();VS={code,players:[],go:0,myGo:0,off:0,mine:{st:'lobby',sc:0,w:0},t:0,poll:0};
-  $('vsIn').style.display='none';$('vsRoom').style.display='';$('vsShow').textContent=code;$('vsNick').value=NAME;try{history.replaceState(null,'','#vs-'+code)}catch(e){}vsRender();vsPoll();
+  $('vsIn').style.display='none';$('vsRoom').style.display='';$('vsShow').textContent=code;$('vsNick').value=NAME;$('vsApp').style.display=invAsk()?'':'none';try{history.replaceState(null,'','#vs-'+code)}catch(e){}vsRender();vsPoll();
 }
 async function vsPoll(){
   if(!VS)return;const me=VS,t0=performance.now(),n=me.sn=(me.sn||0)+1,fast=mode==='watch'||(vwOn()&&(mode==='play'||mode==='pick'));
@@ -23,7 +23,7 @@ const ST={lobby:'等待中',play:'對戰中',done:'完成'};
 const pn=p=>p.me?'你':(p.n||'匿名');
 function vsRender(){if(!VS)return;$('vsList').innerHTML=VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span><b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>'}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
-function vsSchedule(){vwStop();clearTimeout(VS.t);clearInterval(VS.ci);VS.keep={};VS.sh={};VS.mine={st:'lobby',sc:0,w:0};['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv'].forEach(i=>$(i).classList.remove('on'));mode='count';
+function vsSchedule(){vwStop();clearTimeout(VS.t);clearInterval(VS.ci);VS.keep={};VS.sh={};VS.mine={st:'lobby',sc:0,w:0};['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','invv'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
   VS.t=setTimeout(()=>{clearInterval(VS.ci);cd.textContent='颳！';setTimeout(()=>cd.classList.remove('on'),500);begin('vs')},Math.max(0,VS.go-sNow()))}
 /* 一場裡每個人的分數只會往上，也不會消失：舊版手機挑卡時會誤報 0 分，斷線時會整個人不見，都用上一次的。

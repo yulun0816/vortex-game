@@ -22,7 +22,7 @@ $('dlgSkip').addEventListener('click',e=>{e.stopPropagation();dlgEnd()});
 $('alist').addEventListener('click',e=>{const b=e.target.closest('button[data-sk]');if(!b)return;skin=b.dataset.sk;store.set('vortex_skin',skin);achRender()});
 $('goVs').addEventListener('click',()=>{show('vs');if(VS){$('vsIn').style.display='none';$('vsRoom').style.display='';vsRender()}});
 $('vsNew').addEventListener('click',()=>vsJoin(String(1000+Math.floor(Math.random()*9000))));
-$('vsJoin').addEventListener('click',()=>{const c=$('vsCode').value.replace(/\D/g,'');if(c.length!==4){$('vsNote').textContent='代碼是 4 位數字';return}vsJoin(c)});
+$('vsJoin').addEventListener('click',()=>{const c=$('vsCode').value.replace(/\D/g,'');if(c.length===6)return coOpen(c);if(c.length!==4){$('vsNote').textContent='代碼是 4 位數字（合力打王是 6 位）';return}vsJoin(c)});
 $('vsLeave').addEventListener('click',vsLeave);
 $('vsShare').addEventListener('click',async()=>{if(!VS)return;const url=location.origin+location.pathname+'#vs-'+VS.code,txt=`來跟我比「畫圈颳颱風」！房間代碼 ${VS.code}，點連結直接進房：`;
   try{if(navigator.share){await navigator.share({title:'畫圈颳颱風 好友對戰',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}

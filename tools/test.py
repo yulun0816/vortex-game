@@ -6,7 +6,7 @@
 記錄在 /tmp/vortex-log/名稱.log。測試失敗會自動單獨重跑一次；重跑才過的標「不穩」，要去看是不是真的有問題。"""
 import concurrent.futures as cf, pathlib, re, subprocess, sys, time
 ROOT = pathlib.Path(__file__).resolve().parent.parent; LOG = pathlib.Path('/tmp/vortex-log')
-NET = {'vs', 'coop', 'world', 'cloud', 'sprint_sync'}  # 都用 8123 埠的假後端，不能同時跑
+NET = {'vs', 'invite', 'coop', 'world', 'cloud', 'sprint_sync'}  # 都用 8123 埠的假後端，不能同時跑
 HAND = [['adventure', 'coach'], ['vs', 'gesture']]  # 模擬手指畫圈，電腦太忙會畫不準：最後才跑，一次只跑兩支
 SLOW = ['story', 'botgod', 'skill', 'adventure', 'bot', 'gesture', 'home', 'coach']  # 久的先開始，整體比較快
 ALL = SLOW + ['daily', 'newbie', 'buddy', 'village', 'sprint', 'sprint_edge'] + sorted(NET)
@@ -21,7 +21,7 @@ MAP = {
     'js/44-gesture': 'gesture coach adventure vs bot', 'js/46-wind': FAST + ' gesture coach vs bot botgod', 'js/48-skills': 'skill gesture bot botgod sprint_edge',
     'js/54-pick-end': 'home newbie vs sprint_edge gesture daily bot botgod', 'js/60-draw': 'home gesture story adventure bot', 'js/62-boss': 'gesture story world adventure bot',
     'js/64-draw-game': 'gesture skill vs home adventure bot botgod', 'js/70-menu': 'home coach newbie', 'js/72-changelog': 'home', 'js/74-collect': 'skill village home cloud',
-    'js/80-story-data': 'story', 'js/82-story': 'story home', 'js/84-faces': 'home', 'js/86-dialog': 'story home', 'js/90-pause-card': 'home gesture adventure story', 'js/95-cloud': 'cloud home',
+    'js/80-story-data': 'story', 'js/82-story': 'story home', 'js/84-faces': 'home', 'js/86-dialog': 'story home', 'js/88-invite': 'invite vs coop', 'js/90-pause-card': 'home gesture adventure story', 'js/95-cloud': 'cloud home',
     'css/base.css': 'home gesture', 'css/app.css': 'home village adventure coop vs', 'page.html': 'home village newbie coop vs',
 }
 
