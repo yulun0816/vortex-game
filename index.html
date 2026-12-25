@@ -1064,7 +1064,7 @@ async function loadBoard(kind){
 }
 
 /* ---------- battle (polling the Apps Script room every second) ---------- */
-let VS=null;
+let VS=null;const VSGAP=700,VSFLY=2; // 觀戰時多久送一次、最多幾份同時在路上；後端所有房間共用一把鎖，不要再調快
 const sNow=()=>Date.now()+(VS?VS.off:0);
 async function vsJoin(code){
   $('vsNote').textContent='';
@@ -1073,12 +1073,14 @@ async function vsJoin(code){
   $('vsIn').style.display='none';$('vsRoom').style.display='';$('vsShow').textContent=code;$('vsNick').value=NAME;try{history.replaceState(null,'','#vs-'+code)}catch(e){}vsRender();vsPoll();
 }
 async function vsPoll(){
-  if(!VS)return;const me=VS,t0=performance.now();
+  if(!VS)return;const me=VS,t0=performance.now(),n=me.sn=(me.sn||0)+1,fast=mode==='watch'||(vwOn()&&(mode==='play'||mode==='pick'));
+  /* 觀戰時不等上一份回來就送下一份（最多兩份同時在路上），畫面才不會晚太多。比較舊的回覆晚到就不理它 */
+  clearTimeout(me.poll);me.next=0;me.t0=t0;me.fly=(me.fly||0)+1;if(fast&&me.fly<VSFLY){me.next=1;me.poll=setTimeout(vsPoll,VSGAP)}
   try{const st=S&&S.vs&&(mode==='play'||mode==='pick')?{st:'play',sc:S.score,w:S.wave}:me.mine;
     const r=await api({a:'room',code:me.code,id:PID,name:NAME||'匿名',...st,go:me.myGo,v:vwPack()});
-    if(VS!==me)return;if(r.now)me.off=r.now-Date.now();me.wv=r.wv?1:0;me.players=vsKeep(me,Array.isArray(r.players)?r.players:[]);
+    if(VS!==me)return;if(n<(me.rn||0))throw 0;me.rn=n;if(r.now)me.off=r.now-Date.now();me.wv=r.wv?1:0;me.players=vsKeep(me,Array.isArray(r.players)?r.players:[]);
     vwIn();vsWatch();vsRender();vsBar();if(mode==='over'&&S&&S.vs)vsResult()}catch(e){}
-  if(VS===me)me.poll=setTimeout(vsPoll,mode==='watch'||(vwOn()&&mode==='play')?Math.max(250,1000-(performance.now()-t0)):1000); // 觀戰中少等一點
+  me.fly--;if(VS===me&&!me.next){me.next=1;me.poll=setTimeout(vsPoll,fast?Math.max(100,VSGAP-(performance.now()-me.t0)):1000)}
 }
 async function vsLeave(){if(!VS)return;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}const me=VS;VS=null;clearTimeout(me.poll);clearTimeout(me.t);clearInterval(me.ci);try{await api({a:'room',code:me.code,id:PID,leave:1})}catch(e){}
   $('vsIn').style.display='';$('vsRoom').style.display='none';$('vsbar').innerHTML=''}
@@ -1111,11 +1113,11 @@ function vsResult(){if(!VS)return;let ps=VS.players.map(p=>({p,s:p.me?S.score:nu
 /* ---------- 觀戰（7.1）：先打完的人看朋友打 ----------
    有人打完了，還在打的手機才多送一份畫面資料 v：燈籠、手指位置、甩出的天燈。平常不送。
    7.1.2：天燈和燈籠送的是「移動路線」（vwTrack），不是只有當下的位置，才不會停住再瞬移。每份都帶最近 5.5 秒，中間漏掉一兩份也接得起來。
-   播放時鐘（vwTick 開頭）：先存幾秒再播，晚多久看連線慢多少（VWD～VWX），速度最多差 6%，不要改回跟著每份資料加速減速。
+   播放時鐘（vwTick 開頭）：先存幾秒再播，晚多久看連線慢多少（VWD～VWX），速度最多快 10%、慢 8%，不要改回跟著每份資料加速減速。7.4.1 縮短延遲：兩邊都不等上一份回來就送下一份（vsPoll）。
    朋友還是舊版（沒有路線）時，用原本的方式播。
    播放時 S 換成一份乾淨的副本（vwOpen），用遊戲原本的畫法畫，回結算時換回來。收到的東西只拿來當數字用。 */
 const VWK=['n','ice','boom','elite','bad','badgone'],VWT=['trace','lights','throws'];
-let VW=null;const VWD=2500,VWX=9000,VWH=5500; // 播放至少、最多晚多久；每份帶最近多久的動作（毫秒）
+let VW=null;const VWD=1200,VWX=9000,VWH=5500; // 播放至少、最多晚多久；每份帶最近多久的動作（毫秒）
 /* 位置壓成 3 個字：天燈每 0.2 秒、燈籠每 0.4 秒記一次，才不用等下一份資料才知道往哪裡飄 */
 const V64='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 const vEnc=(x,y)=>{const n=Math.max(0,Math.min(200,Math.round(x/2)))*700+Math.max(0,Math.min(699,Math.round(y/2)+50));return V64[n>>12]+V64[n>>6&63]+V64[n&63]};
@@ -1163,8 +1165,8 @@ const vwSay=s=>{const e=$('vwBar').firstChild;if(e.textContent!==s)e.textContent
 function vwTick(dt){const w=VW;if(!w)return;const p=w.p,over=!p||p.off||p.st==='done',now=performance.now(),nm=p?pn(p):'朋友';
   if(!VS||(over&&(!w.ps.length||w.ph>=w.ps[w.ps.length-1].m-60||now-w.at>12000)))return vwClose();
   if(!w.ps.length){vwSay(now-w.at>9000?`${nm}的遊戲還不能觀戰`:'正在連到朋友的畫面…');return}
-  const end=w.ps[w.ps.length-1],old=w.ph;w.D=w.nd.length<3?4500:Math.max(VWD,Math.min(VWX,Math.max(...w.nd)-w.base+300));const goal=now-w.base-w.D;
-  if(old==null)w.ph=end.m-4500;else if(Math.abs(goal-old)>8000)w.ph=Math.min(end.m,goal);else{const left=end.m-old;w.ph=Math.min(end.m,old+dt*1000*Math.min(1+Math.max(-.06,Math.min(.06,(goal-old)/6000)),over?1:Math.max(.15,left/700)))}
+  const end=w.ps[w.ps.length-1],old=w.ph;w.D=w.nd.length<3?2500:Math.max(VWD,Math.min(VWX,w.nd.slice().sort((a,b)=>b-a)[w.nd.length>5?1:0]-w.base+250))/* 只卡一次的不算，不然會一直晚下去 */;const goal=now-w.base-w.D;
+  if(old==null)w.ph=end.m-2600;else if(Math.abs(goal-old)>8000)w.ph=Math.min(end.m,goal);else{const left=end.m-old;w.ph=Math.min(end.m,old+dt*1000*Math.min(1+Math.max(-.08,Math.min(.1,(goal-old)/4000)),over?1:Math.max(.15,left/400)))}
   const ph=w.ph,A=w.ps.filter(o=>o.m<=ph).pop()||w.ps[0],k=H/Math.max(300,Math.min(1200,A.h));
   const gs=[...new Set(w.ps.map(o=>o.g))].sort((a,b)=>a-b),g=gs.filter(x=>x<=ph).pop()??gs[0],same=w.ps.filter(o=>o.g===g),N=same[same.length-1],a=same.filter(o=>o.m<=ph).pop()||same[0],b=same.find(o=>o.m>ph)||a,u=b.m>a.m?Math.max(0,Math.min(1,(ph-a.m)/(b.m-a.m))):0;
   const fresh=w.g!==g;if(fresh){w.g=g;S.tg=N.T.map(x=>x[0]===9?{k:'boss',bt:(BOSS[x[7]]||BOSS[0]).id,seg:x[8],side:x[10]||0,lit:0,glow:0}:{k:VWK[x[0]]||'n',lit:0,glow:0});for(const t of S.tg)if(t.k==='boss')preBoss(t.bt)}
@@ -3005,6 +3007,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.4.1',d:'12/25',t:'觀戰更即時',i:['看朋友打的時候，畫面晚的秒數少了大約一半，網路越順越即時','你和朋友都要更新到這一版才有效，重新打開遊戲就會更新']},
  {v:'7.4.0',d:'12/25',t:'夥伴每個模式都能幫忙',i:['故事、每日挑戰、極速、好友對戰、世界王、合力打王、冒險，帶著的夥伴現在都會幫忙','世界王、合力打王和冒險的王：夥伴每隔 12～14 秒會衝上去幫你打一下，階級越高越快','極速、冒險和故事裡，夥伴的本事用不上的時候，會改成幫你點亮一盞燈籠','護送小天燈的關卡，帶任何一隻夥伴都會幫忙吹散雷雲','小元寶在故事過關時，也會多帶回一點福氣']},
  {v:'7.3.3',d:'12/25',t:'故事地圖全部重排',i:['十章的地圖都重新排過，關卡沿著路左右散開，關名和星星不會再疊在一起','每一章第 1 關的關名，以前會被切掉，現在看得到']},
  {v:'7.3.2',d:'12/25',t:'夥伴新圖、陽明山地圖重排',i:['小冰后、小走馬燈、小元寶換上新圖，十隻夥伴都有自己的造型了','故事第 7 章陽明山的地圖，關卡重新沿著山路排開，關名和星星不會再疊在一起']},

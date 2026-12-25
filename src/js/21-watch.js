@@ -1,11 +1,11 @@
 /* ---------- 觀戰（7.1）：先打完的人看朋友打 ----------
    有人打完了，還在打的手機才多送一份畫面資料 v：燈籠、手指位置、甩出的天燈。平常不送。
    7.1.2：天燈和燈籠送的是「移動路線」（vwTrack），不是只有當下的位置，才不會停住再瞬移。每份都帶最近 5.5 秒，中間漏掉一兩份也接得起來。
-   播放時鐘（vwTick 開頭）：先存幾秒再播，晚多久看連線慢多少（VWD～VWX），速度最多差 6%，不要改回跟著每份資料加速減速。
+   播放時鐘（vwTick 開頭）：先存幾秒再播，晚多久看連線慢多少（VWD～VWX），速度最多快 10%、慢 8%，不要改回跟著每份資料加速減速。7.4.1 縮短延遲：兩邊都不等上一份回來就送下一份（vsPoll）。
    朋友還是舊版（沒有路線）時，用原本的方式播。
    播放時 S 換成一份乾淨的副本（vwOpen），用遊戲原本的畫法畫，回結算時換回來。收到的東西只拿來當數字用。 */
 const VWK=['n','ice','boom','elite','bad','badgone'],VWT=['trace','lights','throws'];
-let VW=null;const VWD=2500,VWX=9000,VWH=5500; // 播放至少、最多晚多久；每份帶最近多久的動作（毫秒）
+let VW=null;const VWD=1200,VWX=9000,VWH=5500; // 播放至少、最多晚多久；每份帶最近多久的動作（毫秒）
 /* 位置壓成 3 個字：天燈每 0.2 秒、燈籠每 0.4 秒記一次，才不用等下一份資料才知道往哪裡飄 */
 const V64='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_';
 const vEnc=(x,y)=>{const n=Math.max(0,Math.min(200,Math.round(x/2)))*700+Math.max(0,Math.min(699,Math.round(y/2)+50));return V64[n>>12]+V64[n>>6&63]+V64[n&63]};
@@ -53,8 +53,8 @@ const vwSay=s=>{const e=$('vwBar').firstChild;if(e.textContent!==s)e.textContent
 function vwTick(dt){const w=VW;if(!w)return;const p=w.p,over=!p||p.off||p.st==='done',now=performance.now(),nm=p?pn(p):'朋友';
   if(!VS||(over&&(!w.ps.length||w.ph>=w.ps[w.ps.length-1].m-60||now-w.at>12000)))return vwClose();
   if(!w.ps.length){vwSay(now-w.at>9000?`${nm}的遊戲還不能觀戰`:'正在連到朋友的畫面…');return}
-  const end=w.ps[w.ps.length-1],old=w.ph;w.D=w.nd.length<3?4500:Math.max(VWD,Math.min(VWX,Math.max(...w.nd)-w.base+300));const goal=now-w.base-w.D;
-  if(old==null)w.ph=end.m-4500;else if(Math.abs(goal-old)>8000)w.ph=Math.min(end.m,goal);else{const left=end.m-old;w.ph=Math.min(end.m,old+dt*1000*Math.min(1+Math.max(-.06,Math.min(.06,(goal-old)/6000)),over?1:Math.max(.15,left/700)))}
+  const end=w.ps[w.ps.length-1],old=w.ph;w.D=w.nd.length<3?2500:Math.max(VWD,Math.min(VWX,w.nd.slice().sort((a,b)=>b-a)[w.nd.length>5?1:0]-w.base+250))/* 只卡一次的不算，不然會一直晚下去 */;const goal=now-w.base-w.D;
+  if(old==null)w.ph=end.m-2600;else if(Math.abs(goal-old)>8000)w.ph=Math.min(end.m,goal);else{const left=end.m-old;w.ph=Math.min(end.m,old+dt*1000*Math.min(1+Math.max(-.08,Math.min(.1,(goal-old)/4000)),over?1:Math.max(.15,left/400)))}
   const ph=w.ph,A=w.ps.filter(o=>o.m<=ph).pop()||w.ps[0],k=H/Math.max(300,Math.min(1200,A.h));
   const gs=[...new Set(w.ps.map(o=>o.g))].sort((a,b)=>a-b),g=gs.filter(x=>x<=ph).pop()??gs[0],same=w.ps.filter(o=>o.g===g),N=same[same.length-1],a=same.filter(o=>o.m<=ph).pop()||same[0],b=same.find(o=>o.m>ph)||a,u=b.m>a.m?Math.max(0,Math.min(1,(ph-a.m)/(b.m-a.m))):0;
   const fresh=w.g!==g;if(fresh){w.g=g;S.tg=N.T.map(x=>x[0]===9?{k:'boss',bt:(BOSS[x[7]]||BOSS[0]).id,seg:x[8],side:x[10]||0,lit:0,glow:0}:{k:VWK[x[0]]||'n',lit:0,glow:0});for(const t of S.tg)if(t.k==='boss')preBoss(t.bt)}
