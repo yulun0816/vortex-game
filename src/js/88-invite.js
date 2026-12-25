@@ -9,7 +9,7 @@ function invFind(s){s=String(s||'').slice(0,2000);const m=/#(vs-\d{4}|co-\d{6}|r
 function invGo(h){if(!h)return false;try{history.replaceState(null,'',location.pathname+location.search+h)}catch(e){location.hash=h}autoVs();inviteRace();autoCo();return true}
 function invPaint(app){const c=/^#(?:vs|co)-(\d+)$/.exec(INVH),t=/^#race/.test(INVH)?'朋友向你下戰帖！':/^#co/.test(INVH)?'朋友找你合力打王！':'朋友找你對戰！',btn=(k,s,x)=>`<button class="${x}" data-iv="${k}">${s}</button>`;
   $('invT').textContent=app?'回 App 進房間':t;
-  $('invB').innerHTML=app?`${c?`<p>房間代碼</p><div class="code">${c[1]}</div>`:''}<div class="row">${btn('copy','① 複製邀請','pri')}</div><p style="text-align:left;line-height:1.9">② 回手機主畫面，打開「畫圈颳颱風」<br>③ 按「好友對戰」→「<b>貼上邀請</b>」${c?`<br><small>貼不上的話，直接輸入代碼 ${c[1]}</small>`:''}</p><div class="row">${btn('here','還是在這裡玩','sec')}</div>`
+  $('invB').innerHTML=app?`${c?`<p>房間代碼</p><div class="code">${c[1]}</div>`:''}<div class="row">${btn('copy','① 複製邀請','pri')}</div><p style="text-align:left;line-height:1.9">② 回手機主畫面，打開「風燈島」<br>③ 按「好友對戰」→「<b>貼上邀請</b>」${c?`<br><small>貼不上的話，直接輸入代碼 ${c[1]}</small>`:''}</p><div class="row">${btn('here','還是在這裡玩','sec')}</div>`
     :`<p>你平常是從<b>手機主畫面的圖示</b>開這個遊戲嗎？</p><p><small>這裡是網頁，和主畫面的 App 分開存進度，所以看不到你的紀錄和夥伴。</small></p><div class="row">${btn('app','對，我用主畫面的 App','pri')}</div><div class="row">${btn('here','不是，直接在這裡玩','sec')}</div>`}
 $('invB').addEventListener('click',async e=>{const b=e.target.closest('[data-iv]');if(!b)return;const k=b.dataset.iv;
   if(k==='app')return invPaint(1);

@@ -3,19 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>畫圈颳颱風</title>
+<title>風燈島 WINDORA</title>
 <meta name="description" content="手指畫圈颳起龍捲風，把天燈甩上去點亮燈籠。60 秒，你能拿幾分？">
 <meta property="og:type" content="website">
-<meta property="og:title" content="畫圈颳颱風｜60 秒，你能拿幾分？">
+<meta property="og:title" content="風燈島 WINDORA｜60 秒，你能拿幾分？">
 <meta property="og:description" content="手指畫圈颳起龍捲風，把天燈甩上去點亮燈籠。每日挑戰、好友對戰、排行榜。">
-<meta property="og:image" content="https://yulun0816.github.io/vortex-game/og.png">
+<meta property="og:image" content="https://yulun0816.github.io/vortex-game/og-windora.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="風燈島 WINDORA，小風和天燈仔乘著旋風飛過平溪燈會。">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://yulun0816.github.io/vortex-game/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yulun0816.github.io/vortex-game/og-windora.jpg">
+<meta name="twitter:image:alt" content="風燈島 WINDORA，小風和天燈仔乘著旋風飛過平溪燈會。">
 <meta name="theme-color" content="#120a28">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="颳颱風">
+<meta name="apple-mobile-web-app-title" content="風燈島">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -537,6 +541,12 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .ach .growSpec b{font-size:14px}
 .ach article .growWhere{border-top:1px dashed #d7bda0;padding-top:6px;margin-top:7px}
 #budlist article .bGo{width:100%;font-size:14px;margin:6px 0 0}
+
+/* 風燈島標題 */
+#start h1{letter-spacing:.07em;padding-left:.07em}
+#start h1 span{display:block;font:bold 14px/1.2 system-ui,sans-serif;letter-spacing:.22em;color:#ffcd74;text-shadow:0 2px 2px #400e32;margin-top:7px}
+#start h1 span::before,#start h1 span::after{content:"✦";font-size:11px;margin:0 6px}
+@media(max-height:680px){#start h1 span{font-size:11px;margin-top:4px}#start .theme{margin-top:5px}}
 </style>
 <div class="pwatop" aria-hidden="true"></div>
 <div class="stage">
@@ -552,7 +562,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 
   <div class="ov home on" id="start">
     <div class="hTop"><input id="nick" maxlength="16" placeholder="取個暱稱（可略過）" aria-label="暱稱"><button id="hSnd" aria-label="聲音"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="hSet" aria-label="設定"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
-    <h1>畫圈颳颱風</h1>
+    <h1>風燈島 <span>WINDORA</span></h1>
     <span class="theme" id="themeTag"></span>
     <div class="hero">
       <p id="windSay" role="status"></p>
@@ -2132,7 +2142,7 @@ $('cob').addEventListener('click',async e=>{const b=e.target.closest('[data-co]'
   if(!CO)return;
   if(k==='ready'){CO.rd=CO.rd?0:1;coPaint();clearTimeout(CO.t);return coPoll()}
   const url=location.origin+location.pathname+'#co-'+CO.code,txt=`來跟我一起打燈籠王！房間代碼 ${CO.code}，點連結直接進房：`;
-  try{if(navigator.share){await navigator.share({title:'畫圈颳颱風 合力打王',text:txt,url});return}}catch(x){if(x&&x.name==='AbortError')return}
+  try{if(navigator.share){await navigator.share({title:'風燈島 合力打王',text:txt,url});return}}catch(x){if(x&&x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt+'\n'+url);toast('邀請連結已複製，貼給朋友就能直接進房')}catch(x){toast('房間代碼：'+CO.code)}});
 $('coX').addEventListener('click',()=>{const c=CO;coStop();c?coOpen():startMenu()});$('goCoop').addEventListener('click',()=>coOpen());
 function autoCo(){const m=location.hash.match(/^#co-(\d{6})$/);if(m&&(!CO||CO.code!==m[1])&&(mode==='start'||mode==='over'))coOpen(m[1])}
@@ -3451,6 +3461,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.7.0',d:'12/26',t:'歡迎來到風燈島！',i:['小風的家有了新名字「風燈島 WINDORA」。用原本的網址就能繼續玩，進度和夥伴都還在。','分享遊戲連結時，小風和天燈仔會一起飛過平溪燈會。']},
  {v:'7.6.2',d:'12/26',t:'小風的修行手冊',i:['修行顯示下一個境界和升級還差多少福氣','技能可對照兩種專精，滿級經驗條會填滿','夥伴分開列出成長進度和出沒地點，帶誰出門一眼就知道']},
  {v:'7.6.1',d:'12/26',t:'平溪燈會開張',i:['村莊換上山城夜景、雲朵小屋、燈籠小屋和廟口舞台。點建築進入收藏和夥伴','挑能力時能看到組合配方、已用格數和等待中的組合。湊齊後有空格才啟動，傳說優先','設定分區，從設定也能到練習場調手勢。更新紀錄可展開舊版本，回饋可以選類別']},
  {v:'7.5.0',d:'12/26',t:'燈會換新裝',i:['首頁按鈕和說明更好讀，極速流派加上不同的圖案，結算時更容易找到這局的表現','夥伴和收藏會標出目前使用的款式，排行榜前三名有金銀銅標記','村莊、好友對戰、更多和設定也換了新配色']},
@@ -3906,8 +3917,8 @@ $('goVs').addEventListener('click',()=>{show('vs');if(VS){$('vsIn').style.displa
 $('vsNew').addEventListener('click',()=>vsJoin(String(1000+Math.floor(Math.random()*9000))));
 $('vsJoin').addEventListener('click',()=>{const c=$('vsCode').value.replace(/\D/g,'');if(c.length===6)return coOpen(c);if(c.length!==4){$('vsNote').textContent='代碼是 4 位數字（合力打王是 6 位）';return}vsJoin(c)});
 $('vsLeave').addEventListener('click',vsLeave);
-$('vsShare').addEventListener('click',async()=>{if(!VS)return;const url=location.origin+location.pathname+'#vs-'+VS.code,txt=`來跟我比「畫圈颳颱風」！房間代碼 ${VS.code}，點連結直接進房：`;
-  try{if(navigator.share){await navigator.share({title:'畫圈颳颱風 好友對戰',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+$('vsShare').addEventListener('click',async()=>{if(!VS)return;const url=location.origin+location.pathname+'#vs-'+VS.code,txt=`來跟我比「風燈島」！房間代碼 ${VS.code}，點連結直接進房：`;
+  try{if(navigator.share){await navigator.share({title:'風燈島 好友對戰',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt+'\n'+url);toast('邀請連結已複製，貼給朋友就能直接進房')}catch(e){toast('房間代碼：'+VS.code)}});
 function autoVs(){const m=location.hash.match(/^#vs-(\d{4})$/);if(!m)return;show('vs');let n=0;
   const go=()=>{const ok=(typeof API_URL!=='undefined'&&API_URL)||(typeof ROOM!=='undefined'&&ROOM);if(ok||n++>20)vsJoin(m[1]);else setTimeout(go,400)};go()}
@@ -3926,7 +3937,7 @@ function invFind(s){s=String(s||'').slice(0,2000);const m=/#(vs-\d{4}|co-\d{6}|r
 function invGo(h){if(!h)return false;try{history.replaceState(null,'',location.pathname+location.search+h)}catch(e){location.hash=h}autoVs();inviteRace();autoCo();return true}
 function invPaint(app){const c=/^#(?:vs|co)-(\d+)$/.exec(INVH),t=/^#race/.test(INVH)?'朋友向你下戰帖！':/^#co/.test(INVH)?'朋友找你合力打王！':'朋友找你對戰！',btn=(k,s,x)=>`<button class="${x}" data-iv="${k}">${s}</button>`;
   $('invT').textContent=app?'回 App 進房間':t;
-  $('invB').innerHTML=app?`${c?`<p>房間代碼</p><div class="code">${c[1]}</div>`:''}<div class="row">${btn('copy','① 複製邀請','pri')}</div><p style="text-align:left;line-height:1.9">② 回手機主畫面，打開「畫圈颳颱風」<br>③ 按「好友對戰」→「<b>貼上邀請</b>」${c?`<br><small>貼不上的話，直接輸入代碼 ${c[1]}</small>`:''}</p><div class="row">${btn('here','還是在這裡玩','sec')}</div>`
+  $('invB').innerHTML=app?`${c?`<p>房間代碼</p><div class="code">${c[1]}</div>`:''}<div class="row">${btn('copy','① 複製邀請','pri')}</div><p style="text-align:left;line-height:1.9">② 回手機主畫面，打開「風燈島」<br>③ 按「好友對戰」→「<b>貼上邀請</b>」${c?`<br><small>貼不上的話，直接輸入代碼 ${c[1]}</small>`:''}</p><div class="row">${btn('here','還是在這裡玩','sec')}</div>`
     :`<p>你平常是從<b>手機主畫面的圖示</b>開這個遊戲嗎？</p><p><small>這裡是網頁，和主畫面的 App 分開存進度，所以看不到你的紀錄和夥伴。</small></p><div class="row">${btn('app','對，我用主畫面的 App','pri')}</div><div class="row">${btn('here','不是，直接在這裡玩','sec')}</div>`}
 $('invB').addEventListener('click',async e=>{const b=e.target.closest('[data-iv]');if(!b)return;const k=b.dataset.iv;
   if(k==='app')return invPaint(1);
@@ -3963,7 +3974,7 @@ function makeCard(){
   x.fillStyle='#fff';for(let i=0;i<70;i++){x.globalAlpha=.25+.5*((i*37)%10)/10;x.fillRect((i*157)%W2,(i*91)%700,3,3)}x.globalAlpha=1;
   x.fillStyle='rgba(50,20,60,.6)';x.beginPath();x.moveTo(0,H2);for(let X=0;X<=W2;X+=30)x.lineTo(X,1190-Math.sin(X/170)*50-Math.sin(X/60)*14);x.lineTo(W2,H2);x.fill();
   const F='"Noto Sans TC","Noto Sans CJK TC",sans-serif';x.textAlign='center';
-  x.fillStyle='#fff';x.font=`900 92px ${F}`;x.fillText('畫圈颳颱風',W2/2,150);
+  x.fillStyle='#fff';x.font=`900 80px ${F}`;x.fillText('風燈島 WINDORA',W2/2,150,960);
   x.font=`500 40px ${F}`;x.fillStyle='rgba(255,255,255,.85)';x.fillText(S.fast?'極速挑戰 · 60 秒':S.daily?`${mmdd()} 每日挑戰`:S.vs?'好友對戰':'自由練習',W2/2,215);
   x.fillStyle='#fff7ea';x.beginPath();if(x.roundRect)x.roundRect(90,270,900,560,40);else x.rect(90,270,900,560);x.fill();
   x.fillStyle='#d7343a';x.font=`900 190px ${F}`;x.fillText(String(S.score),W2/2,480);
@@ -3982,10 +3993,10 @@ $('mkCard').addEventListener('click',()=>{if(!S)return;cardCv=makeCard();$('card
   $('cardShare').style.display=navigator.canShare?'':'none';show('cardv')});
 $('cardBack').addEventListener('click',()=>show('over'));
 $('cardShare').addEventListener('click',()=>{if(!cardCv)return;cardCv.toBlob(async b=>{try{const f=new File([b],'vortex-score.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'畫圈颳颱風',text:S?.fast?raceUrl():`我拿到 ${S?S.score:''} 分，你能颳得比我高嗎？`});else toast('這個瀏覽器不支援直接分享，請長按圖片存下來')}catch(e){if(!e||e.name!=='AbortError')toast('分享失敗，請長按圖片存下來')}},'image/png')});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'風燈島',text:S?.fast?raceUrl():`我在風燈島拿到 ${S?S.score:''} 分，你能超越我嗎？`});else toast('這個瀏覽器不支援直接分享，請長按圖片存下來')}catch(e){if(!e||e.name!=='AbortError')toast('分享失敗，請長按圖片存下來')}},'image/png')});
 $('share').addEventListener('click',async()=>{if(!S)return;
   const cards=S.taken.map(id=>CN[id].n).join('、')||'無',syn=SYN.filter(x=>S.syn[x.id]).map(x=>x.n).join('、');
-  const t=S.fast&&S.fast.world?`畫圈颳颱風 · 每週世界王\n我對${wName(S.fast.world.boss)}造成 ${fmt(S.score)} 傷害，一起來打！\nhttps://yulun0816.github.io/vortex-game/`:S.fast?`畫圈颳颱風 · 60 秒 ${S.score} 分！你能超越我嗎？\n${raceUrl()}`:S.tut?'我剛學會「畫圈颳颱風」，來比一場？':`畫圈颳颱風 ${S.daily?mmdd()+' 每日挑戰':S.vs?'好友對戰':'自由練習'}：${S.score} 分\n打到第 ${S.wave} 關｜一次甩 ${S.maxFling} 盞｜最長連中 ${S.bestStreak}\n技能：${ACT[act].n} ${lvName(act)}｜能力：${cards}${syn?'\n隱藏組合：'+syn:''}\n${S.daily?'同一天大家都是同一局，換你來颳！':''}`;
+  const t=S.fast&&S.fast.world?`風燈島 · 每週世界王\n我對${wName(S.fast.world.boss)}造成 ${fmt(S.score)} 傷害，一起來打！\nhttps://yulun0816.github.io/vortex-game/`:S.fast?`風燈島 · 60 秒 ${S.score} 分！你能超越我嗎？\n${raceUrl()}`:S.tut?'我剛學會在「風燈島」甩天燈，來比一場？':`風燈島 ${S.daily?mmdd()+' 每日挑戰':S.vs?'好友對戰':'自由練習'}：${S.score} 分\n打到第 ${S.wave} 關｜一次甩 ${S.maxFling} 盞｜最長連中 ${S.bestStreak}\n技能：${ACT[act].n} ${lvName(act)}｜能力：${cards}${syn?'\n隱藏組合：'+syn:''}\n${S.daily?'同一天大家都是同一局，換你來颳！':''}`;
   try{await navigator.clipboard.writeText(t);toast('戰績已複製，貼給朋友挑戰！')}catch(e){toast('複製失敗，可以直接截圖分享')}});
 $('vsNick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME);$('nick').value=NAME});
 $('nick').value=NAME;$('nick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME)});

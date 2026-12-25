@@ -489,3 +489,9 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .ach .growSpec b{font-size:14px}
 .ach article .growWhere{border-top:1px dashed #d7bda0;padding-top:6px;margin-top:7px}
 #budlist article .bGo{width:100%;font-size:14px;margin:6px 0 0}
+
+/* 風燈島標題 */
+#start h1{letter-spacing:.07em;padding-left:.07em}
+#start h1 span{display:block;font:bold 14px/1.2 system-ui,sans-serif;letter-spacing:.22em;color:#ffcd74;text-shadow:0 2px 2px #400e32;margin-top:7px}
+#start h1 span::before,#start h1 span::after{content:"✦";font-size:11px;margin:0 6px}
+@media(max-height:680px){#start h1 span{font-size:11px;margin-top:4px}#start .theme{margin-top:5px}}

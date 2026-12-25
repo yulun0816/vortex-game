@@ -23,7 +23,7 @@ function makeCard(){
   x.fillStyle='#fff';for(let i=0;i<70;i++){x.globalAlpha=.25+.5*((i*37)%10)/10;x.fillRect((i*157)%W2,(i*91)%700,3,3)}x.globalAlpha=1;
   x.fillStyle='rgba(50,20,60,.6)';x.beginPath();x.moveTo(0,H2);for(let X=0;X<=W2;X+=30)x.lineTo(X,1190-Math.sin(X/170)*50-Math.sin(X/60)*14);x.lineTo(W2,H2);x.fill();
   const F='"Noto Sans TC","Noto Sans CJK TC",sans-serif';x.textAlign='center';
-  x.fillStyle='#fff';x.font=`900 92px ${F}`;x.fillText('畫圈颳颱風',W2/2,150);
+  x.fillStyle='#fff';x.font=`900 80px ${F}`;x.fillText('風燈島 WINDORA',W2/2,150,960);
   x.font=`500 40px ${F}`;x.fillStyle='rgba(255,255,255,.85)';x.fillText(S.fast?'極速挑戰 · 60 秒':S.daily?`${mmdd()} 每日挑戰`:S.vs?'好友對戰':'自由練習',W2/2,215);
   x.fillStyle='#fff7ea';x.beginPath();if(x.roundRect)x.roundRect(90,270,900,560,40);else x.rect(90,270,900,560);x.fill();
   x.fillStyle='#d7343a';x.font=`900 190px ${F}`;x.fillText(String(S.score),W2/2,480);
@@ -42,10 +42,10 @@ $('mkCard').addEventListener('click',()=>{if(!S)return;cardCv=makeCard();$('card
   $('cardShare').style.display=navigator.canShare?'':'none';show('cardv')});
 $('cardBack').addEventListener('click',()=>show('over'));
 $('cardShare').addEventListener('click',()=>{if(!cardCv)return;cardCv.toBlob(async b=>{try{const f=new File([b],'vortex-score.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'畫圈颳颱風',text:S?.fast?raceUrl():`我拿到 ${S?S.score:''} 分，你能颳得比我高嗎？`});else toast('這個瀏覽器不支援直接分享，請長按圖片存下來')}catch(e){if(!e||e.name!=='AbortError')toast('分享失敗，請長按圖片存下來')}},'image/png')});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'風燈島',text:S?.fast?raceUrl():`我在風燈島拿到 ${S?S.score:''} 分，你能超越我嗎？`});else toast('這個瀏覽器不支援直接分享，請長按圖片存下來')}catch(e){if(!e||e.name!=='AbortError')toast('分享失敗，請長按圖片存下來')}},'image/png')});
 $('share').addEventListener('click',async()=>{if(!S)return;
   const cards=S.taken.map(id=>CN[id].n).join('、')||'無',syn=SYN.filter(x=>S.syn[x.id]).map(x=>x.n).join('、');
-  const t=S.fast&&S.fast.world?`畫圈颳颱風 · 每週世界王\n我對${wName(S.fast.world.boss)}造成 ${fmt(S.score)} 傷害，一起來打！\nhttps://yulun0816.github.io/vortex-game/`:S.fast?`畫圈颳颱風 · 60 秒 ${S.score} 分！你能超越我嗎？\n${raceUrl()}`:S.tut?'我剛學會「畫圈颳颱風」，來比一場？':`畫圈颳颱風 ${S.daily?mmdd()+' 每日挑戰':S.vs?'好友對戰':'自由練習'}：${S.score} 分\n打到第 ${S.wave} 關｜一次甩 ${S.maxFling} 盞｜最長連中 ${S.bestStreak}\n技能：${ACT[act].n} ${lvName(act)}｜能力：${cards}${syn?'\n隱藏組合：'+syn:''}\n${S.daily?'同一天大家都是同一局，換你來颳！':''}`;
+  const t=S.fast&&S.fast.world?`風燈島 · 每週世界王\n我對${wName(S.fast.world.boss)}造成 ${fmt(S.score)} 傷害，一起來打！\nhttps://yulun0816.github.io/vortex-game/`:S.fast?`風燈島 · 60 秒 ${S.score} 分！你能超越我嗎？\n${raceUrl()}`:S.tut?'我剛學會在「風燈島」甩天燈，來比一場？':`風燈島 ${S.daily?mmdd()+' 每日挑戰':S.vs?'好友對戰':'自由練習'}：${S.score} 分\n打到第 ${S.wave} 關｜一次甩 ${S.maxFling} 盞｜最長連中 ${S.bestStreak}\n技能：${ACT[act].n} ${lvName(act)}｜能力：${cards}${syn?'\n隱藏組合：'+syn:''}\n${S.daily?'同一天大家都是同一局，換你來颳！':''}`;
   try{await navigator.clipboard.writeText(t);toast('戰績已複製，貼給朋友挑戰！')}catch(e){toast('複製失敗，可以直接截圖分享')}});
 $('vsNick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME);$('nick').value=NAME});
 $('nick').value=NAME;$('nick').addEventListener('input',e=>{NAME=e.target.value.trim().slice(0,16);store.set('vortex_name',NAME)});

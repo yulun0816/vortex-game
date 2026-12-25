@@ -53,7 +53,7 @@ $('cob').addEventListener('click',async e=>{const b=e.target.closest('[data-co]'
   if(!CO)return;
   if(k==='ready'){CO.rd=CO.rd?0:1;coPaint();clearTimeout(CO.t);return coPoll()}
   const url=location.origin+location.pathname+'#co-'+CO.code,txt=`來跟我一起打燈籠王！房間代碼 ${CO.code}，點連結直接進房：`;
-  try{if(navigator.share){await navigator.share({title:'畫圈颳颱風 合力打王',text:txt,url});return}}catch(x){if(x&&x.name==='AbortError')return}
+  try{if(navigator.share){await navigator.share({title:'風燈島 合力打王',text:txt,url});return}}catch(x){if(x&&x.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt+'\n'+url);toast('邀請連結已複製，貼給朋友就能直接進房')}catch(x){toast('房間代碼：'+CO.code)}});
 $('coX').addEventListener('click',()=>{const c=CO;coStop();c?coOpen():startMenu()});$('goCoop').addEventListener('click',()=>coOpen());
 function autoCo(){const m=location.hash.match(/^#co-(\d{6})$/);if(m&&(!CO||CO.code!==m[1])&&(mode==='start'||mode==='over'))coOpen(m[1])}
