@@ -1,6 +1,17 @@
 /* ---------- menus ---------- */
-function show(id){['start','race','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','invv'].forEach(i=>$(i).classList.toggle('on',i===id))}
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{if(!['cuX','skX','bdX'].includes(b.id)||cuBack==='start')vBack?villOpen():startMenu()}));
+// 只記錄從更多、設定進入的子頁。從首頁、局內開啟仍走原本的返回流程。
+const menuBack=new Map();
+function show(id){
+  const from=document.querySelector('.ov.on')?.id;
+  if(id==='start')menuBack.clear();
+  if(id==='fbv')$('fbWind').src=ART.me_happy;
+  if((from==='morev'||from==='setv')&&['savev','board','codex','bossv','pracv','setv','logv','fbv','missv'].includes(id)){
+    menuBack.set(id,from);$(id).scrollTop=0
+  }else if(id!=='morev'&&id!=='setv')menuBack.delete(id);
+  ['start','race','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','invv'].forEach(i=>$(i).classList.toggle('on',i===id))}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const id=b.closest('.ov')?.id,back=menuBack.get(id);
+  if(back){menuBack.delete(id);show(back);return}
+  if(!['cuX','skX','bdX'].includes(b.id)||cuBack==='start')vBack?villOpen():startMenu()}));
 $('goDaily').addEventListener('click',()=>begin('daily'));$('goGrow').addEventListener('click',grOpen);document.querySelectorAll('[data-gt]').forEach(b=>b.addEventListener('click',()=>grTab(b.dataset.gt)));document.addEventListener('click',e=>{if(e.target.closest('[data-cu]'))cuOpen();if(e.target.closest('[data-bd]'))cuOpen('bd')});for(const i of['cuX','skX','bdX'])$(i).addEventListener('click',()=>{if(cuBack!=='start')show(cuBack)});
 $('culist').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const k=b.dataset.c,c=cuCost(k),r=cuRank();if(cuLv(k)>=CUM||CUL.f<c)return;CUL.f-=c;CUL.lv[k]=cuLv(k)+1;store.set('vortex_cult',CUL);tone(660,.15,'triangle',.1);setTimeout(()=>tone(990,.25,'triangle',.1),90);cuUI();if(cuRank()!==r)toast(`境界提升：${cuRank()}！`)});
 $('goFree').addEventListener('click',()=>{if(CPT>0)cpOpen();else freeGo(0)});$('cplist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)freeGo(+b.dataset.cp)});
@@ -30,7 +41,11 @@ function saveSet(){if(NOSAVE)return;try{localStorage.setItem('vortex_set',JSON.s
 const SETS=[['vib','震動','命中及進化時震動提示'],['sfx','音效','畫圈、甩燈、點亮的聲音'],['bgm','背景音樂','五聲音階的輕快配樂'],['cb','色盲輔助','金色天燈和金燈籠加上 ◆ 記號，紅金好分辨'],['lite','省電模式','降低特效與解析度，舊手機比較順'],['stat','協助改進遊戲','每局送一筆遊玩摘要（玩多久、哪裡卡關），不含暱稱。關掉就不再送']];
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}</b><small>${d}</small></span><button data-k="${k}" class="${SET[k]?'cur':''}">${SET[k]?'開':'關'}</button></div>`).join('')
+function setUI(){
+  const headings={vib:'聲音與震動',cb:'遊戲體驗',stat:'帳號與資料'};
+  $('setlist').innerHTML=SETS.map(([k,n,d])=>
+    (headings[k]?`<h3>${headings[k]}</h3>`:'')+`<div><span><b>${n}</b><small>${d}</small></span><button role="switch" aria-checked="${!!SET[k]}" aria-label="${n}" data-k="${k}" class="${SET[k]?'cur':''}">${SET[k]?'開':'關'}</button></div>`+
+    (k==='lite'?'<button data-x="sens">手勢靈敏度 · 僅練習場</button>':k==='stat'?'<button data-x="cloud">雲端存檔</button>':'')).join('')
   +(standalone()?'':`<div><span><b>加到主畫面</b><small>${instEv?'像 App 一樣全螢幕開啟':/iP(hone|ad|od)/.test(navigator.userAgent)?'iPhone：用 Safari 打開，按下方「分享」→「加入主畫面」':'用 Chrome 打開，選單裡按「安裝應用程式」或「加到主畫面」'}</small></span>${instEv?'<button data-x="inst">安裝</button>':''}</div>`)
-  +`<div><span><b>意見回饋</b><small>直接告訴開發者你的想法</small></span><button data-x="fb">寫意見</button></div>`}
-$('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
+  +`<h3>其他</h3><button data-x="log">更新紀錄 · v${CUR}</button><div><span><b>意見回饋</b><small>直接告訴開發者你的想法</small></span><button data-x="fb">寫意見</button></div>`}
+$('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});

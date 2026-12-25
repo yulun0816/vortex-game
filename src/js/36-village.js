@@ -1,8 +1,8 @@
 /* ---------- 平溪村莊（7.0） ----------
    只是把已經有的收藏擺出來看：點房子打開原本的頁面，關掉會回到村莊。
    vortex_village 只存「擺了哪幾樣、什麼順序」，不存收藏本身；格數每次從現有進度算，舊玩家馬上就有。
-   房子的圖畫好後，放 art/vil_home.webp、vil_buddy.webp、vil_plaza.webp，把名字填進 VART 就會換上。 */
-const VKEY='vortex_village',VART={home:'',bud:'',plaza:''};let vBack=0,vSlot=-1;
+   新版房屋讀不到時，保留原有的向量建築。 */
+const VKEY='vortex_village',VART={home:'vil_home',bud:'vil_buddy',plaza:'vil_plaza'};let vBack=0,vSlot=-1;
 const vBuds=()=>Object.keys(BUD).filter(id=>budLv(id)),vWhy=()=>[['收服 3 隻夥伴',vBuds().length>=3,`${Math.min(3,vBuds().length)} / 3`],['第一次走完冒險',!!aOwn().night,'']],vN=()=>1+vWhy().filter(x=>x[1]).length;
 /* 可以擺的東西：編號 → {n 名字, p 圖, g 分類}。編號會存檔，不能改 */
 function vItems(){const o={},add=(id,n,p,k)=>{o[id]={n,p,g:k}},me=k=>ART['me_'+k]||ART.me;
@@ -21,14 +21,17 @@ const VSVG={
  plaza:`<svg viewBox="0 0 380 170" aria-hidden="true"><ellipse cx="190" cy="160" rx="180" ry="9" fill="#120a28" opacity=".45"/><g ${VS_}><path d="M26 138h328v18q0 4-4 4H30q-4 0-4-4z" fill="#b98a5a"/><path d="M36 52h308v88H36z" fill="#7a2230"/><path d="M4 50Q30 46 46 16q144 16 288 0 16 30 42 34-10 12-28 8H32q-18 4-28-8z" fill="#d7343a"/><path d="M46 16q144 16 288 0-6-10-22-8-122 12-244 0-16-2-22 8z" fill="#ffc94a"/><path d="M36 58h14v82H36zM330 58h14v82h-14z" fill="#e8553f"/><path d="M176 26q14-22 28 0-14 10-28 0z" fill="#3aa8a0"/></g>${[74,120,260,306].map((x,i)=>vLan(x,42,i%2?'#f0b02e':'#e8332f')).join('')}</svg>`};
 function villOpen(){ac();mode='start';endStroke();S=null;vBack=0;vSlot=-1;show('vilv');$('vilv').scrollTop=0;villPaint();
   const d=today();if(API_URL&&SET.stat&&villOpen.d!==d){villOpen.d=d;api({a:'log',id:PID,kind:'village'}).catch(()=>{})}} // 每天最多記一次有沒有人來，用來決定要不要擴建
-function villPaint(){$('vMe').src=ART.me_happy||ART.me;$('vilv').classList.toggle('still',reduced());const it=vItems(),sh=vShow(),n=vN(),bs=vBuds(),nw=budNew().length,art=k=>VART[k]?`<img src="art/${VART[k]}.webp" alt="" style="width:100%">`:VSVG[k],B=k=>document.querySelector(`[data-vb=${k}]`);
-  B('home').innerHTML=art('home')+`<img class="in" src="${skinPic(skin)}" alt="" style="width:24%;left:2%;bottom:32%"><span>小風之家<small>${SKIN[skin].n}・${Object.keys(it).filter(k=>k[0]==='s').length} / ${ACH.length+1}</small></span>`;
+function villPaint(){$('vMe').src=ART.me_happy||ART.me;$('vilv').classList.toggle('still',reduced());const it=vItems(),sh=vShow(),n=vN(),bs=vBuds(),nw=budNew().length,art=k=>`<i class="vilArt" aria-hidden="true">${VSVG[k]}<img class="housePic" alt="" src="art/${VART[k]}.webp"></i>`,B=k=>document.querySelector(`[data-vb=${k}]`);
+  B('home').innerHTML=art('home')+`<img class="in" src="${skinPic(skin)}" alt="" style="width:22%;left:3%;bottom:27%"><span>小風之家<small>${SKIN[skin].n}・${Object.keys(it).filter(k=>k[0]==='s').length} / ${ACH.length+1}</small></span>`;
   B('bud').innerHTML=art('bud')+Object.keys(BUD).map((id,i)=>[id,i]).sort((a,b)=>budLv(b[0])-budLv(a[0])||a[1]-b[1]).slice(0,6)/* 小屋門口站得下六隻：收服的先站 */.map(([id],i)=>`<img class="in${budLv(id)?'':' sil'}" src="art/${BUD[id].pic}.webp" alt="" style="width:${i<3?21:25}%;left:${i<3?[15,40,64][i]:[3,38,72][i-3]}%;bottom:${i<3?[56,60,56][i]:[29,33,29][i-3]}%">`).join('')+`<span>夥伴小屋<small>${nw?'有新夥伴！':`住了 ${bs.length} / ${Object.keys(BUD).length} 隻`}</small></span>`;
   B('plaza').innerHTML=art('plaza')+`<span>燈會廣場<small>稱號、世界王、冒險的紀錄</small></span>`;
   $('vSt').innerHTML=[0,1,2].map(i=>{const x=it[sh[i]];return i>=n?`<button class="no" data-vs="${i}"><i>鎖</i>還沒開放</button>`:x?`<button data-vs="${i}"><img src="${x.p}" alt="">${esc(x.n)}</button>`:`<button data-vs="${i}"><i>＋</i>擺一樣</button>`}).join('');
   const nx=vWhy().find(x=>!x[1]),em=sh.slice(0,n).some(k=>!it[k]);$('vSay').textContent=nw?'夥伴小屋有新朋友，去看看！':em?'廣場上有空位，挑一樣最得意的擺出來吧！':nx?`${nx[0]}${nx[2]?`（${nx[2]}）`:''}，就能多擺一樣！`:'哇，這裡擺滿了我們的回憶！';
   const p=$('vPick');p.style.display=vSlot<0?'none':'';if(vSlot<0)return;
   const gs=[...new Set(Object.values(it).map(x=>x.g))];p.innerHTML=`<h3>第 ${vSlot+1} 格要擺什麼？</h3>`+gs.map(k=>`<p><b>${k}</b></p><div class="gr">`+Object.keys(it).filter(id=>it[id].g===k).map(id=>`<button data-vi="${esc(id)}" class="${sh[vSlot]===id?'on':''}"><img src="${it[id].p}" alt="">${esc(it[id].n)}</button>`).join('')+'</div>').join('')+`<div class="row">${it[sh[vSlot]]?'<button class="sec" data-vi="">收起來</button>':''}<button class="sec" data-vx>關閉</button></div>`}
+$('vilv').addEventListener('load',e=>{
+  if(e.target.matches('.housePic'))e.target.classList.add('loaded')
+},true);
 $('goVil').addEventListener('click',villOpen);
 $('vilv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(vSlot>=0&&!e.target.closest('#vPick')){vSlot=-1;villPaint()}return}const d=b.dataset;
   if(d.vx!=null){vSlot=-1;return villPaint()}

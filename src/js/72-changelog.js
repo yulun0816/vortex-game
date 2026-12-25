@@ -1,5 +1,6 @@
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.6.1',d:'12/26',t:'平溪燈會開張',i:['村莊換上山城夜景、雲朵小屋、燈籠小屋和廟口舞台。點建築進入收藏和夥伴','挑能力時能看到組合配方、已用格數和等待中的組合。湊齊後有空格才啟動，傳說優先','設定分區，從設定也能到練習場調手勢。更新紀錄可展開舊版本，回饋可以選類別']},
  {v:'7.5.0',d:'12/26',t:'燈會換新裝',i:['首頁按鈕和說明更好讀，極速流派加上不同的圖案，結算時更容易找到這局的表現','夥伴和收藏會標出目前使用的款式，排行榜前三名有金銀銅標記','村莊、好友對戰、更多和設定也換了新配色']},
  {v:'7.4.4',d:'12/25',t:'觀戰有聲音了',i:['看朋友打的時候，龍捲風、甩出去、點亮、連爆、完美放手、技能、打王都有聲音','聲音跟著畫面走。不想聽的話，到「設定」關掉音效就好']},
  {v:'7.4.3',d:'12/25',t:'點邀請連結，也能回 App 玩',i:['iPhone 的主畫面 App 和網頁分開存進度，點邀請連結會打開網頁，所以看不到紀錄。現在點連結會先問你平常從哪裡玩','平常用主畫面 App 的人：按「複製邀請」，回到 App 的「好友對戰」按「貼上邀請」，就會進同一個房間','好友對戰的代碼格也能輸入合力打王的 6 位代碼']},
@@ -81,14 +82,21 @@ const CL=[
  {v:'1.1',d:'12/21 中午',t:'第一波平衡調整',i:['雷雲變少，吃掉一盞天燈後會散開幾秒','新增 9 款造型：珍奶、小籠包、肉粽、雞排、鳳梨酥、柴犬、橘貓、石虎、台灣黑熊','新增主動技能，集滿風能量後連點兩下施放']},
  {v:'1.0',d:'12/20',t:'正式上線',i:['畫圈颳起龍捲風、放手甩出天燈','每日挑戰、好友對戰、排行榜、成就、能力卡、新手教學']}];
 const CUR=CL[0].v;
-function logUI(){const seen=store.get('vortex_seenver','');$('loglist').innerHTML=CL.map((c,k)=>`<section class="${k===0&&seen!==CUR?'new':''}"><h3>v${c.v}　${c.t}<small>${c.d}</small>${k===0&&seen!==CUR?'<em>NEW</em>':''}</h3><ul>${c.i.map(x=>`<li>${x}</li>`).join('')}</ul></section>`).join('')}
+function logUI(){
+  const seen=store.get('vortex_seenver','');
+  const entries=CL.map((c,k)=>`<details ${k?'':'open'}><summary>v${c.v} · ${c.t}<small>${c.d}${!k&&seen!==CUR?'　新版本':''}</small></summary><ul>${c.i.map(x=>`<li>${x}</li>`).join('')}</ul></details>`);
+  $('loglist').innerHTML=entries.slice(0,5).join('')+(entries.length>5?`<details><summary>較早的版本（${entries.length-5}）</summary>${entries.slice(5).join('')}</details>`:'');
+  $('logv').scrollTop=0
+}
 function logBadge(){$('goLog').innerHTML='更新紀錄'+(store.get('vortex_seenver','')!==CUR?'<span class="dot"></span>':'')}
 function openLog(){logUI();show('logv');store.set('vortex_seenver',CUR);logBadge()}
 $('goLog').addEventListener('click',openLog);$('goMore').addEventListener('click',()=>show('morev'));$('goSave').addEventListener('click',()=>{cldUI();show('savev')});
 $('fbGo').addEventListener('click',async()=>{const t=$('fbIn').value.trim();if(t.length<2){$('fbNote').textContent='寫多一點點吧';return}if(!API_URL){$('fbNote').textContent='目前是離線模式，暫時送不出去';return}
-  $('fbGo').disabled=true;$('fbNote').textContent='送出中…';try{const r=await api({a:'feedback',id:PID,name:NAME||'匿名',text:t});$('fbNote').textContent=r&&r.ok?'收到了，謝謝你！':r&&r.error==='too fast'?'剛剛才送過，等一下再送':'送出失敗，稍後再試';if(r&&r.ok)$('fbIn').value=''}catch(er){$('fbNote').textContent='送出失敗，稍後再試'}$('fbGo').disabled=false});
+  $('fbGo').disabled=true;$('fbNote').textContent='送出中…';try{const r=await api({a:'feedback',id:PID,name:NAME||'匿名',text:`【${$('fbKind').value}】${t}`});$('fbNote').textContent=r&&r.ok?'收到了，謝謝你！':r&&r.error==='too fast'?'剛剛才送過，等一下再送':'送出失敗，稍後再試';if(r&&r.ok)$('fbIn').value=''}catch(er){$('fbNote').textContent='送出失敗，稍後再試'}$('fbGo').disabled=false});
 $('goMiss').addEventListener('click',()=>{missUI();show('missv')});
-$('setlist').addEventListener('click',async e=>{const x=e.target.closest('button[data-x]');if(x){if(x.dataset.x==='fb'){$('fbNote').textContent='';show('fbv')}else if(instEv){instEv.prompt();try{await instEv.userChoice}catch(er){}instEv=null;setUI()}return}
+$('setlist').addEventListener('click',async e=>{const x=e.target.closest('button[data-x]');if(x){const dest={sens:'goTut2',cloud:'goSave',log:'goLog'}[x.dataset.x];
+  if(dest){$(dest).click();return}
+  if(x.dataset.x==='fb'){$('fbNote').textContent='';show('fbv')}else if(instEv){instEv.prompt();try{await instEv.userChoice}catch(er){}instEv=null;setUI()}return}
   const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;SET[k]=SET[k]?0:1;if(k==='lite')SET.liteAsked=1;saveSet();
-  if(k==='sfx'){muted=!SET.sfx;humSet(0)}if(k==='bgm'){if(SET.bgm){ac()}else bgmStop()}if(k==='lite')resize();setUI()});
+  if(k==='sfx'){muted=!SET.sfx;humSet(0)}if(k==='bgm'){if(SET.bgm){ac()}else bgmStop()}if(k==='lite')resize();setUI();$('setlist').querySelector('[data-k='+k+']').focus({preventScroll:true})});
 $('tbFast').onclick=()=>tab('fast');

@@ -100,6 +100,7 @@
   <div class="ov vil" id="vilv">
     <div class="vTop"><b>平溪村莊</b><button class="sec" data-close>回主選單</button></div>
     <p id="vSay" role="status"></p><img id="vMe" alt="">
+    <div class="vLights" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="vRow"><button class="vB" data-vb="home"></button><button class="vB" data-vb="bud"></button></div>
     <div class="vPl"><button class="vB" data-vb="plaza"></button><div class="vSt" id="vSt"></div></div>
     <div class="vPick" id="vPick" style="display:none"></div>
@@ -144,7 +145,9 @@
       <button class="sec" id="goMiss">今日任務</button>
       <button class="sec" id="goSave">雲端存檔<small>換手機也能接著玩</small></button>
       <div class="duo two">
-        <button class="sec" id="goBoard">排行榜</button><button class="sec" id="goCodex">能力圖鑑</button><button class="sec" id="goBossC">燈籠王圖鑑</button><button class="sec" id="goTut2">教學與練習</button><button class="sec" id="goSet">設定</button><button class="sec" id="goLog">更新紀錄</button><button class="sec" id="goFb" style="grid-column:1/-1">意見回饋</button>
+        <button class="sec" id="goBoard">排行榜</button><button class="sec" id="goTut2">教學與練習</button>
+        <button class="sec" id="goCodex">能力圖鑑</button><button class="sec" id="goBossC">燈籠王圖鑑</button>
+        <button class="sec" id="goSet">設定</button><button class="sec" id="goLog">更新紀錄</button><button class="sec" id="goFb" style="grid-column:1/-1">意見回饋</button>
       </div>
     </div>
     <div class="row"><button class="sec" data-close>關閉</button></div>
@@ -273,8 +276,10 @@
 
   <div class="ov" id="fbv"><div class="card">
     <h2>意見回饋</h2>
-    <p>哪裡太難、太簡單、有 bug、想要什麼新功能，都可以寫。</p>
-    <textarea id="fbIn" rows="5" maxlength="500" aria-label="意見" placeholder="想說的話（最多 500 字）" style="width:100%;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:8px;font-size:16px;resize:vertical"></textarea>
+    <p class="fbIntro"><img id="fbWind" alt="">想跟小風說什麼？</p>
+    <label for="fbKind">回饋類型</label>
+    <select id="fbKind"><option>遊戲體驗</option><option>難度調整</option><option>遇到問題</option><option>功能建議</option><option>其他</option></select>
+    <textarea id="fbIn" rows="5" maxlength="493" aria-label="意見" placeholder="想說的話（最多 493 字）" style="width:100%;border-radius:12px;border:2px solid var(--chip);background:var(--card);color:var(--ink);padding:8px;font-size:16px;resize:vertical"></textarea>
     <p id="fbNote"></p>
     <div class="row"><button class="pri" id="fbGo">送出</button><button class="sec" data-close>返回</button></div>
   </div></div>
@@ -289,10 +294,10 @@
   <div class="ov" id="setv"><div class="card">
     <h2>設定</h2>
     <div class="ach" id="setlist"></div>
-    <h2 style="font-size:19px;margin-top:16px">重新開始</h2>
+    <details class="resetBox"><summary>資料管理 · 重新開始</summary>
     <p>把這台裝置上的福氣、修行、技能、故事星星、收藏、最高分全部歸零。排行榜上已經上傳的成績不會刪除。</p>
     <div class="row"><button class="sec" id="rsBtn" style="color:var(--red)">清除全部進度</button></div>
-    <p id="rsNote" style="color:var(--red)" role="status"></p>
+    <p id="rsNote" style="color:var(--red)" role="status"></p></details>
     <div class="row"><button class="sec" data-close>返回</button></div>
   </div></div>
 
@@ -306,7 +311,7 @@
 
   <div class="ov" id="codex"><div class="card">
     <h2>能力圖鑑</h2>
-    <p>指定的卡同時拿到就會觸發組合。沒湊過的會顯示成「？？？」。</p>
+    <p>選齊配方就能湊成組合。尚未發現的普通組合會顯示「？？？」。</p>
     <div class="tabs"><button id="cxSyn" class="on">隱藏組合</button><button id="cxCard">全部能力卡</button></div>
     <div class="list cx" id="cxList"></div>
     <div class="row"><button class="sec" data-close>返回</button></div>
