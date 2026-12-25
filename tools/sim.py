@@ -57,6 +57,7 @@ window.__sim=(o)=>{
  const f=sets.map(s=>s[0]),z=f.filter(x=>x<=1).length;
  return{co:o.coop?CO.log:0,ad:o.adv?[S.fast.hit>=S.fast.adv.g?1:0,S.fast.hit,+(S.t0s-S.time).toFixed(1)]:0,fl:FL,secs:+(playN/60).toFixed(1),stage:S?S.wave:0,score:S?S.score:0,sec:Math.round(n/60),sets:f.length,avg:f.length?+(f.reduce((p,q)=>p+q,0)/f.length).toFixed(2):0,one:f.length?+(z/f.length).toFixed(2):0,late:sets.slice(-12).map(s=>s[0]),pf:S?+((S.pfN||0)/(FL||1)).toFixed(2):0,syn:S?Object.keys(S.syn).length:0,lit:S?S.lit:0,wd:S&&S.fast&&S.fast.world?[S.fast.dmg,S.fast.hits,S.fast.pfh,S.fast.cnt,S.fast.hurt]:0,win:o.story?mode==='story'&&!document.getElementById('stT').textContent.match(/時間到|用完|打下來|掉到地上/)&&(!!S.goal||S.tg.every(t=>t.lit||t.k==='bad')):0,best:S?S.gK||0:0,hp:S&&S.es?S.es.hp:-1,left:S?(S.flLeft??+(S.time/(S.t0||60)).toFixed(2)):0,err:window.__err||''}}
 """
+BUD = next((a[4:] for a in sys.argv if a.startswith('bud=')), '')  # world、coop、adv 也可以加 bud=king 看帶夥伴的結果
 CH = [int(x) for x in next((a[3:] for a in sys.argv if a.startswith('ch=')),'0,1,2,3,4,5,6,7,8,9').split(',')]
 PAGE = next((a for a in sys.argv if a.endswith('.html')), '/tmp/vortex-test/github.html')
 async def page(b):
@@ -72,11 +73,11 @@ async def main():
         if 'world' in sys.argv:
             for good in (0, 1):
                 for ph in range(4):
-                    r = [await pg.evaluate("o=>__sim(o)", dict(good=good, act='eye', xp=100, seed=k*1013+11, cap=99, world=ph)) for k in range(24)]
+                    r = [await pg.evaluate("o=>__sim(o)", dict(good=good, act='eye', xp=100, seed=k*1013+11, cap=99, world=ph, bud=BUD)) for k in range(24)]
                     m = lambda i: sorted(x['wd'][i] for x in r)
                     print('高手' if good else '一般', '階段', ph, '傷害 最低/中位/最高', m(0)[0], m(0)[12], m(0)[-1], '命中', m(1)[12], '最高', m(1)[-1], '反擊中位', m(3)[12], '被打斷', m(4)[12], '甩', sorted(x['fl'] for x in r)[12], {x['err'] for x in r}, flush=True)
         elif 'coop' in sys.argv: # 各打 90 秒，再兩兩配對用遊戲自己的 coSum 算血
-            logs = {g: [(await pg.evaluate("o=>__sim(o)", dict(good=g, act='eye', xp=100, seed=k*1013+11, cap=99, coop=1)))['co'] for k in range(40)] for g in (0, 1)}
+            logs = {g: [(await pg.evaluate("o=>__sim(o)", dict(good=g, act='eye', xp=100, seed=k*1013+11, cap=99, coop=1, bud=BUD)))['co'] for k in range(40)] for g in (0, 1)}
             p2 = await b.new_page(); await p2.goto('file://'+PAGE)
             for n, x, y in (('兩個一般', 0, 0), ('一般＋高手', 0, 1), ('兩個高手', 1, 1)):
                 r = [await p2.evaluate("([a,b])=>[__x('coSum')(a,b),__x('coSum')(a,[])]", [logs[x][k], logs[y][(k+7) % 40]]) for k in range(40)]
@@ -85,7 +86,7 @@ async def main():
             n = int(next((a[2:] for a in sys.argv if a.startswith('n=')), '40'))
             for good in (0, 1):
                 for at, op, ab, ev in ((1,0,'',0),(2,0,'wind',0),(2,1,'wind',0),(4,0,'',0),(4,0,'wind',0),(4,0,'long',0),(4,0,'wide',0),(5,0,'wind',1),(5,1,'wind',1),(7,0,'wind',1),(7,1,'wind',1),(7,2,'wind',1),(9,0,'',0),(9,0,'wind',1),(9,0,'long',1),(9,0,'wide',1)):
-                    r = [await pg.evaluate("o=>__sim(o)", dict(good=good, act='eye', xp=100, seed=k*1013+11, cap=99, free='free' in sys.argv, adv=[at, op, ab, ev])) for k in range(n)]
+                    r = [await pg.evaluate("o=>__sim(o)", dict(good=good, act='eye', xp=100, seed=k*1013+11, cap=99, free='free' in sys.argv, adv=[at, op, ab, ev], bud=BUD)) for k in range(n)]
                     sec = sorted(x['ad'][2] for x in r)
                     print('高手' if good else '一般', f'第 {at} 站 路 {op} {ab or "無能力"}', '過站率', f"{sum(x['ad'][0] for x in r)/n:.0%}", '秒數 中位/九成', sec[n//2], sec[int(n*.9)], '完成 一成/中位/九成', *[sorted(x['ad'][1] for x in r)[int(n*q)] for q in (.1, .5, .9)], '甩', sorted(x['fl'] for x in r)[n//2], {x['err'] for x in r}, flush=True)
         elif 'buddy' in sys.argv:

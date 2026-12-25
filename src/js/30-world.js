@@ -71,7 +71,7 @@ function worldDraw(){
 function worldHit(t,f){
   const r=S.fast,q=f.grp;t.glow=.5;burst(f.x,f.y,'#ffb37a',8);if(r.world.co)return coHit(t,q);
   q.wn=(q.wn||0)+1;if(q.wn>WDMG.cap)return'block';// 一甩最多認列八盞
-  const d=WDMG.hit+(q.precise?WDMG.pf:0)+(q.fusion?WDMG.fu:0)+(t.stun>0?WDMG.br:0);
+  const d=WDMG.hit+(q.precise?WDMG.pf:0)+(q.fusion?WDMG.fu:0)+(t.stun>0?WDMG.br:0)+(q.bud?10:0);// 夥伴助攻固定 20，後端規定一下最多 25
   r.dmg+=d;r.hits++;if(q.precise)r.pfh++;S.lit++;S.recordLit=Math.max(S.recordLit||0,q.wn);S.en=Math.min(1,S.en+.03);
   tone(180+q.wn*30,.08,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+d,l:.5,c:t.stun>0?'#87ffdd':'#fff3d0'});return'block'
 }
@@ -134,7 +134,7 @@ function worldPaint(){
   if(!WS){$('wTop').innerHTML=`<img src="art/${wPic('king','n',1)}.webp" alt=""><b>${wsOff?'世界王還沒開放':'連不上，等一下再試'}</b>`;$('wTip').textContent='可以先練習，不計入傷害。';go.style.display='none';$('wRew').innerHTML='';$('wList').innerHTML='';return}
   const ph=wPhase(WS.hp,WS.maxHp),pc=Math.max(0,Math.min(100,WS.hp/WS.maxHp*100)),m=WS.mine||{};
   $('wTop').innerHTML=`<img class="${WS.defeated?'dead':''}" src="art/${wPic(WS.bossId,WS.defeated?'d':pc<50?'a':'n',1)}.webp" alt=""><b>${wName(WS.bossId)}${WS.defeated?'　已被打倒':''}</b><span class="hpb" style="margin-top:8px"><i style="width:${pc}%"></i></span><p>剩 ${fmt(WS.hp)} / ${fmt(WS.maxHp)}　${WS.defeated?'新的王':'還有'} ${wLeftT()}${WS.defeated?'後登場':''}</p>`;
-  $('wTip').innerHTML=WS.defeated?'大家一起把他打倒了！這週打過的人都有討伐稱號。':`<b>${WPH[ph][0]}</b>：${WPH[ph][1]}。<br>每人每天 3 場、每場 60 秒，大家能力一樣。<b>開打就算一次</b>，中途離開也不退，離開畫面仍會計時。`;
+  $('wTip').innerHTML=WS.defeated?'大家一起把他打倒了！這週打過的人都有討伐稱號。':`<b>${WPH[ph][0]}</b>：${WPH[ph][1]}。<br>每人每天 3 場、每場 60 秒，修行和技能等級不算，夥伴會幫忙。<b>開打就算一次</b>，中途離開也不退，離開畫面仍會計時。`;
   go.style.display='';go.disabled=!!wGoing||(!pend&&(WS.defeated||!(WS.left>0)));go.textContent=wGoing?'準備中…':pend?`回到戰鬥（剩 ${Math.ceil((WMS-(Date.now()-pend.at))/1000)} 秒）`:WS.defeated?'本週已討伐':WS.left>0?`出戰（今天剩 ${num(WS.left,3)} 場）`:'今天打完了';
   const cl=WS.claimable||[],all=store.get('vortex_wbadge',{}),mine=all&&all[WS.weekId]||{};
   $('wRew').innerHTML=cl.map(c=>`<div class="cug"><span><b>${WB[c.rewardId]||''}</b><br>${esc(wTitle(num(c.weekId,99999999),c.rewardId,c.bossId))}</span><button data-w="${num(c.weekId,99999999)}:${WB[c.rewardId]?c.rewardId:''}">領取</button></div>`).join('')+

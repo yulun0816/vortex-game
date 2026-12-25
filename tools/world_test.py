@@ -91,7 +91,7 @@ async def client():
         await A.click('#goWorld'); await A.wait_for_timeout(300); await shot(A, 'page'); await A.x(FAST); chk('活動頁說明規則', '開打就算一次' in await A.inner_text('#wTip') and '剩 3 場' in await A.inner_text('#wGo'))
         await A.click('#wPrac'); chk('練習不連線', await A.x("mode==='play'&&S.fast.world.prac===1") and not [r for r in rows('world_runs') if r[4] == '甲']); await A.x("S.fast.dmg=500;" + skip); chk('練習不送出、不記錄', '練習' in await A.inner_text('#ot') and await A.x('!WQ.fin.length&&!WQ.run')); await A.click('#again'); chk('回到活動頁', await A.is_visible('#worldv'))
         await A.click('#wGo'); await until(A, "mode==='play'"); chk('伺服器確認後才開打', len([r for r in rows('world_runs') if r[4] == '甲']) == 1 and 57 < await A.x('60-(performance.now()-S.fast.start)/1000') <= 60)
-        chk('不帶修行、夥伴、流派、能力卡', await A.x("S.bud===null&&!S.paths.length&&CU('boss')===0&&CU('en')===0&&PW()===0&&gm()===1&&!S.taken.length")); chk('不能暫停', await A.x("(pause(),mode==='play')"))
+        chk('夥伴會幫忙，不帶修行、流派、能力卡', await A.x("S.bud.on&&S.bud.id==='king'&&!S.paths.length&&CU('boss')===0&&CU('en')===0&&PW()===0&&gm()===1&&!S.taken.length")); chk('不能暫停', await A.x("(pause(),mode==='play')"))
         print('— 前端：傷害規則')
         H = "S.drop=0;window.B1=S.tg[0];window.hh=(n,q={},st=0)=>{S.fast.dmg=0;B1.stun=st;B1.pulse=5;const g=Object.assign({hits:0,alive:n},q);for(let i=0;i<n;i++)hit(B1,{x:200,y:140,vx:0,vy:-1,m:1,c:'r',grp:g});return S.fast.dmg};"
         await A.x(H); r = await A.x("[hh(1),hh(1,{precise:1}),hh(1,{fusion:1}),hh(1,{precise:1,fusion:1},2),hh(20)]"); chk('10／完美+5／融合+5／破防+5／一甩最多八盞', r == [10, 15, 15, 25, 80], r)

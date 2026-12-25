@@ -46,7 +46,7 @@ with sync_playwright() as p:
     chk('失敗：扣心、旅錢不變、道具效果不再給', x("(()=>{const q=aLose({...aNew(1),at:2,path:{2:0},coin:10,eff:{t:5,r:.05}});return q.hp===2&&q.st==='retry'&&!q.eff.t&&!('coin' in q)})()"))
     print('— 從首頁走到第 4 站'); chk('首頁有冒險', g.vis('#goAdv') and '4～6 分鐘' in g.inner_text('#goAdv')); g.click('#goAdv'); chk('出發前說明三顆心', '3 顆心' in g.inner_text('#advb')); g.shot('intro')
     before = x("JSON.stringify(Object.keys(localStorage).filter(k=>!/adv/.test(k)&&k!=='vortex_rv'&&k!=='vortex_stat'&&!/hint/.test(k)).sort().map(k=>[k,localStorage[k]]))"); tap(g, 'new'); chk('第 1 站', '平溪車站' in g.inner_text('#advb')); g.shot('s1'); tap(g, 'go:0'); chk('開打', x("mode==='play'&&S.kind==='adv'&&S.time>29")); chk('每批 12 盞', x('S.tg.length') == 12)
-    chk('不帶修行、技能、夥伴', x("CU('range')===0&&PW()===0&&L()===1&&S.bud===null&&gm()===1&&!S.up.big")); g.wait_for_timeout(900); g.shot('fight1')
+    chk('夥伴會幫忙，不帶修行、技能', x("CU('range')===0&&PW()===0&&L()===1&&S.bud.on&&gm()===1&&!S.up.big")); g.wait_for_timeout(900); g.shot('fight1')
     # 真的用滑鼠畫圈甩幾次
     bx = g.query_selector('#cv').bounding_box(); k = bx['width'] / 400; cy = bx['y'] + x('BAND') * k
     for t in range(14):

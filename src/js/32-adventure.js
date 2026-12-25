@@ -121,7 +121,7 @@ function advOpen(){ac();mode='start';endStroke();S=null;$('tip').classList.remov
 function advPaint(){const a=ADV,b=$('advb'),btn=(k,t,c='pri',x='')=>`<button class="${c}" data-av="${k}"${x}>${t}</button>`,row=h=>`<div class="row">${h}</div>`;$('avQuit').style.display=aLive()?'':'none';$('avQuit').textContent=aSure?'再按一次就放棄':'放棄這趟';
   if(!a||a.old){b.innerHTML=(a?'<p><b>冒險改版了，上次的旅程接不上。</b><br>徽章和稱號都還在，重新出發吧！</p>':'')+
     `<div class="avo"><img src="art/map_pingxi.webp" alt=""><span><b>九站一趟，約 4～6 分鐘</b><small>每到岔路自己選：安全的路，或危險但旅錢多的路。</small></span></div>
-    <p>出發時有 <b>3 顆心</b>、0 旅錢。時間到沒點完會少一顆心，心用完就結束。<br>大家能力一樣，修行、技能、夥伴都不帶。中途離開會記住，下次接著走。</p>${row(btn('new','出發'))}`+(advShelf()||'<p>走完全程可以拿到稱號「平溪夜行」。</p>');return}
+    <p>出發時有 <b>3 顆心</b>、0 旅錢。時間到沒點完會少一顆心，心用完就結束。<br>修行和技能不帶，夥伴會一起去幫忙。中途離開會記住，下次接著走。</p>${row(btn('new','出發'))}`+(advShelf()||'<p>走完全程可以拿到稱號「平溪夜行」。</p>');return}
   const map='<div class="avm" aria-label="第 '+a.at+' 站，共 9 站">'+AST.map((o,i)=>{const k=i+1,dn=k<a.at||a.win;return`<i class="${dn?'dn':k===a.at?'nw':''}${dn&&aHard(a,k)?' hd':''}">${o[0].t==='boss'?'王':k}</i>`}).join('')+'</div>',
     ab=AAB[a.ab],its=[a.it.time?'下一場 +5 秒':'',a.it.rad?'下一場更好打中':''].filter(Boolean),
     st=`<div class="avs"><span class="h" aria-label="${a.hp} 顆心">${'♥'.repeat(a.hp)+'♡'.repeat(AHP-a.hp)}</span><span>旅錢 ${a.coin}</span>${ab?`<span>${ab.n}${a.evo?'・進化':''}</span>`:''}${its.map(x=>`<span>${x}</span>`).join('')}</div>`,msg=a.msg?`<p role="status"><b>${esc(a.msg)}</b></p>`:'',
