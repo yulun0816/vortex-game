@@ -4,7 +4,7 @@
    vortex_buddy 只存帶誰、看過哪一階、要不要顯示。能力只在自由玩；故事只有外觀。
    p 是三階的冷卻：秒，或甩幾次；有 u 的不是冷卻，u 是升階時顯示的說法。再加夥伴時先在這裡加一筆，
    效果寫在 budTick（看時間）／budFirst（一甩第一次命中）／budHit（舞龍）／budGuard（落空）／budGold（結算）。
-   小雙子在 fling（budTwin）。圖是 art/buddy_id.webp（256）；冰后、走馬燈、元寶還是用王的原圖縮小，有新圖就換同名檔。 */
+   小雙子在 fling（budTwin）。圖是 art/buddy_id.webp（256）；要換圖就換同名檔。 */
 const BUD={
  king:{n:'迷你燈籠王',pic:'buddy_king',d:p=>`有雷雲時，每 ${p} 秒吹散最近的一朵`,p:[28,25,22]},
  rabbit:{n:'小月兔',pic:'buddy_rabbit',d:p=>`每 ${p} 秒把一盞天燈變成彩虹，什麼顏色都算同色，還能打破冰燈籠`,p:[30,27,24]},
