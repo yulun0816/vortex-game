@@ -1184,11 +1184,12 @@ function vwIn(){if(!VW)return;const p=VS&&VS.players.find(p=>p.k===VW.k);VW.p=p;
   merge('q',x=>'q'+x[0]);merge('F',x=>'F'+x.join());for(const x of o.e){const a=VW.lit[x[1]+':'+x[2]]||(VW.lit[x[1]+':'+x[2]]=[]),on=x[3]===0?0:1;if(!a.length||x[0]>a[a.length-1][0])a.push([x[0],on])}
   const st=o.st,nums=(a,n)=>Array.isArray(a)&&a.length>=n&&a.length<=40&&a.every(nm);if(!nums(st,32))o.st=null;if(!rows(o.c||[],4,10))o.c=[];if(!rows(o.b||[],3,60))o.b=[];
   if(Array.isArray(o.x)&&o.x.length<=90)for(const x of o.x){if(!Array.isArray(x)||x.length<4||x.length>24||!x.every((v,i)=>nm(v)&&Math.abs(v)<1e9||typeof v==='string'&&v.length<=26&&i===x.length-1&&(x[2]===0||x[2]===10)))continue;if(x[1]<=VW.fs)continue;VW.fs=x[1];VW.fx.push([o.m-x[0],...x.slice(2)])}}
-function vwOpen(k){if(!VS||!S||mode!=='over'||VW)return;VW={k,fx:[],fs:0,cut:[],gone:new Map(),base:1e15,nd:[],D:0,ks:[],P:[],K:new Map(),ps:[],q:[],F:[],lit:{},seen:new Set(),ph:null,at:performance.now(),S0:S,p:null,g:null};
+function vwOpen(k){if(!VS||!S||mode!=='over'||VW)return;VW={k,sn:{},ch:0,fx:[],fs:0,cut:[],gone:new Map(),base:1e15,nd:[],D:0,ks:[],P:[],K:new Map(),ps:[],q:[],F:[],lit:{},seen:new Set(),ph:null,at:performance.now(),S0:S,p:null,g:null};
   S={...S,tg:[],L:[],F:[],mods:[],mx:[],kin:[],ev:null,fm:null,beam:null,bolts:[],zap:null,phx:null,hole:null,eye:0,frost:0,fever:0,storm:0,homing:0,blaze:0,surge:0,midas:0,laser:0,mirror:0,streak:0,shield:0,syn:{},wind:null,bud:null,boss:null,up:{},dead:[],cheer:0,bo:null,boF:null,fused:false,vst:0,cl:[],drop:0,sk:0,goal:null,tw:null};
   parts=[];texts=[];endStroke();V.s=0;V.heat=0;mode='watch';$('over').classList.remove('on');$('vsbar').innerHTML='';$('vwBar').style.display='';$('bl').textContent='觀戰';$('bs').textContent='';vwIn();vwSay('正在連到朋友的畫面…')}
-function vwStop(){if(!VW)return;S=VW.S0;VW=null;V.s=0;V.heat=0;parts=[];texts=[];$('vwBar').style.display='none'}
+function vwStop(){if(!VW)return;S=VW.S0;VW=null;humSet(0);V.s=0;V.heat=0;parts=[];texts=[];$('vwBar').style.display='none'}
 function vwClose(){if(!VW)return;const w=S.wave;vwStop();mode='over';$('sc').textContent=S.score;$('tm').textContent=0;$('wv').textContent='第 '+S.wave+' 關';$('bl').textContent='對戰';$('over').classList.add('on');vsResult()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&VW)humSet(0)});
 function vwGone(x,y){let b=null,d=130;for(const l of S.L){const q=Math.hypot(l.x-x,l.y-y);if(q<d){d=q;b=l}}if(b){VW.gone.set(b.wi,VW.ph);S.L.splice(S.L.indexOf(b),1)}}// 甩出去的那盞，不要同時留在原地
 const vwSay=s=>{const e=$('vwBar').firstChild;if(e.textContent!==s)e.textContent=s};
 /* 狀態：照那一份資料的時間往後推，不用等下一份 */
@@ -1198,7 +1199,19 @@ function vwApply(A,ph,k){const a=A.st,u=Math.max(0,(ph-A.m)/1000);S.vst=a?1:0;if
   const id=Object.keys(BUD)[n()],lv=Math.max(1,Math.min(3,n()|0)),rd=n()/100;if(id){const b=S.bud&&S.bud.id===id?S.bud:(S.bud={id,act:0});b.lv=lv;b.on=1;b.alt=1;b.ap=1;b.ac=1-rd}else S.bud=null;
   const md=n(),mx=n(),fz=pos(n());S.mods=MODS.filter((m,j)=>md>>j&1).map(m=>m.id);S.mx=Object.keys(MX).filter((m,j)=>mx>>j&1);if(S.bud)S.bud.fz=fz;
   S.cl=A.c.map(c=>({x:((c[0]+40+c[2]*u)%(W+80)+W+80)%(W+80)-40,y:c[1]*k,s:c[2],off:Math.max(0,c[3]/10-u)}));for(const t of S.tg)t.rage=0;for(const b of A.b){const t=S.tg[b[0]];if(t&&t.k==='boss'){t.rage=1;t.stun=pos(b[2]);t.pulse=t.stun>0?9:b[1]/10-u}}}
-function vwPlay(w,ph,k,dt){while(w.fx.length&&w.fx[0][0]<=ph){const[t,c,x,y,...a]=w.fx.shift();if(ph-t>1200)continue;
+/* 觀戰的聲音（7.4.4）：不傳聲音，看到什麼就在這邊發出一樣的聲音。同一種 gap 毫秒內只響一次，才不會吵成一團；聲音開關照設定 */
+function vwSnd(k,gap,f){const w=VW,n=performance.now();if(!w||n-(w.sn[k]||-1e9)<gap)return;w.sn[k]=n;f()}
+function vwLitSnd(t,ph){const w=VW,PS=[0,2,4,7,9,12,14,16,19,21,24,26,28];w.ch=ph-(w.cht??-1e9)<450?w.ch+1:1;w.cht=ph;if(t.k==='boom')vwSnd('boom',90,()=>noise(.4,800,120,.25));vwSnd('lit',35,()=>tone(392*Math.pow(2,(2+PS[Math.min(w.ch-1,12)])/12),.25,'triangle',.08))}
+function vwFxSnd(c,x,a){
+  if(c===0){const s=String(a[3]);if(!(a[2]&1)||/^(完美放手|不錯)/.test(s))return;/^(落空|黑燈籠|被雷)/.test(s)?vwSnd('bad',200,()=>tone(150,.3,'sawtooth',.08)):vwSnd('say',250,()=>tone(784,.2,'triangle',.07))}
+  else if(c===1){if(vHex(a[1])==='#7dffb0')vwSnd('pf',200,()=>{tone(1046,.12,'triangle',.12);setTimeout(()=>tone(1568,.25,'triangle',.12),70)})}
+  else if(c===2)Math.abs(x-BUDX)<2?vwSnd('bud',200,()=>tone(880,.12,'triangle',.06)):vwSnd('bolt',250,()=>noise(.5,4000,1500,.2));
+  else if(c===3)vwSnd('zap',200,()=>noise(.6,3500,80,.3));
+  else if(c===4)vwSnd('beam',200,()=>tone(1500,.3,'sawtooth',.06));
+  else if(c===5)vwSnd('phx',300,()=>noise(.9,500,2600,.25));
+  else if(c===6)vwSnd('hole',300,()=>noise(1.6,900,60,.3));
+  else if(c===10&&/^boss/.test(a[1]))vwSnd('boss',400,()=>noise(.8,900,80,.35))}
+function vwPlay(w,ph,k,dt){while(w.fx.length&&w.fx[0][0]<=ph){const[t,c,x,y,...a]=w.fx.shift();if(ph-t>1200)continue;vwFxSnd(c,x,a);
     if(c===0)texts.push({x,y:y*k,l:Math.min(4,a[0]/10),c:vHex(a[1]),big:!!(a[2]&1),an:a[2]&2?1:0,s:String(a[3])});
     else if(c===8)texts.push({x,y:y*k,l:.8,an:0,c:a[1]?'#ffe066':'#fff3d0',s:(a[1]?'同色 ':'')+'+'+a[0]});
     else if(c===1)parts.push({ring:1,x,y:y*k,vx:0,vy:0,l:Math.min(1,a[0]/10),c:vHex(a[1]),r0:Math.max(0,a[2])});
@@ -1225,12 +1238,12 @@ function vwTick(dt){const w=VW;if(!w)return;const p=w.p,over=!p||p.off||p.st==='
   const gs=[...new Set(w.ps.map(o=>o.g))].sort((a,b)=>a-b),g=gs.filter(x=>x<=ph).pop()??gs[0],same=w.ps.filter(o=>o.g===g),N=same[same.length-1],a=same.filter(o=>o.m<=ph).pop()||same[0],b=same.find(o=>o.m>ph)||a,u=b.m>a.m?Math.max(0,Math.min(1,(ph-a.m)/(b.m-a.m))):0;
   const fresh=w.g!==g;if(fresh){w.g=g;S.tg=N.T.map(x=>x[0]===9?{k:'boss',bt:(BOSS[x[7]]||BOSS[0]).id,seg:x[8],side:x[10]||0,lit:0,glow:0}:{k:VWK[x[0]]||'n',lit:0,glow:0});for(const t of S.tg)if(t.k==='boss')preBoss(t.bt)}
   const pr=w.P.filter(x=>x[1]===g),pi=pr.findIndex(x=>x[0]>ph),p1=pi<0?pr[pr.length-1]:pr[Math.max(0,pi-1)],p2=pi<0?p1:pr[pi],pz=p1&&p2[0]>p1[0]&&p2[0]-p1[0]<1500?Math.max(0,Math.min(1,(ph-p1[0])/(p2[0]-p1[0]))):0;
-  S.tg.forEach((t,i)=>{const n=N.T[i],x=a.T[i]||n,y=b.T[i]||x;if(!n)return;if(p1&&p1[2].length>i*3&&p2[2].length>i*3){const A=vDec(p1[2],i),B=vDec(p2[2],i);t.x=A[0]+(B[0]-A[0])*pz;t.y=(A[1]+(B[1]-A[1])*pz)*k}else{t.x=x[1]+(y[1]-x[1])*u;t.y=(x[2]+(y[2]-x[2])*u)*k}t.bx=n[1];t.by=t.y-TOP;const f=x[3],nk=x[0]===9?'boss':VWK[x[0]]||'n',was=!fresh&&[t.hp,t.rope,t.bub,t.lk,t.k];t.k=nk;if(!t.lit&&was&&was[4]==='bad'&&nk==='badgone')burst(t.x,t.y,'#7a2a9a',14);t.hp=x[4];if(was&&!t.lit&&t.hp<was[0]){t.glow=.7;burst(t.x,t.y,'#ffb37a',6)}t.mhp=n[5];t.sh=!!(f&8);t.rope=t.k==='boss'?x[9]||0:f&4?1:0;t.bub=f&16?1:0;t.c=f&2?'g':'r';if(t.k==='boss')t.r=Math.max(10,Math.min(80,x[6]));else{t.lk=f&32?1:0;t.key=f&128?1:0;t.gh=f&512?(f&1024?1:0):null;t.wn=f&4096?1:0;t.fi=f&8192?i:null;t.tw=x[6]?S.tg[x[6]-1]||null:null;if(t.fi!=null)S.fm=1}
-    if(was&&!t.lit&&(was[1]>t.rope||was[2]>t.bub||was[3]>t.lk)){t.glow=1;burst(t.x,t.y,was[2]>t.bub?'#d8f4ff':'#f1d9a6',12)}
-    const at=w.lit[g+':'+i],lt=at&&at.filter(e=>e[0]<=ph).pop(),on=lt?!!lt[1]:at?!at[0][1]:!!(x[3]&1);if(on&&!t.lit){t.litT=T;if(!fresh&&t.k!=='badgone'){t.glow=1;burst(t.x,t.y,t.k==='boom'?'#ffd2a0':t.k==='ice'?'#bfe8ff':t.c==='g'?'#ffd45a':'#ff8a5a',t.k==='boom'?26:14)}}else if(!on&&t.lit&&!fresh){t.out=1;burst(t.x,t.y,'#554',6)}if(f&2048)t.out=1;t.lit=on?1:0;t.glow=Math.max(0,t.glow-dt*2)});
-  for(const x of w.F)if(x[0]>(old??ph)&&x[0]<=ph)S.F.push({x:x[1],y:x[2]*k,vx:x[3],vy:x[4]*k,c:x[5]?'g':'r',cold:!!x[6],rb:x[7]&1?1:0,fire:!!(x[7]&2),rot:0,tr:[],life:1.5,grp:{}}),vwGone(x[1],x[2]*k);
+  S.tg.forEach((t,i)=>{const n=N.T[i],x=a.T[i]||n,y=b.T[i]||x;if(!n)return;if(p1&&p1[2].length>i*3&&p2[2].length>i*3){const A=vDec(p1[2],i),B=vDec(p2[2],i);t.x=A[0]+(B[0]-A[0])*pz;t.y=(A[1]+(B[1]-A[1])*pz)*k}else{t.x=x[1]+(y[1]-x[1])*u;t.y=(x[2]+(y[2]-x[2])*u)*k}t.bx=n[1];t.by=t.y-TOP;const f=x[3],nk=x[0]===9?'boss':VWK[x[0]]||'n',was=!fresh&&[t.hp,t.rope,t.bub,t.lk,t.k];t.k=nk;if(!t.lit&&was&&was[4]==='bad'&&nk==='badgone')burst(t.x,t.y,'#7a2a9a',14);t.hp=x[4];if(was&&!t.lit&&t.hp<was[0]){vwSnd('hit',60,()=>nk==='boss'?tone(180+(n[5]-t.hp)*12,.1,'square',.05):tone(220,.12,'square',.05));t.glow=.7;burst(t.x,t.y,'#ffb37a',6)}t.mhp=n[5];t.sh=!!(f&8);t.rope=t.k==='boss'?x[9]||0:f&4?1:0;t.bub=f&16?1:0;t.c=f&2?'g':'r';if(t.k==='boss')t.r=Math.max(10,Math.min(80,x[6]));else{t.lk=f&32?1:0;t.key=f&128?1:0;t.gh=f&512?(f&1024?1:0):null;t.wn=f&4096?1:0;t.fi=f&8192?i:null;t.tw=x[6]?S.tg[x[6]-1]||null:null;if(t.fi!=null)S.fm=1}
+    if(was&&!t.lit&&(was[1]>t.rope||was[2]>t.bub||was[3]>t.lk)){vwSnd('cut',60,()=>was[2]>t.bub?tone(1400,.09,'sine',.1):was[1]>t.rope?noise(.1,5000,1800,.12):tone(880,.15,'square',.05));t.glow=1;burst(t.x,t.y,was[2]>t.bub?'#d8f4ff':'#f1d9a6',12)}
+    const at=w.lit[g+':'+i],lt=at&&at.filter(e=>e[0]<=ph).pop(),on=lt?!!lt[1]:at?!at[0][1]:!!(x[3]&1);if(on&&!t.lit){t.litT=T;if(!fresh&&t.k!=='badgone'){vwLitSnd(t,ph);t.glow=1;burst(t.x,t.y,t.k==='boom'?'#ffd2a0':t.k==='ice'?'#bfe8ff':t.c==='g'?'#ffd45a':'#ff8a5a',t.k==='boom'?26:14)}}else if(!on&&t.lit&&!fresh){t.out=1;burst(t.x,t.y,'#554',6)}if(f&2048)t.out=1;t.lit=on?1:0;t.glow=Math.max(0,t.glow-dt*2)});
+  for(const x of w.F)if(x[0]>(old??ph)&&x[0]<=ph)S.F.push({x:x[1],y:x[2]*k,vx:x[3],vy:x[4]*k,c:x[5]?'g':'r',cold:!!x[6],rb:x[7]&1?1:0,fire:!!(x[7]&2),rot:0,tr:[],life:1.5,grp:{}}),vwGone(x[1],x[2]*k),vwSnd('fling',250,()=>noise(.35,x[6]?600:300,x[6]?4000:2500,.16));
   for(const f of S.F){f.vx*=Math.exp(-.35*dt);f.vy*=Math.exp(-.35*dt);f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=dt*8;f.life-=dt;if(f.x<LR||f.x>W-LR){f.vx*=-1;f.x=Math.max(LR,Math.min(W-LR,f.x))}f.tr.push([f.x,f.y]);if(f.tr.length>8)f.tr.shift()}S.F=S.F.filter(f=>f.life>0&&f.y>-40);
-  const i=w.q.findIndex(x=>x[0]>ph),q1=w.q[i>0?i-1:i<0?w.q.length-1:0],q2=i>0?w.q[i]:q1;if(q1&&Math.abs(q1[0]-ph)<600){const z=q2[0]>q1[0]?(ph-q1[0])/(q2[0]-q1[0]):0,L=j=>q1[j]+(q2[j]-q1[j])*z;V.x=L(1);V.y=L(2)*k;V.s=Math.max(0,Math.min(1,L(3)/100));V.heat=Math.max(0,Math.min(1,L(4)/100));V.dir=q1[5]?1:-1;V.R=Math.max(10,Math.min(140,q1[6]))}else V.s=0;
+  const i=w.q.findIndex(x=>x[0]>ph),q1=w.q[i>0?i-1:i<0?w.q.length-1:0],q2=i>0?w.q[i]:q1;if(q1&&Math.abs(q1[0]-ph)<600){const z=q2[0]>q1[0]?(ph-q1[0])/(q2[0]-q1[0]):0,L=j=>q1[j]+(q2[j]-q1[j])*z;V.x=L(1);V.y=L(2)*k;V.s=Math.max(0,Math.min(1,L(3)/100));V.heat=Math.max(0,Math.min(1,L(4)/100));V.dir=q1[5]?1:-1;V.R=Math.max(10,Math.min(140,q1[6]))}else V.s=0;humSet(w.ph-(old??w.ph)>0?V.s:0);
   vwApply(a,ph,k);/* 用同一組燈籠的那份，換組時狀態才不會慢半拍 */vwPlay(w,ph,k,dt);const sp=new Map(A.L.filter(x=>x.length>6).map(x=>[x[0],x]));
   if(w.ks.length>1){ // 天燈：被捲住的用遊戲原本的力學轉，其他照朋友手機記下的路線走
     const j=w.ks.findIndex(x=>x[1]>ph),s2=j<0?w.ks[w.ks.length-1]:w.ks[j],s1=j>0?w.ks[j-1]:s2,z=s2[1]>s1[1]&&s2[1]-s1[1]<900?(ph-s1[1])/(s2[1]-s1[1]):0,by=new Map(S.L.map(l=>[l.wi,l])),out=[],cr=capR();
@@ -3063,6 +3076,7 @@ function setUI(){$('setlist').innerHTML=SETS.map(([k,n,d])=>`<div><span><b>${n}<
 $('goSet').addEventListener('click',()=>{setUI();rsReset();show('setv')});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.4.4',d:'12/25',t:'觀戰有聲音了',i:['看朋友打的時候，龍捲風、甩出去、點亮、連爆、完美放手、技能、打王都有聲音','聲音跟著畫面走。不想聽的話，到「設定」關掉音效就好']},
  {v:'7.4.3',d:'12/25',t:'點邀請連結，也能回 App 玩',i:['iPhone 的主畫面 App 和網頁分開存進度，點邀請連結會打開網頁，所以看不到紀錄。現在點連結會先問你平常從哪裡玩','平常用主畫面 App 的人：按「複製邀請」，回到 App 的「好友對戰」按「貼上邀請」，就會進同一個房間','好友對戰的代碼格也能輸入合力打王的 6 位代碼']},
  {v:'7.4.2',d:'12/25',t:'觀戰看得到特效和燈籠狀態',i:['看朋友打的時候，技能、閃電、雷射、完美放手、點亮分數、砍繩子的刀痕都看得到了','燈籠的鎖、鑰匙、隱形、情侶線、熄燈倒數，還有雷雲、冰牆、轉盾、落雷也會出現','朋友的風力、風能量、連續命中、夥伴都會顯示','你和朋友都要更新到這一版才看得到，重新打開遊戲就會更新']},
  {v:'7.4.1',d:'12/25',t:'觀戰更即時',i:['看朋友打的時候，畫面晚的秒數少了大約一半，網路越順越即時','你和朋友都要更新到這一版才有效，重新打開遊戲就會更新']},
