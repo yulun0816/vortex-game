@@ -43,7 +43,7 @@ function hit(t,f){
   if(t.k==='boss'&&t.bt==='ice'&&!f.grp.fusion&&!f.cold&&!U('dual')){burst(f.x,f.y,'#cfe9ff',10);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:'冰燈后只怕冷風',l:.7,c:'#cfe9ff'});return'block'}
   if(t.k==='boss'&&t.rage&&t.pulse<=1.8&&f.grp.precise){t.stun=3;t.sh=false;t.pulse=5;windNote(S.wind,S.fast&&S.fast.world?'反擊成功 · 三秒破防':'反擊成功 · 三秒雙倍傷害！');tone(990,.3,'triangle',.1);if(S.fast&&S.fast.world)worldCounter()}
   if(t.k==='boss'&&t.sh){burst(f.x,f.y,'#d9c2ff',10);tone(900,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:t.bt==='horse'?'等縫隙露出來':t.bt==='mother'?'先清掉小天燈':'護盾中',l:.6,c:'#d9c2ff'});return'block'}
-  f.grp.hits++;if(S.m.hit<0)S.m.hit=S.m.pt;if(f.grp.hits===1&&S.bud&&S.bud.on&&S.bud.id==='dragon'&&S.bud.n>=S.bud.p)S.bud.at=t;if(S.wind&&f.grp.hits===1)windHit(t,f.grp);if(f.grp.hits===1&&f.pf&&!S.fast&&!S.tut&&!S.story&&PFB()){S.time+=PFB();texts.push({x:t.x,y:t.y+34,s:`完美命中 +${PFB()} 秒`,l:1,c:'#7dffb0'})} // 有打中才加秒，否則一直空甩完美就能拖時間
+  f.grp.hits++;if(S.m.hit<0)S.m.hit=S.m.pt;if(S.wind&&f.grp.hits===1)windHit(t,f.grp);if(f.grp.hits===1)budFirst(t,f);if(f.grp.hits===1&&f.pf&&!S.fast&&!S.tut&&!S.story&&PFB()){S.time+=PFB();texts.push({x:t.x,y:t.y+34,s:`完美命中 +${PFB()} 秒`,l:1,c:'#7dffb0'})} // 有打中才加秒，否則一直空甩完美就能拖時間
   if(S.tut&&S.tut.i===4&&f.grp.hot)S.tut.hot=1;
   if(t.k==='boss'&&S.fast&&S.fast.world)return worldHit(t,f);
   if(t.k==='boss'&&S.fast&&S.fast.adv)return advHit(t,f);
@@ -82,7 +82,7 @@ function step(dt){
   const s=S;
   if(!s.tut&&!s.fast){if(!s.story&&s.time>TCAP())s.time=TCAP();s.time-=dt;s.waveT=(s.waveT||0)+dt;if(s.time<=0){s.time=0;s.story?storyFail():end();return}}
   if(s.ev){if(s.ev.w>0){s.ev.w-=dt;if(s.ev.w<=0){const e=EVS.find(x=>x.id===s.ev.id);texts.push({x:W/2,y:250,s:'事件：'+e.n+'！',l:2,c:e.c,big:1});texts.push({x:W/2,y:276,s:e.d,l:2,c:'#fff3d0'});tone(784,.25,'triangle',.12);setTimeout(()=>tone(1046,.3,'triangle',.12),120)}}else if(s.ev.t>0)s.ev.t-=dt}
-  if(s.drop>0)s.drop=Math.max(0,s.drop-dt*1.6);if(s.fm&&!(s.frost>0))s.fT+=dt*(MD('swift')?1.9:1)*(.45+.55*(s.calm??1))*(1+Math.min(.5,s.wave*.02));placeTargets();
+  if(s.drop>0)s.drop=Math.max(0,s.drop-dt*1.6);const fz=s.bud&&s.bud.fz>0;if(fz){s.bud.fz-=dt;s.tOff=(s.tOff||0)+dt}if(s.fm&&!(s.frost>0)&&!fz)s.fT+=dt*(MD('swift')?1.9:1)*(.45+.55*(s.calm??1))*(1+Math.min(.5,s.wave*.02));placeTargets();
   if(s.wind){windTick(dt);if(s.pull>0)s.pull-=dt;if(s.drop===0&&!(s.fast&&s.fast.adv))s.fast&&s.fast.world?worldTick(dt):bossPhase(dt)}
   updVortex(dt);if(s.phx||s.hole)skTick(dt);
   const cr=capR(),pr=S.vac>0||(S.storm>0&&act==='storm'&&L()>=5)?2000:V.R+180+U('mag')*70+Y('super')*80,pf=S.vac>0?1600:520*(1+.4*U('mag'));
@@ -121,7 +121,7 @@ function step(dt){
     else if(gp.grd){}
     else if(s.shield>0){s.shield--;if(Y('chrono'))s.time+=2;texts.push({x:W/2,y:340,s:`護符擋下（剩 ${s.shield}）`+(Y('chrono')?' +2 秒':''),l:1.1,c:'#d9c2ff'})}
     else if(Y('eternal')&&s.time<10)texts.push({x:W/2,y:340,s:'永恆之風擋下',l:1,c:'#ffe08a'});
-    else{if(s.wind)windEarn(-5);s.miss++;s.streak=0;if(!s.fast)s.time=Math.max(0,s.time-PEN());texts.push({x:W/2,y:340,s:s.fast?'再瞄高一點！':'落空 -'+PEN()+' 秒',l:1.1,c:'#ff9a9a',big:1});tone(150,.3,'sawtooth',.08);buzz(30)}}}
+    else{if(s.wind)windEarn(-5);s.miss++;s.streak=0;const sv=!s.fast&&budGuard();if(!s.fast&&!sv)s.time=Math.max(0,s.time-PEN());texts.push({x:W/2,y:340,s:s.fast?'再瞄高一點！':sv?'小走馬燈擋下，不扣秒！':'落空 -'+PEN()+' 秒',l:1.1,c:sv?'#ffe08a':'#ff9a9a',big:1});tone(150,.3,'sawtooth',.08);buzz(30)}}}
   s.F=s.F.filter(f=>f.life>0&&f.y>-40);if(s.bud&&s.bud.at)budHit();
   for(const c of s.cl){if(c.off>0)c.off-=dt;c.x+=c.s*dt;if(c.x<-40)c.x=W+40;if(c.x>W+40)c.x=-40}
   for(const t of s.tg){if(t.k!=='boss'||t.lit||s.drop>0)continue;

@@ -1,7 +1,7 @@
 """模擬玩家：用虛擬時鐘快速跑很多局，量平衡。先跑 harness.py。
 用法：python3 tools/sim.py            無限模式，一般玩家與高手各 12 局
       python3 tools/sim.py story      故事 100 關，每關 6 次，列出過關率
-      python3 tools/sim.py buddy      同樣種子比較沒帶夥伴和帶三隻（覺醒）的自由玩；加 n=60 改局數
+      python3 tools/sim.py buddy      同樣種子比較沒帶夥伴和帶每一隻（覺醒）的自由玩；加 n=60 改局數、bud=ice,horse 只比這幾隻
       python3 tools/sim.py world      世界王四個階段各 24 場的單場傷害（用來定血量）
       python3 tools/sim.py adv        冒險每一站、每條路各 40 場的過站率和花的秒數；加 n=80 改場數、加 free 量時限內最多能完成多少
       python3 tools/sim.py coop       合力打王：兩人各打 90 秒再配對，用來定血量
@@ -92,7 +92,7 @@ async def main():
             n = int(next((a[2:] for a in sys.argv if a.startswith('n=')), '30'))
             for good in (0, 1):
                 base = None
-                for bud in ('', 'king', 'rabbit', 'dragon'):
+                for bud in ('', *(next((a[4:] for a in sys.argv if a.startswith('bud=')), 'king,rabbit,dragon,ice,horse,ingot').split(','))):
                     r = [await pg.evaluate("o=>__sim(o)", dict(good=good, act='eye', xp=1600 if good else 100, seed=k*1013+11, cap=31, bud=bud)) for k in range(n)]
                     s = sorted(x['score'] for x in r); q = lambda key: sorted(x[key] for x in r)[n//2]
                     base = base or (s[n//2], sum(s)/n)

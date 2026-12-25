@@ -45,7 +45,7 @@ function end(){
    const lv=skLv(act),need=lv<SKM?LVX[lv]-(SKX[act]||0):0;if(need>0&&RV.sk)gl.push(`${ACT[act].n} 再 <b>${need}</b> 經驗升到 Lv${lv+1}`);
    const nb2=BORD.find(id=>!(BST[id]&&BST[id].k));if(nb2&&!S.tut)gl.push(`還沒打倒過「${BOSS.find(b=>b.id===nb2).n}」`);
    $('goals').innerHTML=gl.slice(0,2).map(x=>`<div>${x}</div>`).join('')}$('s2').textContent=S.maxFling+' 盞';$('s3').textContent=S.wave;
-  $('ovF').innerHTML=S.tut?'':budHtml()+cuGain(cuRun());
+  $('ovF').innerHTML=S.tut?'':budHtml()+budGoldHtml()+cuGain(cuRun()+budGold());
   $('build').innerHTML=S.paths.map(k=>'<span class=syn>'+PATHS[k][0]+'流</span>').join('')+(S.taken.length?S.taken.map(id=>`<span>${CN[id].n}</span>`).join(''):'<span>這局沒拿到能力卡</span>')+SYN.filter(x=>S.syn[x.id]).map(x=>`<span class="syn">${x.n}</span>`).join('');
   $('vsres').innerHTML='';$('vwGo').innerHTML='';$('vwGo').dataset.h='';
   if(S.vs&&VS){VS.mine={st:'done',sc:S.score,w:S.wave};vsResult();$('vsbar').innerHTML=''}

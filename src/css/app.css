@@ -203,3 +203,4 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .dock{display:flex;gap:4px;background:#120a28;border:1px solid rgba(255,214,140,.3);border-radius:20px;padding:4px}.dock button{flex:1 1 0;min-height:48px;background:none;color:#fff;border-radius:16px}.dock small{color:#d9c8f2;font-size:11px}
 /* iOS 26 起，主畫面 App 頂端沒有「固定、全寬、實色」的元素時，系統會蓋一層模糊。這條給系統取色用，background-clip:text 讓它不會真的畫出來 */
 .pwatop{position:fixed;top:0;left:0;right:0;height:12px;background-color:#120a28;-webkit-background-clip:text;background-clip:text;pointer-events:none;z-index:9999}
+.bWh{color:var(--ink)!important;opacity:.85}

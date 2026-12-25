@@ -145,7 +145,7 @@ function mkT(n,bx,by,simple){
   const hp=!simple&&n>=1&&RW()<(KN('armor')?Math.min(n>=7?.7:.5,.2+n*.07):n>=5?Math.min(.45,.2+n*.015):0)?(n>=3&&RW()<Math.min(.8,.35+n*.025)?3:2)+(n>=14&&RW()<.4?1:0)+((S.tier||0)>=3?1:0):1;
   return{k:'n',c:RW()<.5&&!RU('gold')?'r':'g',bx,by,hp,mhp:hp,lit:0,glow:0,xb};
 }
-function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}:s0,off=S.drop*-260+TOP+(S.vs?36:0)+(S.sk||0);{const nl=S.tg.filter(t=>!t.lit&&t.k!=='bad').length;S.calm=(S.calm??1)+((nl<=3?.25:1)-(S.calm??1))*.02}for(const t of S.tg){
+function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}:s0,off=S.drop*-260+TOP+(S.vs?36:0)+(S.sk||0);{const nl=S.tg.filter(t=>!t.lit&&t.k!=='bad').length;if(S.calm==null||!(S.bud&&S.bud.fz>0))S.calm=(S.calm??1)+((nl<=3?.25:1)-(S.calm??1))*.02}for(const t of S.tg){
   if(t.k==='boss'){t.sh=t.bt==='thunder'&&(T%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
     if(t.bt==='rabbit'){const k=Math.floor(T/2.6);if(t.tk!==k){t.tk=k;if(t.tx!=null)burst(t.x,t.y,'#ffffff',10);t.tx=70+Math.random()*260;t.ty=110+Math.random()*90}t.x+=(t.tx-t.x)*.25;t.y=t.ty+off}
     else if(t.bt==='ingot'){t.x=W/2+Math.sin(T*1.3)*140;t.y=t.by+off+Math.sin(T*2.6)*45}
@@ -156,8 +156,8 @@ function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}
     else if(t.bt==='lion'){t.x=W/2+Math.sin(T*1.1)*120+Math.sin(T*2.7)*30;t.y=t.by+off+Math.abs(Math.sin(T*2.2))*-18}
     else if(t.bt==='ice'){t.x=W/2+Math.sin(T*.45)*90;t.y=t.by+off}
     else{t.x=W/2+Math.sin(T*.7)*Math.min(130,60+S.wave*8);t.y=t.by+off+Math.sin(T*1.3)*10}continue}
-  if(t.k==='elite'&&!t.lit&&S.frost<=0){t.x=Math.max(26,Math.min(W-26,t.bx+Math.sin(T*1.7+t.bx)*90));t.y=t.by+off+Math.sin(T*2.3+t.bx)*14}
+  if(t.k==='elite'&&!t.lit&&S.frost<=0){t.x=Math.max(26,Math.min(W-26,t.bx+Math.sin((T-(S.tOff||0))*1.7+t.bx)*90));t.y=t.by+off+Math.sin((T-(S.tOff||0))*2.3+t.bx)*14}
   else if(S.fm&&t.fi!=null&&t.k!=='elite'){const q=FORM[S.fm].pos(t.fi,t.fn,S.fT);t.x=q[0];t.y=q[1]+off}
-  else{t.x=Math.max(22,Math.min(W-22,t.bx+Math.sin(T*s.sp+s.ph+t.by*.01)*s.a*S.calm));t.y=t.by+off}
+  else{t.x=Math.max(22,Math.min(W-22,t.bx+Math.sin((T-(S.tOff||0))*s.sp+s.ph+t.by*.01)*s.a*S.calm));t.y=t.by+off}
   if(EV('gather')||(S.pull>0&&t.k==='n'))t.x=W/2+(t.x-W/2)*.55}}
 
