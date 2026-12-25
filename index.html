@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>風燈島 WINDORA</title>
+<title>風燈島</title>
+<meta name="application-name" content="風燈島">
 <meta name="description" content="手指畫圈颳起龍捲風，把天燈甩上去點亮燈籠。60 秒，你能拿幾分？">
 <meta property="og:type" content="website">
 <meta property="og:title" content="風燈島 WINDORA｜60 秒，你能拿幾分？">
@@ -20,7 +21,7 @@
 <meta name="theme-color" content="#120a28">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="風燈島">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=771">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3461,6 +3462,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.7.1',d:'12/26',t:'主畫面名稱',i:['加入主畫面時，建議名稱統一為「風燈島」。']},
  {v:'7.7.0',d:'12/26',t:'歡迎來到風燈島！',i:['小風的家有了新名字「風燈島 WINDORA」。用原本的網址就能繼續玩，進度和夥伴都還在。','分享遊戲連結時，小風和天燈仔會一起飛過平溪燈會。']},
  {v:'7.6.2',d:'12/26',t:'小風的修行手冊',i:['修行顯示下一個境界和升級還差多少福氣','技能可對照兩種專精，滿級經驗條會填滿','夥伴分開列出成長進度和出沒地點，帶誰出門一眼就知道']},
  {v:'7.6.1',d:'12/26',t:'平溪燈會開張',i:['村莊換上山城夜景、雲朵小屋、燈籠小屋和廟口舞台。點建築進入收藏和夥伴','挑能力時能看到組合配方、已用格數和等待中的組合。湊齊後有空格才啟動，傳說優先','設定分區，從設定也能到練習場調手勢。更新紀錄可展開舊版本，回饋可以選類別']},
