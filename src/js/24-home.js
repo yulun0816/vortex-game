@@ -12,7 +12,7 @@ function storyAt(){
 }
 function homeUI(){
   const first=!got.tut&&!store.get('vortex_tutseen',0),b=store.get('vortex_d'+today(),0),best=raceRows()[0]?.s,at=storyAt(),vis=(i,o)=>{$(i).style.display=o?'':'none'};
-  vis('goTut',first);$('goTut').className=INV?'thin':'main';vis('goRace',!first||INV);vis('goSkip',first);vis('hMore',!first);vis('goAch',!first);vis('goGrow',!first&&(RV.cu||RV.sk));vis('goAdv',RV.cu);vis('goVil',!first&&RV.cu);$('goVil').classList.toggle('gift',!first&&!!RV.cu&&vGiftN()>0);$('hMore').classList.toggle('three',!!RV.cu);advHome();
+  vis('goTut',first);$('goTut').className=INV?'thin':'main';vis('goRace',!first||INV);vis('goSkip',first);vis('hMore',!first);vis('goAch',!first);vis('goGrow',!first&&(RV.cu||RV.sk));vis('goAdv',RV.cu);vis('goVil',!first&&RV.cu);isHomeBadge();$('hMore').classList.toggle('three',!!RV.cu);advHome();
   $('raceT').textContent=INV?`超越 ${fmt(INV.goal)} 分`:'極速挑戰 · 60 秒';
   $('raceI').textContent=INV?'好友向你下戰帖 · 極速 60 秒':best?`個人最佳 ${fmt(best)} 分`:'每十秒換一種玩法';
   $('dInfo').textContent=b?`今日最佳 ${fmt(b)}`:`${mmdd()} · ${dRule().n}`;
@@ -20,7 +20,7 @@ function homeUI(){
   $('goMore').innerHTML='更多'+(store.get('vortex_seenver','')!==CUR&&!first?'<span class="dot"></span>':'')+(DM.done.length<3&&!first?`<small>任務 ${DM.done.length}/3</small>`:'');
   $('themeTag').textContent=THM.n.replace('主題：','・');
   $('start').classList.toggle('still',reduced());$('start').scrollTop=0;sndUI();worldPaint();if(!first)worldLoad();
-  windSet('me',INV?'有人下戰帖，追上去！':budNew().length?'有燈籠王想跟你回家！去「變強」看看':first?'嗨，我是小風！畫個圈給我看看？':!RV.cu?`再玩 ${RVC-RV.n} 局就能進村莊，極速也算！`:!store.get('vortex_island',null)?.visited?'去村莊領紅包，一起點亮風燈島！':!b?'今天的每日挑戰還沒玩喔！':'今天想颳多大的風？')
+  windSet('me',INV?'有人下戰帖，追上去！':RV.cu&&isDue()?'村莊委託完成！點「村莊」領獎吧。':budNew().length?'有燈籠王想跟你回家！去「變強」看看':first?'嗨，我是小風！畫個圈給我看看？':!RV.cu?`再玩 ${RVC-RV.n} 局就能進村莊，極速也算！`:!store.get('vortex_island',null)?.visited?'去村莊領紅包，一起點亮風燈島！':!b?'今天的每日挑戰還沒玩喔！':'今天想颳多大的風？')
 }
 /* 小風：慢慢漂浮、每 4～7 秒眨眼，點一下換表情說句話。省電或減少動態時不動，但還是會回話 */
 const WSAY=[['happy','嘿嘿，好癢！'],['smug','看我的，一甩十六盞！'],['shock','哇！你嚇到我了！'],['happy','手指往上的時候放開最準！'],['smug','變綠再放手，威力最強！'],['meh','再不颳風，我要睡著囉…'],['happy','天燈仔說他準備好了！'],['shock','畫一圈再反轉半圈，會融合喔！']];

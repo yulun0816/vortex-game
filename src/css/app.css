@@ -585,3 +585,19 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
  #vsRoom #vsList>div{padding-block:4px}
  #vsRoom button{font-size:14px;padding:6px 10px;min-height:44px}
 }
+
+/* 復興進度與委託 */
+#isSheet .isLevel,#isSheet .isTask{display:block;width:100%;padding:12px 14px;margin:8px auto;border-radius:16px;text-align:left;line-height:1.5}
+#isSheet .isLevel{background:linear-gradient(120deg,#321c50,#693455);color:#fff4d5}
+#isSheet .isLevel>div,#isSheet .isTask,#isSheet .isParts>div{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#isSheet .isLevel strong{color:#ffda80;font-size:14px}
+#isSheet .isLevel progress{appearance:none;width:100%;height:8px;border:none;border-radius:10px;overflow:hidden;margin:9px auto}
+.isLevel progress::-webkit-progress-bar{background:#251234}
+.isLevel progress::-webkit-progress-value{background:linear-gradient(90deg,#ff954a,#ffe696)}
+#isSheet .isTask{background:#ffedc3;color:#582236;border:1px solid #dda551;box-shadow:0 2px #cb8946}
+#isSheet .isTask b{color:#a33527}
+#isSheet small{display:block;font-size:13px}
+#isSheet summary{cursor:pointer;line-height:44px;font-size:14px}
+#isSheet .isParts>div{padding:6px 10px;border-bottom:1px solid #99744755;font-size:14px}
+#isSheet .isParts small{margin-right:auto}
+#vilv #isQuest.isReady{background:#bc302f;color:white;border:2px solid #ffdb85}

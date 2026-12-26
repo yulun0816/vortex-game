@@ -638,6 +638,22 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
  #vsRoom #vsList>div{padding-block:4px}
  #vsRoom button{font-size:14px;padding:6px 10px;min-height:44px}
 }
+
+/* 復興進度與委託 */
+#isSheet .isLevel,#isSheet .isTask{display:block;width:100%;padding:12px 14px;margin:8px auto;border-radius:16px;text-align:left;line-height:1.5}
+#isSheet .isLevel{background:linear-gradient(120deg,#321c50,#693455);color:#fff4d5}
+#isSheet .isLevel>div,#isSheet .isTask,#isSheet .isParts>div{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#isSheet .isLevel strong{color:#ffda80;font-size:14px}
+#isSheet .isLevel progress{appearance:none;width:100%;height:8px;border:none;border-radius:10px;overflow:hidden;margin:9px auto}
+.isLevel progress::-webkit-progress-bar{background:#251234}
+.isLevel progress::-webkit-progress-value{background:linear-gradient(90deg,#ff954a,#ffe696)}
+#isSheet .isTask{background:#ffedc3;color:#582236;border:1px solid #dda551;box-shadow:0 2px #cb8946}
+#isSheet .isTask b{color:#a33527}
+#isSheet small{display:block;font-size:13px}
+#isSheet summary{cursor:pointer;line-height:44px;font-size:14px}
+#isSheet .isParts>div{padding:6px 10px;border-bottom:1px solid #99744755;font-size:14px}
+#isSheet .isParts small{margin-right:auto}
+#vilv #isQuest.isReady{background:#bc302f;color:white;border:2px solid #ffdb85}
 </style>
 <div class="pwatop" aria-hidden="true"></div>
 <div class="stage">
@@ -1745,7 +1761,7 @@ function storyAt(){
 }
 function homeUI(){
   const first=!got.tut&&!store.get('vortex_tutseen',0),b=store.get('vortex_d'+today(),0),best=raceRows()[0]?.s,at=storyAt(),vis=(i,o)=>{$(i).style.display=o?'':'none'};
-  vis('goTut',first);$('goTut').className=INV?'thin':'main';vis('goRace',!first||INV);vis('goSkip',first);vis('hMore',!first);vis('goAch',!first);vis('goGrow',!first&&(RV.cu||RV.sk));vis('goAdv',RV.cu);vis('goVil',!first&&RV.cu);$('goVil').classList.toggle('gift',!first&&!!RV.cu&&vGiftN()>0);$('hMore').classList.toggle('three',!!RV.cu);advHome();
+  vis('goTut',first);$('goTut').className=INV?'thin':'main';vis('goRace',!first||INV);vis('goSkip',first);vis('hMore',!first);vis('goAch',!first);vis('goGrow',!first&&(RV.cu||RV.sk));vis('goAdv',RV.cu);vis('goVil',!first&&RV.cu);isHomeBadge();$('hMore').classList.toggle('three',!!RV.cu);advHome();
   $('raceT').textContent=INV?`超越 ${fmt(INV.goal)} 分`:'極速挑戰 · 60 秒';
   $('raceI').textContent=INV?'好友向你下戰帖 · 極速 60 秒':best?`個人最佳 ${fmt(best)} 分`:'每十秒換一種玩法';
   $('dInfo').textContent=b?`今日最佳 ${fmt(b)}`:`${mmdd()} · ${dRule().n}`;
@@ -1753,7 +1769,7 @@ function homeUI(){
   $('goMore').innerHTML='更多'+(store.get('vortex_seenver','')!==CUR&&!first?'<span class="dot"></span>':'')+(DM.done.length<3&&!first?`<small>任務 ${DM.done.length}/3</small>`:'');
   $('themeTag').textContent=THM.n.replace('主題：','・');
   $('start').classList.toggle('still',reduced());$('start').scrollTop=0;sndUI();worldPaint();if(!first)worldLoad();
-  windSet('me',INV?'有人下戰帖，追上去！':budNew().length?'有燈籠王想跟你回家！去「變強」看看':first?'嗨，我是小風！畫個圈給我看看？':!RV.cu?`再玩 ${RVC-RV.n} 局就能進村莊，極速也算！`:!store.get('vortex_island',null)?.visited?'去村莊領紅包，一起點亮風燈島！':!b?'今天的每日挑戰還沒玩喔！':'今天想颳多大的風？')
+  windSet('me',INV?'有人下戰帖，追上去！':RV.cu&&isDue()?'村莊委託完成！點「村莊」領獎吧。':budNew().length?'有燈籠王想跟你回家！去「變強」看看':first?'嗨，我是小風！畫個圈給我看看？':!RV.cu?`再玩 ${RVC-RV.n} 局就能進村莊，極速也算！`:!store.get('vortex_island',null)?.visited?'去村莊領紅包，一起點亮風燈島！':!b?'今天的每日挑戰還沒玩喔！':'今天想颳多大的風？')
 }
 /* 小風：慢慢漂浮、每 4～7 秒眨眼，點一下換表情說句話。省電或減少動態時不動，但還是會回話 */
 const WSAY=[['happy','嘿嘿，好癢！'],['smug','看我的，一甩十六盞！'],['shock','哇！你嚇到我了！'],['happy','手指往上的時候放開最準！'],['smug','變綠再放手，威力最強！'],['meh','再不颳風，我要睡著囉…'],['happy','天燈仔說他準備好了！'],['shock','畫一圈再反轉半圈，會融合喔！']];
@@ -2357,6 +2373,17 @@ function isData(){
   if(typeof d.key!=='string'||!/^[a-f0-9]{24}$/.test(d.key)){d.key=Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(16).padStart(8,'0')).join('');store.set(ISKEY,d)}
   return d
 }
+// 首頁只讀取領獎狀態，不替未開放村莊的玩家建立資料。
+function isDue(d=store.get(ISKEY,null)){
+  return d?.day===today()&&!d.paid&&Number.isInteger(d.q)&&d.count>=isQuests[d.q]?.[2]
+}
+let isHomeDay=0;
+function isHomeBadge(){
+  isHomeDay=today();
+  const b=$('goVil'),active=RV.cu&&b.style.display!=='none',gift=active&&vGiftN()>0,due=active&&isDue();
+  b.classList.toggle('gift',!!(gift||due));
+  b.setAttribute('aria-label',['平溪村莊',gift?'紅包可領':'',due?'委託可領':''].filter(Boolean).join('，'))
+}
 function isDay(d){
   if(d.day===today())return;
   const last=d.q;
@@ -2383,9 +2410,12 @@ function isModel(d){
   return {lv,name:NAME||'小風',pets:vBuds(),theme:d.theme||0,spots:d.spots||[0,0,0,0,0,0],stage:vDecor(),key:d.key}
 }
 function isReset(){isGuest=null;isTab='';$('isSheet').style.display='none';$('vilv').classList.remove('visiting')}
+function isLighting(){
+  const h=new Date().getHours();
+  $('vilv').dataset.hour=h>=6&&h<16?'day':h>=16&&h<19?'dusk':'night'
+}
 function isScene(m){
-  const sky=$('isDecor'),h=new Date().getHours(),v=$('vilv');
-  v.dataset.hour=h>=6&&h<16?'day':h>=16&&h<19?'dusk':'night';
+  const sky=$('isDecor'),v=$('vilv');isLighting();
   v.dataset.lv=m.lv;v.style.setProperty('--roof',[0,156,277,24,44][m.theme]+'deg');
   const lantern=(c)=>`<svg viewBox="0 0 40 44">${vLan(20,18,c)}</svg>`;
   const icons=['',lantern(),lantern('#ffc136'),'<img src="art/sky_r.webp" alt="">','✦','<i class="isFire"></i>'];
@@ -2397,12 +2427,15 @@ function isScene(m){
   sky.innerHTML=html;
   $('isPets').innerHTML=m.pets.slice(0,3).map((id,i)=>`<button data-pet="${id}" aria-label="摸摸${BUD[id].n}" style="left:${12+i*27}%;animation-delay:-${i*3}s"><img alt="" src="art/${BUD[id].pic}.webp"><b></b></button>`).join('')
 }
+let isPaintDay=0;
 function isPaint(){
+  isPaintDay=today();
   const d=isData();isDay(d);
   if(!d.visited&&!isGuest){d.visited=1;store.set(ISKEY,d)}
   const m=isGuest||isModel(d),v=$('vilv');
   v.classList.toggle('visiting',!!isGuest);
   $('isOpen').innerHTML=`Lv.${m.lv} · ${isLevels[m.lv-1][1]}<small>${isGuest?(RV.cu?'回自己村莊':'回主選單'):'復興進度 · 布置 ›'}</small>`;
+  $('isQuest').classList.toggle('isReady',!isGuest&&isDue(d));
   $('isQuest').textContent=isGuest?'送禮':d.paid?'已領取':d.count>=isQuests[d.q][2]?'領獎！':'委託';
   isScene(m);
   v.querySelectorAll('.vB').forEach(b=>b.disabled=!!isGuest);
@@ -2422,17 +2455,30 @@ $('isPets').onclick=e=>{
   tone(660+i*110,.14,'triangle',.09);setTimeout(()=>b.lastChild.textContent='',1500)
 };
 function isBtn(k,t,on=false){return `<button class="${on?'pri':'sec'}" data-is="${k}">${t}</button>`}
+const isViews=['山間小屋','山路燈籠','夜市茶攤','新屋與天燈','煙火與天燈海'];
+function isProgress(d,stats){
+  const {lv,score,next,parts}=stats,base=isLevels[lv-1][0];
+  const pct=next?100*(score-base)/(next[0]-base):100;
+  const [name,goal,n]=isQuests[d.q];
+  return `<h3>風燈島復興計畫</h3>
+    <div class="isLevel">
+      <div><b>Lv.${lv}　${isLevels[lv-1][1]}</b><strong>繁榮度 ${score}</strong></div>
+      <progress aria-label="本階段復興進度" value="${pct}" max="100"></progress>
+      ${next?`<b>再 ${next[0]-score} 點 · ${next[1]}</b><small>解鎖${isViews[lv]}、${isThemes[lv]}屋瓦與${isThings[lv+1]}擺飾</small>`:'<b>全島復興！所有村景與擺飾都已解鎖</b>'}
+    </div>
+    <p>${isLevels[lv-1][2]}</p>
+    <button class="isTask" data-is="quest"><span>今日委託 · ${name}<small>${goal}　${d.count} / ${n}</small></span><b>${d.paid?'已領取':isDue(d)?'領獎 ›':'查看 ›'}</b></button>
+    <details><summary>繁榮度從哪裡來？</summary><div class="isParts">${parts.map(([k,n],i)=>`<div>${k}<small>每${['局 +1','勝 +2','星 +2','項 +2','隻 +5','次 +3','盞燈火 +1'][i]}</small><b>+${n}</b></div>`).join('')}</div></details>`+
+    isBtn('design','布置村莊')+isBtn('share','拜訪與送禮',true)
+}
 function isMenu(tab){
-  isTab=tab;vSlot=-1;$('vPick').style.display='none';
+  if(vSlot>=0){vSlot=-1;villPaint()}
+  isTab=tab;$('vPick').style.display='none';
   const el=$('isSheet'),d=isData();isDay(d);
-  const {lv,score,next,parts}=isStats(d),m=isModel(d);
+  const stats=isStats(d),{lv}=stats,m=isModel(d);
   let html='';
   if(tab==='home'){
-    html=`<h3>風燈島復興計畫</h3><b>Lv.${lv}　${isLevels[lv-1][1]}</b><p>${isLevels[lv-1][2]}</p>
-      <progress value="${score}" max="${next?.[0]||score}"></progress>
-      <strong>繁榮度 ${score} · ${next?'再 '+(next[0]-score)+' 點到「'+next[1]+'」':'全島復興！'}</strong>
-      <p>${parts.map(([k,n])=>k+' +'+n).join('　')}</p><p>完賽 +1、對戰勝利 +2、每顆故事星與成就 +2、收服夥伴 +5</p>`+
-      isBtn('quest','今日委託')+isBtn('design','布置村莊')+isBtn('share','拜訪與送禮',true)
+    html=isProgress(d,stats)
   }else if(tab==='quest'){
     const [name,goal,n]=isQuests[d.q];
     html=`<h3>今日委託 · ${name}</h3><p>${goal}　${d.count} / ${n}</p><progress value="${d.count}" max="${n}"></progress>
@@ -2457,7 +2503,13 @@ $('isSheet').onclick=e=>{
   if(['home','design','share','quest'].includes(k))return isMenu(k);
   const d=isData();isDay(d);const {lv}=isStats(d),i=Number(k.slice(-1));
   if(k==='claim'){
-    if(!d.paid&&d.count>=isQuests[d.q][2]){d.paid=true;d.jobs=(d.jobs||0)+1;store.set(ISKEY,d);cuGain(2);tone(880,.2,'triangle',.1)}
+    if(isDue(d)){
+      d.paid=true;d.jobs++;store.set(ISKEY,d);cuGain(2);tone(880,.2,'triangle',.1);
+      const after=isStats(d);
+      isPaint();isMenu('home');
+      toast(after.lv>lv?'村莊升級！'+isLevels[after.lv-1][1]:'福氣 +2，繁榮度 +3（共 '+after.score+'）');
+      return
+    }
   }else if(k.startsWith('spot'))isSpot=i;
   else if(k.startsWith('theme')&&i<lv)d.theme=i;
   else if(k.startsWith('item')&&i<=lv){d.spots=isModel(d).spots;d.spots[isSpot]=i}
@@ -2509,6 +2561,27 @@ async function isCardAction(k){
 $('vilv').querySelector('[data-close]').addEventListener('click',()=>{isClearHash();isReset()});
 function isBoot(){if(mode==='start'&&!VS&&location.hash.startsWith('#island-'))isVisit(location.hash)}
 window.addEventListener('hashchange',isBoot);
+
+// 主畫面版可能在背景停留一整夜。只更新可見頁面，保留輸入中的明信片。
+function isRefresh(){
+  if(document.hidden)return;
+  if($('start').classList.contains('on')){
+    if(isHomeDay!==today()){DM=dmLoad();$('goMiss').textContent='今日任務 '+DM.done.length+'/3';homeUI()}
+    else isHomeBadge()
+  }
+  if(!$('vilv').classList.contains('on'))return;
+  isLighting();
+  if(isPaintDay===today())return;
+  const paste=$('isPaste')?.value,tab=isTab;
+  villPaint();
+  if(tab){
+    isMenu(tab);
+    if(paste&&$('isPaste'))$('isPaste').value=paste
+  }
+}
+document.addEventListener('visibilitychange',isRefresh);
+window.addEventListener('pageshow',isRefresh);
+setInterval(isRefresh,60000);
 function raceCast(){
   if(S.en<1){windNote(S.wind,'風能量還沒滿');return}
   S.en=0;S.homing=2.6;if(S.fair)dm('cast',1);if(S.kind==='fast')S.fast.castN=(S.fast.castN||0)+1;windNote(S.wind,'追蹤風暴 · 甩出自動追蹤');tone(990,.2,'triangle',.1)
@@ -3799,6 +3872,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'8.0.1',d:'12/26',t:'下一盞燈在哪裡？',i:['復興進度可查看下一級的村景、屋瓦和擺飾，還能看每項繁榮度的來源','村莊紅點也會提醒你領取委託獎勵，領取後可看到繁榮度變化','跨日回到村莊會更新紅包與委託，保留正在輸入的好友連結']},
  {v:'8.0.0',d:'12/26',t:'風燈島復興計畫',i:['從平溪村莊出發，累積繁榮度，解鎖五階段村景、屋頂配色和天空擺飾','摸摸散步的夥伴，完成每日委託。分享村莊明信片，拜訪好友或回贈燈火','對戰可選公平房，雙方統一使用追蹤風暴，夥伴只陪跑。全員需更新至 8.0']},
  {v:'7.10.1',d:'12/26',t:'極速也能開村莊',i:['極速跑完 60 秒也算一局，累計 3 局開放修行、村莊和冒險。點亮至少一盞再得 1 福氣','極速完賽累計六種適用的每日任務，迷你王也算打王任務','小風每天送 2 福氣，每隻夥伴另外送一份。今天剛收服也能領']},
  {v:'7.10.0',d:'12/26',t:'對戰時秀出你的收藏',i:['好友對戰的房間和結算名單，名字旁邊會出現村莊舞台上擺的 1～3 樣收藏，點一下看得到名稱','你和朋友都要更新到這一版才看得到，重新打開遊戲就會更新']},

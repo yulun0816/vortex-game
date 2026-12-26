@@ -16,6 +16,17 @@ function isData(){
   if(typeof d.key!=='string'||!/^[a-f0-9]{24}$/.test(d.key)){d.key=Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(16).padStart(8,'0')).join('');store.set(ISKEY,d)}
   return d
 }
+// 首頁只讀取領獎狀態，不替未開放村莊的玩家建立資料。
+function isDue(d=store.get(ISKEY,null)){
+  return d?.day===today()&&!d.paid&&Number.isInteger(d.q)&&d.count>=isQuests[d.q]?.[2]
+}
+let isHomeDay=0;
+function isHomeBadge(){
+  isHomeDay=today();
+  const b=$('goVil'),active=RV.cu&&b.style.display!=='none',gift=active&&vGiftN()>0,due=active&&isDue();
+  b.classList.toggle('gift',!!(gift||due));
+  b.setAttribute('aria-label',['平溪村莊',gift?'紅包可領':'',due?'委託可領':''].filter(Boolean).join('，'))
+}
 function isDay(d){
   if(d.day===today())return;
   const last=d.q;
@@ -42,9 +53,12 @@ function isModel(d){
   return {lv,name:NAME||'小風',pets:vBuds(),theme:d.theme||0,spots:d.spots||[0,0,0,0,0,0],stage:vDecor(),key:d.key}
 }
 function isReset(){isGuest=null;isTab='';$('isSheet').style.display='none';$('vilv').classList.remove('visiting')}
+function isLighting(){
+  const h=new Date().getHours();
+  $('vilv').dataset.hour=h>=6&&h<16?'day':h>=16&&h<19?'dusk':'night'
+}
 function isScene(m){
-  const sky=$('isDecor'),h=new Date().getHours(),v=$('vilv');
-  v.dataset.hour=h>=6&&h<16?'day':h>=16&&h<19?'dusk':'night';
+  const sky=$('isDecor'),v=$('vilv');isLighting();
   v.dataset.lv=m.lv;v.style.setProperty('--roof',[0,156,277,24,44][m.theme]+'deg');
   const lantern=(c)=>`<svg viewBox="0 0 40 44">${vLan(20,18,c)}</svg>`;
   const icons=['',lantern(),lantern('#ffc136'),'<img src="art/sky_r.webp" alt="">','✦','<i class="isFire"></i>'];
@@ -56,12 +70,15 @@ function isScene(m){
   sky.innerHTML=html;
   $('isPets').innerHTML=m.pets.slice(0,3).map((id,i)=>`<button data-pet="${id}" aria-label="摸摸${BUD[id].n}" style="left:${12+i*27}%;animation-delay:-${i*3}s"><img alt="" src="art/${BUD[id].pic}.webp"><b></b></button>`).join('')
 }
+let isPaintDay=0;
 function isPaint(){
+  isPaintDay=today();
   const d=isData();isDay(d);
   if(!d.visited&&!isGuest){d.visited=1;store.set(ISKEY,d)}
   const m=isGuest||isModel(d),v=$('vilv');
   v.classList.toggle('visiting',!!isGuest);
   $('isOpen').innerHTML=`Lv.${m.lv} · ${isLevels[m.lv-1][1]}<small>${isGuest?(RV.cu?'回自己村莊':'回主選單'):'復興進度 · 布置 ›'}</small>`;
+  $('isQuest').classList.toggle('isReady',!isGuest&&isDue(d));
   $('isQuest').textContent=isGuest?'送禮':d.paid?'已領取':d.count>=isQuests[d.q][2]?'領獎！':'委託';
   isScene(m);
   v.querySelectorAll('.vB').forEach(b=>b.disabled=!!isGuest);
@@ -81,17 +98,30 @@ $('isPets').onclick=e=>{
   tone(660+i*110,.14,'triangle',.09);setTimeout(()=>b.lastChild.textContent='',1500)
 };
 function isBtn(k,t,on=false){return `<button class="${on?'pri':'sec'}" data-is="${k}">${t}</button>`}
+const isViews=['山間小屋','山路燈籠','夜市茶攤','新屋與天燈','煙火與天燈海'];
+function isProgress(d,stats){
+  const {lv,score,next,parts}=stats,base=isLevels[lv-1][0];
+  const pct=next?100*(score-base)/(next[0]-base):100;
+  const [name,goal,n]=isQuests[d.q];
+  return `<h3>風燈島復興計畫</h3>
+    <div class="isLevel">
+      <div><b>Lv.${lv}　${isLevels[lv-1][1]}</b><strong>繁榮度 ${score}</strong></div>
+      <progress aria-label="本階段復興進度" value="${pct}" max="100"></progress>
+      ${next?`<b>再 ${next[0]-score} 點 · ${next[1]}</b><small>解鎖${isViews[lv]}、${isThemes[lv]}屋瓦與${isThings[lv+1]}擺飾</small>`:'<b>全島復興！所有村景與擺飾都已解鎖</b>'}
+    </div>
+    <p>${isLevels[lv-1][2]}</p>
+    <button class="isTask" data-is="quest"><span>今日委託 · ${name}<small>${goal}　${d.count} / ${n}</small></span><b>${d.paid?'已領取':isDue(d)?'領獎 ›':'查看 ›'}</b></button>
+    <details><summary>繁榮度從哪裡來？</summary><div class="isParts">${parts.map(([k,n],i)=>`<div>${k}<small>每${['局 +1','勝 +2','星 +2','項 +2','隻 +5','次 +3','盞燈火 +1'][i]}</small><b>+${n}</b></div>`).join('')}</div></details>`+
+    isBtn('design','布置村莊')+isBtn('share','拜訪與送禮',true)
+}
 function isMenu(tab){
-  isTab=tab;vSlot=-1;$('vPick').style.display='none';
+  if(vSlot>=0){vSlot=-1;villPaint()}
+  isTab=tab;$('vPick').style.display='none';
   const el=$('isSheet'),d=isData();isDay(d);
-  const {lv,score,next,parts}=isStats(d),m=isModel(d);
+  const stats=isStats(d),{lv}=stats,m=isModel(d);
   let html='';
   if(tab==='home'){
-    html=`<h3>風燈島復興計畫</h3><b>Lv.${lv}　${isLevels[lv-1][1]}</b><p>${isLevels[lv-1][2]}</p>
-      <progress value="${score}" max="${next?.[0]||score}"></progress>
-      <strong>繁榮度 ${score} · ${next?'再 '+(next[0]-score)+' 點到「'+next[1]+'」':'全島復興！'}</strong>
-      <p>${parts.map(([k,n])=>k+' +'+n).join('　')}</p><p>完賽 +1、對戰勝利 +2、每顆故事星與成就 +2、收服夥伴 +5</p>`+
-      isBtn('quest','今日委託')+isBtn('design','布置村莊')+isBtn('share','拜訪與送禮',true)
+    html=isProgress(d,stats)
   }else if(tab==='quest'){
     const [name,goal,n]=isQuests[d.q];
     html=`<h3>今日委託 · ${name}</h3><p>${goal}　${d.count} / ${n}</p><progress value="${d.count}" max="${n}"></progress>
@@ -116,7 +146,13 @@ $('isSheet').onclick=e=>{
   if(['home','design','share','quest'].includes(k))return isMenu(k);
   const d=isData();isDay(d);const {lv}=isStats(d),i=Number(k.slice(-1));
   if(k==='claim'){
-    if(!d.paid&&d.count>=isQuests[d.q][2]){d.paid=true;d.jobs=(d.jobs||0)+1;store.set(ISKEY,d);cuGain(2);tone(880,.2,'triangle',.1)}
+    if(isDue(d)){
+      d.paid=true;d.jobs++;store.set(ISKEY,d);cuGain(2);tone(880,.2,'triangle',.1);
+      const after=isStats(d);
+      isPaint();isMenu('home');
+      toast(after.lv>lv?'村莊升級！'+isLevels[after.lv-1][1]:'福氣 +2，繁榮度 +3（共 '+after.score+'）');
+      return
+    }
   }else if(k.startsWith('spot'))isSpot=i;
   else if(k.startsWith('theme')&&i<lv)d.theme=i;
   else if(k.startsWith('item')&&i<=lv){d.spots=isModel(d).spots;d.spots[isSpot]=i}
@@ -168,3 +204,24 @@ async function isCardAction(k){
 $('vilv').querySelector('[data-close]').addEventListener('click',()=>{isClearHash();isReset()});
 function isBoot(){if(mode==='start'&&!VS&&location.hash.startsWith('#island-'))isVisit(location.hash)}
 window.addEventListener('hashchange',isBoot);
+
+// 主畫面版可能在背景停留一整夜。只更新可見頁面，保留輸入中的明信片。
+function isRefresh(){
+  if(document.hidden)return;
+  if($('start').classList.contains('on')){
+    if(isHomeDay!==today()){DM=dmLoad();$('goMiss').textContent='今日任務 '+DM.done.length+'/3';homeUI()}
+    else isHomeBadge()
+  }
+  if(!$('vilv').classList.contains('on'))return;
+  isLighting();
+  if(isPaintDay===today())return;
+  const paste=$('isPaste')?.value,tab=isTab;
+  villPaint();
+  if(tab){
+    isMenu(tab);
+    if(paste&&$('isPaste'))$('isPaste').value=paste
+  }
+}
+document.addEventListener('visibilitychange',isRefresh);
+window.addEventListener('pageshow',isRefresh);
+setInterval(isRefresh,60000);
