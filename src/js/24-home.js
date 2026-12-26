@@ -12,7 +12,7 @@ function storyAt(){
 }
 function homeUI(){
   const first=!got.tut&&!store.get('vortex_tutseen',0),b=store.get('vortex_d'+today(),0),best=raceRows()[0]?.s,at=storyAt(),vis=(i,o)=>{$(i).style.display=o?'':'none'};
-  vis('goTut',first);$('goTut').className=INV?'thin':'main';vis('goRace',!first||INV);vis('goSkip',first);vis('hMore',!first);vis('goAch',!first);vis('goGrow',!first&&(RV.cu||RV.sk));vis('goAdv',RV.cu);vis('goVil',!first&&RV.cu);$('hMore').classList.toggle('three',!!RV.cu);advHome();
+  vis('goTut',first);$('goTut').className=INV?'thin':'main';vis('goRace',!first||INV);vis('goSkip',first);vis('hMore',!first);vis('goAch',!first);vis('goGrow',!first&&(RV.cu||RV.sk));vis('goAdv',RV.cu);vis('goVil',!first&&RV.cu);$('goVil').classList.toggle('gift',!first&&!!RV.cu&&vGiftN()>0);$('hMore').classList.toggle('three',!!RV.cu);advHome();
   $('raceT').textContent=INV?`超越 ${fmt(INV.goal)} 分`:'極速挑戰 · 60 秒';
   $('raceI').textContent=INV?'好友向你下戰帖 · 極速 60 秒':best?`個人最佳 ${fmt(best)} 分`:'每十秒換一種玩法';
   $('dInfo').textContent=b?`今日最佳 ${fmt(b)}`:`${mmdd()} · ${dRule().n}`;

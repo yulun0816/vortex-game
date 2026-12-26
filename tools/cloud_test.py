@@ -44,7 +44,7 @@ async def main():
         G('/del',c=code);await A.reload();await A.wait_for_timeout(5000);d=json.loads(G('/dump'));chk('只刪列會再傳回來',len(d['saves'])==2)
         G('/cmd',c=code,x='重置');await A.reload();await A.wait_for_timeout(1800);chk('刪列後再重置仍有效',await A.x('CUL.f')==0)
         # 自己清除
-        await A.wait_for_timeout(4000);await A.x("rsReset();show('setv')");await A.click('#rsBtn');print('  ',await A.inner_text('#rsNote'));await A.click('#rsBtn');await A.wait_for_timeout(2200);chk('自己清除→全新、不連舊代碼',await A.x('CUL.f')==0 and await A.x('CLD') is None)
+        await A.wait_for_timeout(4000);await A.x("rsReset();show('setv')");await A.click('.resetBox summary');await A.click('#rsBtn');print('  ',await A.inner_text('#rsNote'));await A.click('#rsBtn');await A.wait_for_timeout(2200);chk('自己清除→全新、不連舊代碼',await A.x('CUL.f')==0 and await A.x('CLD') is None)
         # 舊後端
         G('/mode',m='old');O=await phone({**S,'vortex_pid':'"pOLD"'});await O.wait_for_timeout(3500);await O.x("cldUI()");chk('成績表沒更新時遊戲照常',await O.x('CUL.f')==300,await O.x("document.getElementById('cldS').textContent"));await O.x("begin('free')");await O.wait_for_timeout(300);G('/mode',m='ok')
         # 惡意資料

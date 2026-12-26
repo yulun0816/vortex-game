@@ -498,3 +498,17 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #start h1 span{display:block;font:bold 14px/1.2 system-ui,sans-serif;letter-spacing:.22em;color:#ffcd74;text-shadow:0 2px 2px #400e32;margin-top:7px}
 #start h1 span::before,#start h1 span::after{content:"✦";font-size:11px;margin:0 6px}
 @media(max-height:680px){#start h1 span{font-size:11px;margin-top:4px}#start .theme{margin-top:5px}}
+/* 村莊的紅包（7.8.0） */
+#goVil.gift:after{content:"";position:absolute;right:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#e8332f;border:2px solid #ffe9b1}
+#vilv #vGift{position:absolute;right:10px;top:122px;z-index:5;width:104px;min-height:84px;padding:5px 4px;border-radius:16px;background:linear-gradient(#fff6e2,#ffe2ad);color:#5a1a2a;border:2px solid #e9b452;box-shadow:0 4px #8d3a2b,0 7px 14px #1a0a2a90;font-size:12px;line-height:1.3}
+#vilv #vGift svg{display:block;width:28px;height:33px;margin:0 auto 1px}
+#vilv #vGift b,#vilv #vGift small{display:block}
+#vilv #vGift b{font-size:15px}
+#vilv #vGift small{font-size:12px}
+#vPop{position:absolute;right:44px;top:120px;z-index:6;color:#ffe27a;font-size:30px;font-weight:900;text-shadow:0 2px 0 #7a1f2a,0 0 12px #ffb63a;opacity:0;pointer-events:none}
+#vPop.go{animation:vpop 1.3s ease-out}
+@keyframes vpop{0%{opacity:0;transform:translateY(24px) scale(.6)}20%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-46px)}}
+#vilv .vB .env{position:absolute;right:8%;bottom:62%;width:13%;z-index:2}
+#vilv .vB .env svg{position:static;width:100%;height:auto;visibility:visible}
+@media(prefers-reduced-motion:no-preference){#vilv:not(.still) #vGift svg{animation:peek 1.6s ease-in-out infinite}}
+@media(max-height:665px){#vilv #vGift{top:92px;min-height:74px}#vPop{top:92px}}
