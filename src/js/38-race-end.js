@@ -1,8 +1,21 @@
 function raceCast(){
   if(S.en<1){windNote(S.wind,'風能量還沒滿');return}
-  S.en=0;S.homing=2.6;windNote(S.wind,'追蹤風暴 · 甩出自動追蹤');tone(990,.2,'triangle',.1)
+  S.en=0;S.homing=2.6;if(S.kind==='fast')S.fast.castN=(S.fast.castN||0)+1;windNote(S.wind,'追蹤風暴 · 甩出自動追蹤');tone(990,.2,'triangle',.1)
 }
 const raceRows=()=>store.get('vortex_sprint',[]);
+// 只在 60 秒完賽時結算，由 end() 防止重複。迷你王只算任務，不加收服次數。
+function raceProgress(){
+  if(S.kind!=='fast'||S.time>0)return '';
+  const r=S.fast,boss=r.beat?1:0,lit=Math.max(0,S.lit-boss);
+  rvTick();
+  if(lit)cuGain(1);
+  dmAdd('lit',lit);dmAdd('boss',boss);dmAdd('fling',S.maxFling,1);
+  dmAdd('streak',S.bestStreak,1);dmAdd('cast',r.castN||0);dmAdd('pure',r.pureN||0);
+  store.set('vortex_dm',DM);
+  const hint=!RV.cu?`再玩 ${RVC-RV.n} 局開放修行、村莊和冒險`:RV.nw?'已開放修行、村莊和冒險！':rvNew;
+  rvNew='';
+  return [lit?'福氣 +1':'',hint].filter(Boolean).join(' · ')
+}
 function raceEnd(){
   if(S.fast.world)return S.fast.world.co?coEnd():worldEnd();
   const r=S.fast;if(INV&&r.goal===INV.goal&&S.score>r.goal)INV=null;
@@ -14,8 +27,8 @@ function raceEnd(){
   $('s1').textContent=S.lit;$('s2').textContent=S.maxFling+' 盞';$('s3').textContent=S.recordLit||0;
   $('stat3').textContent='一甩點亮';$('build').textContent=PATHS[r.path][0]+'流 · '+RACE_EVENTS[r.event][0]+(r.beat?' · 擊倒迷你王':'');
   $('vsres').replaceChildren();$('again').textContent='再跑一局';$('share').textContent='複製挑戰連結';windResult();
-  const own=store.get('vortex_titles',[]),nt=TITLES.slice().reverse().find(t=>!own.includes(t.n)&&t.n!=='熱血旋風'/* 不鼓勵失控 */);$('why').textContent='';
-  $('goals').innerHTML=(S.score<rows[0].s?`<div>再 <b>${fmt(rows[0].s-S.score+1)}</b> 分就破個人最佳</div>`:'')+(nt?`<div>下一個稱號「${nt.n}」：<b>${nt.h}</b></div>`:'')+`<div>${kept?'個人紀錄已保存':'這台裝置存不下紀錄，請先截圖留念'}</div>`;
+  const own=store.get('vortex_titles',[]),nt=TITLES.slice().reverse().find(t=>!own.includes(t.n)&&t.n!=='熱血旋風'/* 不鼓勵失控 */);const progress=raceProgress();$('why').textContent='';
+  $('goals').innerHTML=(S.score<rows[0].s?`<div>再 <b>${fmt(rows[0].s-S.score+1)}</b> 分就破個人最佳</div>`:'')+(nt?`<div>下一個稱號「${nt.n}」：<b>${nt.h}</b></div>`:'')+`<div>${progress?progress+' · ':''}${kept?'個人紀錄已保存':'這台裝置存不下紀錄，請先截圖留念'}</div>`;
   show('over');$('over').scrollTop=0;
   // 開跑時是今天的題目就能上榜，跨過午夜才跑完也算開跑那天
   if(API_URL&&r.rank&&S.score>0)sqAdd('sprint',r.day,S.score,{w:6,f:S.maxFling,k:S.bestStreak,c:[r.path]},r.now-r.start);

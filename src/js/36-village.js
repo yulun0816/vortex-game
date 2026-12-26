@@ -39,10 +39,14 @@ const vFaces=d=>typeof d==='string'?d.split('|').slice(0,3).map(vFace).filter(Bo
 /* 名字旁邊的小圖，點一下說是什麼 */
 const vMini=(d,who)=>{const f=vFaces(d);return f.length?`<button class="vMini" data-vm="${esc(who+'的收藏：'+f.map(x=>x.n).join('、'))}" aria-label="${esc(who+'的收藏：'+f.map(x=>x.n).join('、'))}">${f.map(x=>`<img src="${x.p}" alt="" decoding="sync">`).join('')}</button>`:''};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vm]');if(b)toast(b.dataset.vm)});
-/* 每天的紅包（7.8.0）：夥伴 1／2／3 福氣（一般／進化／覺醒），還沒有夥伴就由小風送 2。
+/* 每天的紅包（7.8.0）：夥伴 1／2／3 福氣（一般／進化／覺醒），還小風固定另送 2。
    vortex_vgift 記 {d 哪一天, got 今天誰送過}。沒來就是沒拿，不做連續簽到。今天才收服的夥伴當天也能送 */
 const GKEY='vortex_vgift',VGME=2,vGot=()=>{const q=store.get(GKEY,null);return q&&q.d===today()&&Array.isArray(q.got)?q.got:[]};
-function vGift(){const g=vGot(),b=vBuds();if(!b.length)return g.length?[]:[['me',VGME]];return b.filter(id=>!g.includes(id)&&!g.includes('me')).map(id=>[id,budLv(id)])}
+function vGift(){
+  const got=vGot(),due=vBuds().filter(id=>!got.includes(id)).map(id=>[id,budLv(id)]);
+  if(!got.includes('me'))due.unshift(['me',VGME]);
+  return due
+}
 const vGiftN=()=>vGift().reduce((n,x)=>n+x[1],0);
 function vTake(){const l=vGift(),n=vGiftN();if(!n)return 0;store.set(GKEY,{d:today(),got:[...vGot(),...l.map(x=>x[0])]});cuGain(n);
   [784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.09),i*80));buzz(15);villPaint();$('vSay').textContent=`收到 ${n} 福氣，明天再來找我們玩！`;toast(`＋${n} 福氣（共 ${CUL.f}）${cuCan()?'，可以升級修行了！':''}`);
@@ -61,7 +65,7 @@ function villPaint(){$('vMe').src=ART.me_happy||ART.me;$('vilv').classList.toggl
   B('plaza').innerHTML=art('plaza')+`<span>燈會廣場<small>${vCats().length?'加成 · '+vCats().map(k=>VBON[k].s).join('、'):'擺上收藏，就有小加成'}</small></span>`;
   $('vSt').innerHTML=[0,1,2].map(i=>{const x=it[sh[i]];return i>=n?`<button class="no" data-vs="${i}"><i>鎖</i>還沒開放</button>`:x?`<button data-vs="${i}"><img src="${x.p}" alt="">${esc(x.n)}</button>`:`<button data-vs="${i}"><i>＋</i>擺一樣</button>`}).join('');
   const nx=vWhy().find(x=>!x[1]),em=sh.slice(0,n).some(k=>!it[k]),dup=!em&&n>1&&vCats().length<n;$('vSay').textContent=nw?'夥伴小屋有新朋友，去看看！':em?'廣場上有空位，挑一樣最得意的擺出來吧！':dup?'擺不同種類的收藏，加成才會變多喔！':nx?`${nx[0]}${nx[2]?`（${nx[2]}）`:''}，就能多擺一樣！`:'哇，這裡擺滿了我們的回憶！';
-  {const n=vGiftN(),me=!bs.length,e=$('vGift');e.style.display=n&&vSlot<0?'':'none';if(n){e.innerHTML=`${VENV}<b>領紅包</b><small>${me?'小風':'夥伴'}送你 ${n} 福氣</small>`;if(vSlot<0)$('vSay').textContent=me?'嘿，今天的紅包給你！':'大家準備了紅包，快來拿！'}}
+  {const n=vGiftN(),me=gf.length===1&&gf[0][0]==='me',e=$('vGift');e.style.display=n&&vSlot<0?'':'none';if(n){e.innerHTML=`${VENV}<b>領紅包</b><small>${me?'小風送你':gf[0][0]==='me'?'合計':'夥伴送你'} ${n} 福氣</small>`;if(vSlot<0)$('vSay').textContent=me?'嘿，今天的紅包給你！':'大家準備了紅包，快來拿！'}}
   const p=$('vPick');p.style.display=vSlot<0?'none':'';if(vSlot<0)return;
   const gs=[...new Set(Object.values(it).map(x=>x.g))];const oth=sh.slice(0,n).filter((k,i)=>i!==vSlot&&it[k]).map(k=>k[0]);p.innerHTML=`<h3>第 ${vSlot+1} 格要擺什麼？</h3><p class="vTip">自由玩、每日挑戰和故事有效，同一種只算一次</p>`+gs.map(k=>{const c=Object.keys(it).find(id=>it[id].g===k)[0],v=VBON[c];return`<p><b>${k}</b>${v?`<small class="vBon${oth.includes(c)?' had':''}">${oth.includes(c)?'已經有了：':'加成：'}${v.n}</small>`:''}</p><div class="gr">`+Object.keys(it).filter(id=>it[id].g===k).map(id=>`<button data-vi="${esc(id)}" class="${sh[vSlot]===id?'on':''}"><img src="${it[id].p}" alt="">${esc(it[id].n)}</button>`).join('')+'</div>'}).join('')+`<div class="row">${it[sh[vSlot]]?'<button class="sec" data-vi="">收起來</button>':''}<button class="sec" data-vx>關閉</button></div>`}
 $('goVil').addEventListener('click',villOpen);

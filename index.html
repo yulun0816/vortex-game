@@ -819,7 +819,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 
   <div class="ov" id="missv"><div class="card">
     <h2>今日任務</h2>
-    <p>每天換 3 個任務，所有模式都算（教學除外）。累積完成數會解鎖任務限定造型。</p>
+    <p>每天換 3 個任務。極速完賽計入點燈、一次甩出、純色、連中、施放技能和擊倒迷你王。教學、練習、冒險、世界王與合力打王不計。累積完成可解鎖造型。</p>
     <div class="ach" id="mlist"></div>
     <p id="mnote"></p>
     <div class="row"><button class="sec" data-close>返回</button></div>
@@ -1288,7 +1288,8 @@ const MT=[
 function dmLoad(){const d=store.get('vortex_dm',{});return d&&d.d===today()&&Array.isArray(d.done)?d:{d:today(),done:[]}}
 let DM=dmLoad(),mdone=store.get('vortex_mdone',0);
 function missions(){const r=mk(today()*7+3),pool=MT.slice(),out=[];for(let i=0;i<3;i++){const t=pool.splice(Math.floor(r()*pool.length),1)[0];out.push({...t,k:t.ks[i]})}return out}
-function dm(k,v,isMax){if(!S||S.tut||S.fast)return;if(DM.d!==today())DM=dmLoad();DM[k]=isMax?Math.max(DM[k]||0,v):(DM[k]||0)+v;
+function dm(k,v,isMax){if(!S||S.tut||S.fast)return;dmAdd(k,v,isMax)}
+function dmAdd(k,v,isMax){if(DM.d!==today())DM=dmLoad();DM[k]=isMax?Math.max(DM[k]||0,v):(DM[k]||0)+v;
   for(const m of missions())if(!DM.done.includes(m.id)&&(DM[m.id]||0)>=m.k){DM.done.push(m.id);mdone++;store.set('vortex_mdone',mdone);store.set('vortex_dm',DM);
     toast('今日任務完成：'+m.n(m.k));texts.push({x:W/2,y:200,s:'任務完成！',l:1.6,c:'#9ff0c0',big:1});tone(784,.25,'triangle',.12);setTimeout(()=>tone(1046,.3,'triangle',.12),120);
     if(mdone>=7)ach('m3');if(mdone>=20)ach('m10');if(mdone>=50)ach('m25')}}
@@ -2222,10 +2223,14 @@ const vFaces=d=>typeof d==='string'?d.split('|').slice(0,3).map(vFace).filter(Bo
 /* 名字旁邊的小圖，點一下說是什麼 */
 const vMini=(d,who)=>{const f=vFaces(d);return f.length?`<button class="vMini" data-vm="${esc(who+'的收藏：'+f.map(x=>x.n).join('、'))}" aria-label="${esc(who+'的收藏：'+f.map(x=>x.n).join('、'))}">${f.map(x=>`<img src="${x.p}" alt="" decoding="sync">`).join('')}</button>`:''};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vm]');if(b)toast(b.dataset.vm)});
-/* 每天的紅包（7.8.0）：夥伴 1／2／3 福氣（一般／進化／覺醒），還沒有夥伴就由小風送 2。
+/* 每天的紅包（7.8.0）：夥伴 1／2／3 福氣（一般／進化／覺醒），還小風固定另送 2。
    vortex_vgift 記 {d 哪一天, got 今天誰送過}。沒來就是沒拿，不做連續簽到。今天才收服的夥伴當天也能送 */
 const GKEY='vortex_vgift',VGME=2,vGot=()=>{const q=store.get(GKEY,null);return q&&q.d===today()&&Array.isArray(q.got)?q.got:[]};
-function vGift(){const g=vGot(),b=vBuds();if(!b.length)return g.length?[]:[['me',VGME]];return b.filter(id=>!g.includes(id)&&!g.includes('me')).map(id=>[id,budLv(id)])}
+function vGift(){
+  const got=vGot(),due=vBuds().filter(id=>!got.includes(id)).map(id=>[id,budLv(id)]);
+  if(!got.includes('me'))due.unshift(['me',VGME]);
+  return due
+}
 const vGiftN=()=>vGift().reduce((n,x)=>n+x[1],0);
 function vTake(){const l=vGift(),n=vGiftN();if(!n)return 0;store.set(GKEY,{d:today(),got:[...vGot(),...l.map(x=>x[0])]});cuGain(n);
   [784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.09),i*80));buzz(15);villPaint();$('vSay').textContent=`收到 ${n} 福氣，明天再來找我們玩！`;toast(`＋${n} 福氣（共 ${CUL.f}）${cuCan()?'，可以升級修行了！':''}`);
@@ -2244,7 +2249,7 @@ function villPaint(){$('vMe').src=ART.me_happy||ART.me;$('vilv').classList.toggl
   B('plaza').innerHTML=art('plaza')+`<span>燈會廣場<small>${vCats().length?'加成 · '+vCats().map(k=>VBON[k].s).join('、'):'擺上收藏，就有小加成'}</small></span>`;
   $('vSt').innerHTML=[0,1,2].map(i=>{const x=it[sh[i]];return i>=n?`<button class="no" data-vs="${i}"><i>鎖</i>還沒開放</button>`:x?`<button data-vs="${i}"><img src="${x.p}" alt="">${esc(x.n)}</button>`:`<button data-vs="${i}"><i>＋</i>擺一樣</button>`}).join('');
   const nx=vWhy().find(x=>!x[1]),em=sh.slice(0,n).some(k=>!it[k]),dup=!em&&n>1&&vCats().length<n;$('vSay').textContent=nw?'夥伴小屋有新朋友，去看看！':em?'廣場上有空位，挑一樣最得意的擺出來吧！':dup?'擺不同種類的收藏，加成才會變多喔！':nx?`${nx[0]}${nx[2]?`（${nx[2]}）`:''}，就能多擺一樣！`:'哇，這裡擺滿了我們的回憶！';
-  {const n=vGiftN(),me=!bs.length,e=$('vGift');e.style.display=n&&vSlot<0?'':'none';if(n){e.innerHTML=`${VENV}<b>領紅包</b><small>${me?'小風':'夥伴'}送你 ${n} 福氣</small>`;if(vSlot<0)$('vSay').textContent=me?'嘿，今天的紅包給你！':'大家準備了紅包，快來拿！'}}
+  {const n=vGiftN(),me=gf.length===1&&gf[0][0]==='me',e=$('vGift');e.style.display=n&&vSlot<0?'':'none';if(n){e.innerHTML=`${VENV}<b>領紅包</b><small>${me?'小風送你':gf[0][0]==='me'?'合計':'夥伴送你'} ${n} 福氣</small>`;if(vSlot<0)$('vSay').textContent=me?'嘿，今天的紅包給你！':'大家準備了紅包，快來拿！'}}
   const p=$('vPick');p.style.display=vSlot<0?'none':'';if(vSlot<0)return;
   const gs=[...new Set(Object.values(it).map(x=>x.g))];const oth=sh.slice(0,n).filter((k,i)=>i!==vSlot&&it[k]).map(k=>k[0]);p.innerHTML=`<h3>第 ${vSlot+1} 格要擺什麼？</h3><p class="vTip">自由玩、每日挑戰和故事有效，同一種只算一次</p>`+gs.map(k=>{const c=Object.keys(it).find(id=>it[id].g===k)[0],v=VBON[c];return`<p><b>${k}</b>${v?`<small class="vBon${oth.includes(c)?' had':''}">${oth.includes(c)?'已經有了：':'加成：'}${v.n}</small>`:''}</p><div class="gr">`+Object.keys(it).filter(id=>it[id].g===k).map(id=>`<button data-vi="${esc(id)}" class="${sh[vSlot]===id?'on':''}"><img src="${it[id].p}" alt="">${esc(it[id].n)}</button>`).join('')+'</div>'}).join('')+`<div class="row">${it[sh[vSlot]]?'<button class="sec" data-vi="">收起來</button>':''}<button class="sec" data-vx>關閉</button></div>`}
 $('goVil').addEventListener('click',villOpen);
@@ -2258,9 +2263,22 @@ $('vilv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   achRender();$('shelf').open=d.vb==='plaza';show('achv');$('achv').scrollTop=0;vBack=1});
 function raceCast(){
   if(S.en<1){windNote(S.wind,'風能量還沒滿');return}
-  S.en=0;S.homing=2.6;windNote(S.wind,'追蹤風暴 · 甩出自動追蹤');tone(990,.2,'triangle',.1)
+  S.en=0;S.homing=2.6;if(S.kind==='fast')S.fast.castN=(S.fast.castN||0)+1;windNote(S.wind,'追蹤風暴 · 甩出自動追蹤');tone(990,.2,'triangle',.1)
 }
 const raceRows=()=>store.get('vortex_sprint',[]);
+// 只在 60 秒完賽時結算，由 end() 防止重複。迷你王只算任務，不加收服次數。
+function raceProgress(){
+  if(S.kind!=='fast'||S.time>0)return '';
+  const r=S.fast,boss=r.beat?1:0,lit=Math.max(0,S.lit-boss);
+  rvTick();
+  if(lit)cuGain(1);
+  dmAdd('lit',lit);dmAdd('boss',boss);dmAdd('fling',S.maxFling,1);
+  dmAdd('streak',S.bestStreak,1);dmAdd('cast',r.castN||0);dmAdd('pure',r.pureN||0);
+  store.set('vortex_dm',DM);
+  const hint=!RV.cu?`再玩 ${RVC-RV.n} 局開放修行、村莊和冒險`:RV.nw?'已開放修行、村莊和冒險！':rvNew;
+  rvNew='';
+  return [lit?'福氣 +1':'',hint].filter(Boolean).join(' · ')
+}
 function raceEnd(){
   if(S.fast.world)return S.fast.world.co?coEnd():worldEnd();
   const r=S.fast;if(INV&&r.goal===INV.goal&&S.score>r.goal)INV=null;
@@ -2272,8 +2290,8 @@ function raceEnd(){
   $('s1').textContent=S.lit;$('s2').textContent=S.maxFling+' 盞';$('s3').textContent=S.recordLit||0;
   $('stat3').textContent='一甩點亮';$('build').textContent=PATHS[r.path][0]+'流 · '+RACE_EVENTS[r.event][0]+(r.beat?' · 擊倒迷你王':'');
   $('vsres').replaceChildren();$('again').textContent='再跑一局';$('share').textContent='複製挑戰連結';windResult();
-  const own=store.get('vortex_titles',[]),nt=TITLES.slice().reverse().find(t=>!own.includes(t.n)&&t.n!=='熱血旋風'/* 不鼓勵失控 */);$('why').textContent='';
-  $('goals').innerHTML=(S.score<rows[0].s?`<div>再 <b>${fmt(rows[0].s-S.score+1)}</b> 分就破個人最佳</div>`:'')+(nt?`<div>下一個稱號「${nt.n}」：<b>${nt.h}</b></div>`:'')+`<div>${kept?'個人紀錄已保存':'這台裝置存不下紀錄，請先截圖留念'}</div>`;
+  const own=store.get('vortex_titles',[]),nt=TITLES.slice().reverse().find(t=>!own.includes(t.n)&&t.n!=='熱血旋風'/* 不鼓勵失控 */);const progress=raceProgress();$('why').textContent='';
+  $('goals').innerHTML=(S.score<rows[0].s?`<div>再 <b>${fmt(rows[0].s-S.score+1)}</b> 分就破個人最佳</div>`:'')+(nt?`<div>下一個稱號「${nt.n}」：<b>${nt.h}</b></div>`:'')+`<div>${progress?progress+' · ':''}${kept?'個人紀錄已保存':'這台裝置存不下紀錄，請先截圖留念'}</div>`;
   show('over');$('over').scrollTop=0;
   // 開跑時是今天的題目就能上榜，跨過午夜才跑完也算開跑那天
   if(API_URL&&r.rank&&S.score>0)sqAdd('sprint',r.day,S.score,{w:6,f:S.maxFling,k:S.bestStreak,c:[r.path]},r.now-r.start);
@@ -2916,7 +2934,7 @@ function fling(auto){
   noise(.35,cold?600:300,cold?4000:2500,.12+n*.02);buzz(Math.min(60,10+n*5));
   const lab=(cold?'冷風 ':'')+(pure?(C[0].c==='g'?'純金 ':'純紅 '):'');
   if(n>=3||pure)texts.push({x:V.x,y:V.y-V.R-14,s:`${lab}${n} 盞 x${Math.min(n,8)}`,l:1.1,c:cold?'#bfe8ff':'#fff3b0',big:n>=6});
-  if(n>=6)shake=6;if(n>=6&&Y('meteor')&&T-(S.metT??-9)>3&&(S.metT=T,1))for(let i=0;i<2;i++)later(()=>{const c=S.tg.filter(t=>!t.lit&&t.k!=='boss');if(!c.length)return;const t=c[(Math.random()*c.length)|0];for(let j=0;j<14;j++)parts.push({x:t.x-60+j*4,y:t.y-90+j*6,vx:0,vy:0,l:.35,c:'#fff3b0',r:2.5});dmgT(t,2,2);texts.push({x:t.x,y:t.y-24,s:'流星！',l:.7,c:'#fff3b0'})},350+i*280);dm('fling',n,1);if(pure)dm('pure',1);if(n>=12)ach('fling10');if(pure&&n>=9)ach('pure8');V.s=0;V.heat=0;
+  if(n>=6)shake=6;if(n>=6&&Y('meteor')&&T-(S.metT??-9)>3&&(S.metT=T,1))for(let i=0;i<2;i++)later(()=>{const c=S.tg.filter(t=>!t.lit&&t.k!=='boss');if(!c.length)return;const t=c[(Math.random()*c.length)|0];for(let j=0;j<14;j++)parts.push({x:t.x-60+j*4,y:t.y-90+j*6,vx:0,vy:0,l:.35,c:'#fff3b0',r:2.5});dmgT(t,2,2);texts.push({x:t.x,y:t.y-24,s:'流星！',l:.7,c:'#fff3b0'})},350+i*280);dm('fling',n,1);if(pure){if(S.kind==='fast')S.fast.pureN=(S.fast.pureN||0)+1;else dm('pure',1)}if(n>=12)ach('fling10');if(pure&&n>=9)ach('pure8');V.s=0;V.heat=0;
 }
 
 /* ---------- 繩子與風泡泡：要用劃的、點的才能解開 ---------- */
@@ -3528,6 +3546,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.10.1',d:'12/26',t:'極速也能開村莊',i:['極速跑完 60 秒也算一局，累計 3 局開放修行、村莊和冒險。點亮至少一盞再得 1 福氣','極速完賽累計六種適用的每日任務，迷你王也算打王任務','小風每天送 2 福氣，每隻夥伴另外送一份。今天剛收服也能領']},
  {v:'7.10.0',d:'12/26',t:'對戰時秀出你的收藏',i:['好友對戰的房間和結算名單，名字旁邊會出現村莊舞台上擺的 1～3 樣收藏，點一下看得到名稱','你和朋友都要更新到這一版才看得到，重新打開遊戲就會更新']},
  {v:'7.9.0',d:'12/26',t:'村莊的擺設有加成了',i:['舞台上每擺一種收藏，就有一個小效果：夥伴的本事快 5%、小風稱號開局多 10% 風能量、天燈外觀多帶回福氣、世界王徽章打王第一下多扣 1 層、冒險與合力徽章第一次甩空不扣秒','同一種只算一次，三格擺不同種類最划算','自由玩、每日挑戰和故事有效，跟修行一樣；好友對戰、極速、世界王、合力打王和冒險不算']},
  {v:'7.8.0',d:'12/26',t:'夥伴每天送紅包',i:['每天到村莊，夥伴會送你福氣：一般 1、進化 2、覺醒 3，夥伴越多拿越多','還沒有夥伴也沒關係，小風會送你 2 福氣','有紅包還沒拿時，首頁的「村莊」會有小紅點。哪天沒來也不會少什麼']},

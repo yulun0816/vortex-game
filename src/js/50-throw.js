@@ -22,6 +22,6 @@ function fling(auto){
   noise(.35,cold?600:300,cold?4000:2500,.12+n*.02);buzz(Math.min(60,10+n*5));
   const lab=(cold?'冷風 ':'')+(pure?(C[0].c==='g'?'純金 ':'純紅 '):'');
   if(n>=3||pure)texts.push({x:V.x,y:V.y-V.R-14,s:`${lab}${n} 盞 x${Math.min(n,8)}`,l:1.1,c:cold?'#bfe8ff':'#fff3b0',big:n>=6});
-  if(n>=6)shake=6;if(n>=6&&Y('meteor')&&T-(S.metT??-9)>3&&(S.metT=T,1))for(let i=0;i<2;i++)later(()=>{const c=S.tg.filter(t=>!t.lit&&t.k!=='boss');if(!c.length)return;const t=c[(Math.random()*c.length)|0];for(let j=0;j<14;j++)parts.push({x:t.x-60+j*4,y:t.y-90+j*6,vx:0,vy:0,l:.35,c:'#fff3b0',r:2.5});dmgT(t,2,2);texts.push({x:t.x,y:t.y-24,s:'流星！',l:.7,c:'#fff3b0'})},350+i*280);dm('fling',n,1);if(pure)dm('pure',1);if(n>=12)ach('fling10');if(pure&&n>=9)ach('pure8');V.s=0;V.heat=0;
+  if(n>=6)shake=6;if(n>=6&&Y('meteor')&&T-(S.metT??-9)>3&&(S.metT=T,1))for(let i=0;i<2;i++)later(()=>{const c=S.tg.filter(t=>!t.lit&&t.k!=='boss');if(!c.length)return;const t=c[(Math.random()*c.length)|0];for(let j=0;j<14;j++)parts.push({x:t.x-60+j*4,y:t.y-90+j*6,vx:0,vy:0,l:.35,c:'#fff3b0',r:2.5});dmgT(t,2,2);texts.push({x:t.x,y:t.y-24,s:'流星！',l:.7,c:'#fff3b0'})},350+i*280);dm('fling',n,1);if(pure){if(S.kind==='fast')S.fast.pureN=(S.fast.pureN||0)+1;else dm('pure',1)}if(n>=12)ach('fling10');if(pure&&n>=9)ach('pure8');V.s=0;V.heat=0;
 }
 

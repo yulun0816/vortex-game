@@ -14,7 +14,8 @@ const MT=[
 function dmLoad(){const d=store.get('vortex_dm',{});return d&&d.d===today()&&Array.isArray(d.done)?d:{d:today(),done:[]}}
 let DM=dmLoad(),mdone=store.get('vortex_mdone',0);
 function missions(){const r=mk(today()*7+3),pool=MT.slice(),out=[];for(let i=0;i<3;i++){const t=pool.splice(Math.floor(r()*pool.length),1)[0];out.push({...t,k:t.ks[i]})}return out}
-function dm(k,v,isMax){if(!S||S.tut||S.fast)return;if(DM.d!==today())DM=dmLoad();DM[k]=isMax?Math.max(DM[k]||0,v):(DM[k]||0)+v;
+function dm(k,v,isMax){if(!S||S.tut||S.fast)return;dmAdd(k,v,isMax)}
+function dmAdd(k,v,isMax){if(DM.d!==today())DM=dmLoad();DM[k]=isMax?Math.max(DM[k]||0,v):(DM[k]||0)+v;
   for(const m of missions())if(!DM.done.includes(m.id)&&(DM[m.id]||0)>=m.k){DM.done.push(m.id);mdone++;store.set('vortex_mdone',mdone);store.set('vortex_dm',DM);
     toast('今日任務完成：'+m.n(m.k));texts.push({x:W/2,y:200,s:'任務完成！',l:1.6,c:'#9ff0c0',big:1});tone(784,.25,'triangle',.12);setTimeout(()=>tone(1046,.3,'triangle',.12),120);
     if(mdone>=7)ach('m3');if(mdone>=20)ach('m10');if(mdone>=50)ach('m25')}}
