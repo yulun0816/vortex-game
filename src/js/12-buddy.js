@@ -43,6 +43,7 @@ function budUI(){
         <section><b>${k?B.n:'？？？'}</b>${l?`<span class="tier t-${['','普通','強力','傳說'][l]}">${BLV[l]}</span>`:''}${nw.includes(id)?'<strong>新！</strong>':''}</section>
         ${l?`<button data-b="${id}" class="${id===eq?'cur':''}">${id===eq?'換下':'帶上'}</button>`:'<strong>未收服</strong>'}</header>
         <small>${l?B.d(B.p[l-1]):`打倒「${BKN[id]}」`}</small>
+        ${l?`<small class="bondTag">♥ ${bondInfo(id).name} · 好感 ${bondInfo(id).points} / 16</small>`:''}
         ${growBar(k/n*100)}<small><strong>${Math.min(k,n)} / ${n}</strong>　${budNext(id)}${l&&l<3?`（${B.u||'冷卻'} ${B.p[l-1]} → ${B.p[l]}）`:''}</small>
         ${l<3?`<small class="bWh growWhere">${budWhere(id)}</small>${budGo(id)}`:''}</article>`
     }).join('')

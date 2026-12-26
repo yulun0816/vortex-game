@@ -669,6 +669,16 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .pairGlow{position:absolute;width:5px;height:5px;border-radius:50%;background:#fffcca;box-shadow:0 0 5px 2px #ffeb68,0 0 12px 4px #daf96b88}
 @keyframes flyLight{0%,100%{opacity:.25}50%{transform:translate(7px,-10px);opacity:1}}
 @media(prefers-reduced-motion:no-preference){#vilv.on:not(.still) .pairGlow{animation:flyLight 4s ease-in-out infinite}}
+
+/* 夥伴好感度 */
+#isSheet .bondRow{display:grid;grid-template-columns:54px 1fr auto;gap:6px;align-items:center;margin:9px 0;background:#fff9ee;color:#452442;border:1px solid #ebcc9e;border-radius:17px;padding:10px;text-align:left}
+.bondRow img{width:54px;height:54px;object-fit:contain}
+.bondRow em,#budlist .bondTag{font-size:13px;font-style:normal;font-weight:800;color:#ae3052}
+#isSheet .bondRow progress{width:100%;height:10px;margin:3px 0;accent-color:#d44367}
+.bondRow footer{grid-column:1/-1;font-size:13px;color:#70435a;padding-top:5px;border-top:1px dashed #e0c7b6}
+#isSheet .bondRow button{padding-inline:9px}
+#isPets .bondGold{position:absolute;top:-9px;left:0;font-style:normal;font-size:19px;color:#ffdf54;text-shadow:0 1px 3px #5f2214,0 0 8px gold}
+@media(max-width:350px){#isSheet .bondRow{grid-template-columns:40px 1fr auto;padding:7px;font-size:14px}.bondRow img{width:40px;height:40px}}
 </style>
 <div class="pwatop" aria-hidden="true"></div>
 <div class="stage">
@@ -1139,7 +1149,7 @@ let cuBack='start';
 /* 分批開放：新玩家玩完 RVC 局才開修行，打倒第一隻王（或玩完 RVK 局）才開技能頁；以前玩過的人直接全開。福氣從第一局就開始存 */
 const RVC=3,RVK=10;let RV=store.get('vortex_rv',null),rvNew='';
 if(!RV){const o=rec.wave||bossK||cuSum()||CUL.f||store.get('vortex_total',0)||Object.keys(store.get('vortex_story4',{})).length||Object.keys(store.get('vortex_story2',{})).length;RV={n:0,cu:o?1:0,sk:o?1:0};if(o)store.set('vortex_rv',RV)}
-function rvTick(){if(S.tut)return;RV.n++;RV.nw=0;if(!RV.cu&&RV.n>=RVC)RV.cu=RV.nw=1;isRun();if(!RV.sk&&(bossK>0||RV.n>=RVK)){RV.sk=1;rvNew='開放「主動技能」！'}store.set('vortex_rv',RV)}
+function rvTick(){if(S.tut)return;if(S.bud&&bondAdd(S.bud.id,"run"))toast(BUD[S.bud.id].n+" 同行 · 好感 +1");RV.n++;RV.nw=0;if(!RV.cu&&RV.n>=RVC)RV.cu=RV.nw=1;isRun();if(!RV.sk&&(bossK>0||RV.n>=RVK)){RV.sk=1;rvNew='開放「主動技能」！'}store.set('vortex_rv',RV)}
 function grUI(){const b=$('goGrow'),n=Object.keys(ACT).filter(open).length,nk=RV.sk&&store.get('vortex_sknew',0),up=RV.cu&&cuCan(),nb=budNew().length;b.innerHTML=`變強${up||nk||nb?'<span class="dot"></span>':''}<small>${nb?'有新夥伴':nk?'有新技能':up?'可以升級':RV.cu?'修行 '+cuRank():ACT[act].n}</small>`}
 function grTab(k){if(k==='sk'){store.set('vortex_sknew',0);skList();show('skov')}else if(k==='bd'){budUI();show('budv')}else{cuUI();show('cultv')}
   const ok={cu:RV.cu,sk:RV.sk,bd:budOpen()},two=Object.values(ok).filter(Boolean).length>1;document.querySelectorAll('.gtab').forEach(e=>{e.style.display=two?'':'none';e.parentNode.querySelector('h2').textContent=two?'變強':{cu:'小風修行',sk:'主動技能',bd:'夥伴'}[k]});document.querySelectorAll('[data-gt]').forEach(b=>{b.classList.toggle('on',b.dataset.gt===k);b.style.display=ok[b.dataset.gt]?'':'none'})}
@@ -1203,6 +1213,7 @@ function budUI(){
         <section><b>${k?B.n:'？？？'}</b>${l?`<span class="tier t-${['','普通','強力','傳說'][l]}">${BLV[l]}</span>`:''}${nw.includes(id)?'<strong>新！</strong>':''}</section>
         ${l?`<button data-b="${id}" class="${id===eq?'cur':''}">${id===eq?'換下':'帶上'}</button>`:'<strong>未收服</strong>'}</header>
         <small>${l?B.d(B.p[l-1]):`打倒「${BKN[id]}」`}</small>
+        ${l?`<small class="bondTag">♥ ${bondInfo(id).name} · 好感 ${bondInfo(id).points} / 16</small>`:''}
         ${growBar(k/n*100)}<small><strong>${Math.min(k,n)} / ${n}</strong>　${budNext(id)}${l&&l<3?`（${B.u||'冷卻'} ${B.p[l-1]} → ${B.p[l]}）`:''}</small>
         ${l<3?`<small class="bWh growWhere">${budWhere(id)}</small>${budGo(id)}`:''}</article>`
     }).join('')
@@ -2370,6 +2381,55 @@ $('vilv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(!d.vb)return;if(vSlot>=0){vSlot=-1;return villPaint()}
   if(d.vb==='bud'){cuBack='start';grTab('bd');vBack=1;return}
   achRender();$('shelf').open=d.vb==='plaza';show('achv');$('achv').scrollTop=0;vBack=1});
+// 好感度只改村莊互動。每隻每天可摸摸、同行各一次，使用裝置的遊戲日。
+const BOND_KEY='vortex_bonds',bondSteps=[[0,'初識'],[3,'熟悉'],[8,'好友'],[16,'知心']];
+const bondWords={
+  king:'我把最亮的燈留給你了！',rabbit:'今晚一起去屋頂看月亮吧！',dragon:'跟著我的尾巴，一起跳舞！',
+  ice:'幫你留了一朵不會融化的雪花。',horse:'跑慢一點，我想跟你並肩走。',ingot:'今天的好運，分你一半！',
+  twins:'我倆都想坐在你肩上！',mother:'你的心願，我送上天空了。',thunder:'別怕，這是我在替你打鼓！',lion:'你一拍手，我就跳上梅花樁！'
+};
+function bondData(){
+  const d=store.get(BOND_KEY,null);
+  return d&&typeof d==='object'&&!Array.isArray(d)?d:{}
+}
+function bondInfo(id,d=bondData()){
+  const r=d[id],points=Number.isInteger(r?.points)?Math.max(0,Math.min(16,r.points)):0;
+  const tier=bondSteps.filter(([n])=>n<=points).length-1;
+  return {points,tier,name:bondSteps[tier][1],next:bondSteps[tier+1],pet:r?.pet===today(),run:r?.run===today()}
+}
+function bondAdd(id,kind){
+  if(!Object.prototype.hasOwnProperty.call(BUD,id)||!budLv(id)||!['pet','run'].includes(kind)||isGuest)return false;
+  const d=bondData(),b=bondInfo(id,d);
+  if(!b.next||b[kind])return false;
+  d[id]={points:b.points+1,pet:b.pet?today():0,run:b.run?today():0,[kind]:today()};
+  store.set(BOND_KEY,d);
+  return bondInfo(id).points===b.points+1
+}
+function bondPet(id){
+  const added=bondAdd(id,'pet'),b=bondInfo(id);
+  const msg=b.tier>=2?bondWords[id]:b.tier?'牠開心地靠過來了！':'牠輕輕蹭了蹭你的手。';
+  return (added?'好感 +1 · ':'')+BUD[id].n+'　'+msg
+}
+function bondList(){
+  const ids=vBuds(),d=bondData();
+  return '<h3>夥伴好感度</h3><p>每隻每天摸摸、帶上完賽各 +1。好感不會下降，與戰力無關。</p>'+
+    (ids.length?ids.map(id=>{
+      const b=bondInfo(id,d),pet=BUD[id];
+      return `<article class="bondRow">
+        <img src="art/${pet.pic}.webp" alt=""><div><b>${pet.n}</b> <em>♥ ${b.name}</em>
+        <progress aria-label="${pet.n}好感度" max="${b.next?.[0]||16}" value="${b.points}"></progress>
+        <small>${b.next?b.points+' / '+b.next[0]+' · 下一階 '+b.next[1]:'16 / 16 · 金心已解鎖'}</small></div>
+        <button data-bond="${id}" class="${b.pet||!b.next?'sec':'pri'}">${!b.next?'說說話':b.pet?'已摸摸':'摸摸'}</button>
+        <footer>${b.next?(b.run?'✓ 今日已同行完賽':budEq()===id?'已帶上，完賽一次 +1':'到「夥伴小屋」帶上，完賽 +1'):'♥ 知心夥伴'}${b.tier>=2?'　「'+bondWords[id]+'」':''}</footer></article>`
+    }).join(''):'<p>打倒同一種燈籠王 5 次，就能收服第一隻夥伴。</p>')+
+    '<p>成為好友可解鎖專屬對話，知心夥伴在村莊會帶著金心。</p>'
+}
+function bondTouch(id){
+  if(isGuest||isTab!=='bonds'||!vBuds().includes(id))return;
+  const y=$('isSheet').scrollTop,msg=bondPet(id);
+  isScene(isModel(isData()));isMenu('bonds');$('isSheet').scrollTop=y;
+  $('vSay').textContent=msg;toast(msg)
+}
 // 風燈島。每日委託依遊戲日輪替，舊存檔的星數、夥伴和成就直接計入。
 const ISKEY='vortex_island',isLevels=[
   [0,'山間小村','暴風帶走了風燈島的光。小風和天燈仔沿著山路，尋找散落的燈火。'],
@@ -2441,7 +2501,7 @@ function isScene(m){
   if(m.lv===5)html+='<i class="isFire"></i><i class="isFire"></i>';
   if(m.glow===true)html+=Array.from({length:17},(_,i)=>`<i class="pairGlow" style="left:${(i*37)%94+2}%;top:${(i*23)%85+7}%;animation-delay:-${i*.7}s"></i>`).join('');
   sky.innerHTML=html;
-  $('isPets').innerHTML=m.pets.slice(0,3).map((id,i)=>`<button data-pet="${id}" aria-label="摸摸${BUD[id].n}" style="left:${12+i*27}%;animation-delay:-${i*3}s"><img alt="" src="art/${BUD[id].pic}.webp"><b></b></button>`).join('')
+  $('isPets').innerHTML=m.pets.slice(0,3).map((id,i)=>`<button data-pet="${id}" aria-label="摸摸${BUD[id].n}" style="left:${12+i*27}%;animation-delay:-${i*3}s"><img alt="" src="art/${BUD[id].pic}.webp"><b></b>${!isGuest&&bondInfo(id).tier===3?'<i class="bondGold">♥</i>':''}</button>`).join('')
 }
 let isPaintDay=0;
 function isPaint(){
@@ -2467,8 +2527,13 @@ $('isPets').onclick=e=>{
   const id=b.dataset.pet,i=isPet++%3;
   b.querySelector('b').textContent=['♥','♪','！'][i];
   $('vSay').textContent=BUD[id].n+['蹭了蹭你的手！','哼起了燈會小曲。','發現了一道流星！'][i];
+  if(!isGuest){
+    const msg=bondPet(id);
+    if(msg.startsWith('好感')||bondInfo(id).tier>=2)$('vSay').textContent=msg;
+    if(bondInfo(id).tier===3&&!b.querySelector('.bondGold'))b.insertAdjacentHTML('beforeend','<i class="bondGold">♥</i>')
+  }
   if(!reduced())b.firstChild.animate([{transform:'rotate(-12deg)'},{transform:'translateY(-9px) scale(1.15)'},{transform:'rotate(9deg)'}],450);
-  tone(660+i*110,.14,'triangle',.09);setTimeout(()=>b.lastChild.textContent='',1500)
+  tone(660+i*110,.14,'triangle',.09);setTimeout(()=>b.querySelector('b').textContent='',1500)
 };
 function isBtn(k,t,on=false){return `<button class="${on?'pri':'sec'}" data-is="${k}">${t}</button>`}
 const isViews=['山間小屋','山路燈籠','夜市茶攤','新屋與天燈','煙火與天燈海'];
@@ -2485,7 +2550,7 @@ function isProgress(d,stats){
     <p>${isLevels[lv-1][2]}</p>
     <button class="isTask" data-is="quest"><span>今日委託 · ${name}<small>${goal}　${d.count} / ${n}</small></span><b>${d.paid?'已領取':isDue(d)?'領獎 ›':'查看 ›'}</b></button>
     <details><summary>繁榮度從哪裡來？</summary><div class="isParts">${parts.map(([k,n],i)=>`<div>${k}<small>每${['局 +1','勝 +2','星 +2','項 +2','隻 +5','次 +3','盞燈火 +1'][i]}</small><b>+${n}</b></div>`).join('')}</div></details>`+
-    isBtn('design','布置村莊')+isBtn('share','拜訪與送禮',true)
+    isBtn('bonds','夥伴好感度')+isBtn('design','布置村莊')+isBtn('share','拜訪與送禮',true)
 }
 function isMenu(tab){
   if(vSlot>=0){vSlot=-1;villPaint()}
@@ -2493,7 +2558,7 @@ function isMenu(tab){
   const el=$('isSheet'),d=isData();isDay(d);
   const stats=isStats(d),{lv}=stats,m=isModel(d);
   let html='';
-  if(tab==='pairs'&&!isGuest){html=pairBoard(d)}else if(tab==='home'){
+  if(tab==='bonds'&&!isGuest){html=bondList()}else if(tab==='pairs'&&!isGuest){html=pairBoard(d)}else if(tab==='home'){
     html=isProgress(d,stats)
   }else if(tab==='quest'){
     const [name,goal,n]=isQuests[d.q];
@@ -2512,7 +2577,7 @@ function isMenu(tab){
 $('isOpen').onclick=()=>isGuest?isLeave():isMenu('home');
 $('isQuest').onclick=()=>isMenu(isGuest?'share':'quest');
 $('isSheet').onclick=e=>{
-  e.stopPropagation();const k=e.target.closest('button')?.dataset.is;if(!k)return;
+  e.stopPropagation();const buddy=e.target.closest('[data-bond]');if(buddy)return bondTouch(buddy.dataset.bond);const k=e.target.closest('button')?.dataset.is;if(!k)return;
   if(k==='close'){isTab='';$('isSheet').style.display='none';return}
   if(k==='copy'||k==='paste'||k==='receive')return isCardAction(k);
   if(isGuest)return;
@@ -2520,7 +2585,7 @@ $('isSheet').onclick=e=>{
     if(/^flip[0-7]$/.test(k))return pairFlip(+k.slice(-1));
     if(k==='againPairs'){pairRound=pairDeal();return isMenu('pairs')}
   }
-  if(['home','design','share','quest'].includes(k))return isMenu(k);
+  if(['home','design','share','quest','bonds'].includes(k))return isMenu(k);
   const d=isData();isDay(d);const {lv}=isStats(d),i=Number(k.slice(-1));
   if(k==='glow'&&d.pairBest)d.glow=!d.glow;
   else if(k==='claim'){
@@ -3939,6 +4004,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'8.2.0',d:'12/26',t:'和夥伴交朋友',i:['在村莊摸摸夥伴，或到復興進度打開「夥伴好感度」看所有夥伴','每隻每天摸摸與同行完賽各加 1 點。成為好友解鎖對話，知心夥伴在村莊會帶著金心','好感度不影響夥伴能力、對戰或福氣，也不會因為沒上線而下降']},
  {v:'8.1.0',d:'12/26',t:'夥伴翻翻樂',i:['到村莊點小月兔，找出四對相同的夥伴。不計時，暫時離開村莊也能接著玩','第一次完成會解鎖螢火蟲，可在「布置村莊」開關。明信片也看得到','每次重玩都會重新洗牌，挑戰用更少回合完成']},
  {v:'8.0.1',d:'12/26',t:'下一盞燈在哪裡？',i:['復興進度可查看下一級的村景、屋瓦和擺飾，還能看每項繁榮度的來源','村莊紅點也會提醒你領取委託獎勵，領取後可看到繁榮度變化','跨日回到村莊會更新紅包與委託，保留正在輸入的好友連結']},
  {v:'8.0.0',d:'12/26',t:'風燈島復興計畫',i:['從平溪村莊出發，累積繁榮度，解鎖五階段村景、屋頂配色和天空擺飾','摸摸散步的夥伴，完成每日委託。分享村莊明信片，拜訪好友或回贈燈火','對戰可選公平房，雙方統一使用追蹤風暴，夥伴只陪跑。全員需更新至 8.0']},

@@ -69,7 +69,7 @@ function isScene(m){
   if(m.lv===5)html+='<i class="isFire"></i><i class="isFire"></i>';
   if(m.glow===true)html+=Array.from({length:17},(_,i)=>`<i class="pairGlow" style="left:${(i*37)%94+2}%;top:${(i*23)%85+7}%;animation-delay:-${i*.7}s"></i>`).join('');
   sky.innerHTML=html;
-  $('isPets').innerHTML=m.pets.slice(0,3).map((id,i)=>`<button data-pet="${id}" aria-label="摸摸${BUD[id].n}" style="left:${12+i*27}%;animation-delay:-${i*3}s"><img alt="" src="art/${BUD[id].pic}.webp"><b></b></button>`).join('')
+  $('isPets').innerHTML=m.pets.slice(0,3).map((id,i)=>`<button data-pet="${id}" aria-label="摸摸${BUD[id].n}" style="left:${12+i*27}%;animation-delay:-${i*3}s"><img alt="" src="art/${BUD[id].pic}.webp"><b></b>${!isGuest&&bondInfo(id).tier===3?'<i class="bondGold">♥</i>':''}</button>`).join('')
 }
 let isPaintDay=0;
 function isPaint(){
@@ -95,8 +95,13 @@ $('isPets').onclick=e=>{
   const id=b.dataset.pet,i=isPet++%3;
   b.querySelector('b').textContent=['♥','♪','！'][i];
   $('vSay').textContent=BUD[id].n+['蹭了蹭你的手！','哼起了燈會小曲。','發現了一道流星！'][i];
+  if(!isGuest){
+    const msg=bondPet(id);
+    if(msg.startsWith('好感')||bondInfo(id).tier>=2)$('vSay').textContent=msg;
+    if(bondInfo(id).tier===3&&!b.querySelector('.bondGold'))b.insertAdjacentHTML('beforeend','<i class="bondGold">♥</i>')
+  }
   if(!reduced())b.firstChild.animate([{transform:'rotate(-12deg)'},{transform:'translateY(-9px) scale(1.15)'},{transform:'rotate(9deg)'}],450);
-  tone(660+i*110,.14,'triangle',.09);setTimeout(()=>b.lastChild.textContent='',1500)
+  tone(660+i*110,.14,'triangle',.09);setTimeout(()=>b.querySelector('b').textContent='',1500)
 };
 function isBtn(k,t,on=false){return `<button class="${on?'pri':'sec'}" data-is="${k}">${t}</button>`}
 const isViews=['山間小屋','山路燈籠','夜市茶攤','新屋與天燈','煙火與天燈海'];
@@ -113,7 +118,7 @@ function isProgress(d,stats){
     <p>${isLevels[lv-1][2]}</p>
     <button class="isTask" data-is="quest"><span>今日委託 · ${name}<small>${goal}　${d.count} / ${n}</small></span><b>${d.paid?'已領取':isDue(d)?'領獎 ›':'查看 ›'}</b></button>
     <details><summary>繁榮度從哪裡來？</summary><div class="isParts">${parts.map(([k,n],i)=>`<div>${k}<small>每${['局 +1','勝 +2','星 +2','項 +2','隻 +5','次 +3','盞燈火 +1'][i]}</small><b>+${n}</b></div>`).join('')}</div></details>`+
-    isBtn('design','布置村莊')+isBtn('share','拜訪與送禮',true)
+    isBtn('bonds','夥伴好感度')+isBtn('design','布置村莊')+isBtn('share','拜訪與送禮',true)
 }
 function isMenu(tab){
   if(vSlot>=0){vSlot=-1;villPaint()}
@@ -121,7 +126,7 @@ function isMenu(tab){
   const el=$('isSheet'),d=isData();isDay(d);
   const stats=isStats(d),{lv}=stats,m=isModel(d);
   let html='';
-  if(tab==='pairs'&&!isGuest){html=pairBoard(d)}else if(tab==='home'){
+  if(tab==='bonds'&&!isGuest){html=bondList()}else if(tab==='pairs'&&!isGuest){html=pairBoard(d)}else if(tab==='home'){
     html=isProgress(d,stats)
   }else if(tab==='quest'){
     const [name,goal,n]=isQuests[d.q];
@@ -140,7 +145,7 @@ function isMenu(tab){
 $('isOpen').onclick=()=>isGuest?isLeave():isMenu('home');
 $('isQuest').onclick=()=>isMenu(isGuest?'share':'quest');
 $('isSheet').onclick=e=>{
-  e.stopPropagation();const k=e.target.closest('button')?.dataset.is;if(!k)return;
+  e.stopPropagation();const buddy=e.target.closest('[data-bond]');if(buddy)return bondTouch(buddy.dataset.bond);const k=e.target.closest('button')?.dataset.is;if(!k)return;
   if(k==='close'){isTab='';$('isSheet').style.display='none';return}
   if(k==='copy'||k==='paste'||k==='receive')return isCardAction(k);
   if(isGuest)return;
@@ -148,7 +153,7 @@ $('isSheet').onclick=e=>{
     if(/^flip[0-7]$/.test(k))return pairFlip(+k.slice(-1));
     if(k==='againPairs'){pairRound=pairDeal();return isMenu('pairs')}
   }
-  if(['home','design','share','quest'].includes(k))return isMenu(k);
+  if(['home','design','share','quest','bonds'].includes(k))return isMenu(k);
   const d=isData();isDay(d);const {lv}=isStats(d),i=Number(k.slice(-1));
   if(k==='glow'&&d.pairBest)d.glow=!d.glow;
   else if(k==='claim'){

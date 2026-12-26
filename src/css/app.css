@@ -616,3 +616,13 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .pairGlow{position:absolute;width:5px;height:5px;border-radius:50%;background:#fffcca;box-shadow:0 0 5px 2px #ffeb68,0 0 12px 4px #daf96b88}
 @keyframes flyLight{0%,100%{opacity:.25}50%{transform:translate(7px,-10px);opacity:1}}
 @media(prefers-reduced-motion:no-preference){#vilv.on:not(.still) .pairGlow{animation:flyLight 4s ease-in-out infinite}}
+
+/* 夥伴好感度 */
+#isSheet .bondRow{display:grid;grid-template-columns:54px 1fr auto;gap:6px;align-items:center;margin:9px 0;background:#fff9ee;color:#452442;border:1px solid #ebcc9e;border-radius:17px;padding:10px;text-align:left}
+.bondRow img{width:54px;height:54px;object-fit:contain}
+.bondRow em,#budlist .bondTag{font-size:13px;font-style:normal;font-weight:800;color:#ae3052}
+#isSheet .bondRow progress{width:100%;height:10px;margin:3px 0;accent-color:#d44367}
+.bondRow footer{grid-column:1/-1;font-size:13px;color:#70435a;padding-top:5px;border-top:1px dashed #e0c7b6}
+#isSheet .bondRow button{padding-inline:9px}
+#isPets .bondGold{position:absolute;top:-9px;left:0;font-style:normal;font-size:19px;color:#ffdf54;text-shadow:0 1px 3px #5f2214,0 0 8px gold}
+@media(max-width:350px){#isSheet .bondRow{grid-template-columns:40px 1fr auto;padding:7px;font-size:14px}.bondRow img{width:40px;height:40px}}
