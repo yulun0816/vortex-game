@@ -694,6 +694,18 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #isSheet .talePage button[aria-current=step]{background:#663364;color:#fff}
 #isSheet .talePage button:disabled{background:#ede5d9;color:#77645b;opacity:1}
 @media(max-height:660px){.talePage img{width:48px;height:48px}#isSheet .talePage p{font-size:15px;line-height:1.6;padding:4px 12px}}
+
+/* 自由玩 · 留一換二 */
+#redraw:not(:empty){margin:7px 0;text-align:center}
+#redraw button{min-height:44px;font-size:15px;padding:5px 16px}
+#redraw .swapStart{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:linear-gradient(100deg,#43235a,#793653);color:#fff1bf;border:1px solid #edb667;border-radius:14px;box-shadow:0 2px #311734}
+#redraw .swapStart small{font-size:12px;border:1px solid #ffda9b88;border-radius:12px;padding:2px 8px}
+#redraw .swapHead,#redraw .dealt{background:#ede4f6;color:#4c2c62;border-radius:14px;font-size:15px;padding:7px;font-weight:800}
+#redraw .swapHead small{display:block;font-size:12px;margin:3px 0 7px;font-weight:500}
+#redraw .swapHead button{margin:0 4px}
+#redraw button:disabled{opacity:.5}
+#picks.keeping button.kept{outline:3px solid #218370;background:#e5fbec}
+#picks.keeping .kept b:before{content:'✓ 保留　';color:#10604e;font-size:13px}
 </style>
 <div class="pwatop" aria-hidden="true"></div>
 <div class="stage">
@@ -854,6 +866,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
   <div class="ov" id="pick"><div class="card">
     <h2 id="pt">清空了！挑一張能力</h2>
     <p id="pp"></p>
+    <div id="redraw" aria-live="polite"></div>
     <div class="picks" id="picks"></div>
     <div class="chips" id="owned"></div>
   </div></div>
@@ -3142,6 +3155,7 @@ const PATHS={
 };
 const pathOn=k=>!!S?.paths?.includes(k);
 function routeChoices(){
+  $('redraw').replaceChildren();$('picks').classList.remove('keeping');
   mode='pick';down=false;V.s=0;S.F=[];humSet(0);S.routing=1;
   const a=Object.keys(PATHS).filter(k=>!pathOn(k)),rand=mk(SEED+S.wave*181);
   const choices=Array.from({length:3},()=>a.splice(Math.floor(rand()*a.length),1)[0]);S.m.off.push(...choices);
@@ -3655,6 +3669,51 @@ function step(dt){
 }
 function burst(x,y,c,n){if(SET.lite)n=Math.ceil(n*.3);for(let i=0;i<n;i++){const a=Math.random()*7,v=60+Math.random()*240;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.4+Math.random()*.5,c,r:1.5+Math.random()*3})}}
 
+// 自由玩一局一次。保留的是選項，只有原本的選卡流程會加能力。
+function canRedraw(){
+  return mode==='pick'&&S?.kind==='free'&&!S.cpN&&!S.routing&&!S.redrawn&&S.hand?.length===3&&S.spares?.length>=2
+}
+function paintRedraw(){
+  const el=$('redraw'),active=canRedraw()&&S.keepIndex!=null;
+  $('picks').classList.toggle('keeping',active);
+  for(const b of $('picks').querySelectorAll('button')){
+    const marked=active&&S.hand[S.keepIndex]?.id===b.dataset.id;
+    b.classList.toggle('kept',!!marked);
+    if(active)b.setAttribute('aria-pressed',String(!!marked));else b.removeAttribute('aria-pressed')
+  }
+  if(!canRedraw()){
+    el.innerHTML=S.held!=null?`<div class="dealt">已保留「${S.hand[S.held].n}」 · 現在選一張帶走</div>`:'';
+    return
+  }
+  if(!active){
+    el.innerHTML='<button class="swapStart" data-swap="start">留一換二 <small>每局一次</small></button>';
+    return
+  }
+  const held=S.hand[S.keepIndex];
+  el.innerHTML=`<div class="swapHead">${held?'保留「'+held.n+'」當選項':'點選下方想保留的牌'}<small>另兩張優先補已知組合，最後只拿一張</small>
+    <button class="sec" data-swap="cancel">取消</button><button class="pri" data-swap="deal" ${held?'':'disabled'}>確認換牌</button></div>`
+}
+function redrawHand(){
+  if(!canRedraw()||!S.hand[S.keepIndex])return;
+  // 使用獨立亂數，不消耗後續關卡、天燈或原本抽牌的亂數。
+  const rand=mk(SEED+S.wave*7919+31),pool=S.spares.slice();
+  const links=pool.filter(c=>!U(c.id)&&synReady(c.id).some(x=>found[x.id]&&P3(x).includes(c.id)));
+  const draw=a=>a[Math.floor(rand()*a.length)];
+  const first=draw(links.length?links:pool);
+  pool.splice(pool.indexOf(first),1);
+  const replacements=[first,draw(pool)];
+  S.held=S.keepIndex;
+  S.hand=S.hand.map((c,i)=>i===S.held?c:replacements.shift());
+  S.redrawn=true;S.keepIndex=null;S.spares=[];
+  paintHand();tone(740,.14,'triangle',.07)
+}
+$('redraw').addEventListener('click',e=>{
+  const action=e.target.closest('button')?.dataset.swap;
+  if(!action||!canRedraw())return;
+  if(action==='deal')return redrawHand();
+  S.keepIndex=action==='start'?-1:null;
+  paintRedraw()
+});
 /* ---------- roguelike pick ---------- */
 // 選卡和圖鑑共用同一套圖示。文字名稱仍顯示在圖示旁。
 const cardPaths={
@@ -3682,6 +3741,12 @@ function offer(){
   mode='pick';down=false;V.s=0;V.heat=0;humSet(0);S.F=[];
   const pool=CARDS.filter(c=>!(c.once&&U(c.id))&&(U(c.id)<3||c.id==='time'||c.id==='shield')),ch=[];
   while(ch.length<3&&pool.length){ch.push(pool.splice(Math.floor(RC()*pool.length),1)[0])}
+  S.hand=ch;S.spares=pool;S.keepIndex=null;S.held=null;
+  paintHand()
+}
+function paintHand(){
+  const ch=S.hand;
+  paintRedraw();
   $('pt').textContent=S.cpN?`從第 ${S.cp+1} 關開始！先挑能力（${CPICK+1-S.cpN}/${CPICK}）`:`第 ${S.wave} 關過關！挑一張能力`;$('pp').innerHTML=S.cpN?'選完馬上開始，計時還沒開始跑':`+100 分　${S.vs||!RV.cu?'':`+${cuW(S.wave)} 福氣　`}+${S.clearB} 秒（${Math.round(S.clearW)} 秒清場${S.clearW<12?'，很快':''}）`;
   const waiting=synReady(),used=Object.keys(S.syn).length;
   $('pick').scrollTop=0;
@@ -3706,7 +3771,10 @@ const synFree=()=>(S.slot||0)-Object.keys(S.syn).length;
 function synCheck(){for(const x of synReady()){if(synFree()<=0){const k=S.synTip||(S.synTip={});if(!k[x.id]){k[x.id]=1;setTimeout(()=>{if(mode==='play'&&S?.synTip===k&&!S.syn[x.id])toast(`湊成組合「${x.n}」！等待組合格，傳說優先`)},300)}continue}
   {const isNew=!found[x.id];S.syn[x.id]=1;dm('combo',1);found[x.id]=1;store.set('vortex_syn',found);if(fc()>=5)ach('combo');if(Object.keys(S.syn).length>=3)ach('combo2');setTimeout(()=>{texts.push({x:W/2,y:260,s:(x.leg?'傳說組合：':isNew?'發現新組合：':'隱藏組合：')+x.n,l:2.2,c:'#ffe08a',big:1});toast(`${x.leg?'傳說組合':isNew?'發現新組合':'隱藏組合'}「${x.n}」：${x.d}`+(isNew&&!x.leg?`（已發現 ${fc()}/${NORM.length}）`:''));tone(660,.3,'triangle',.12);setTimeout(()=>tone(990,.4,'triangle',.12),150)},200)}}}
 function addCard(c){S.up[c.id]=(S.up[c.id]||0)+1;S.taken.push(c.id);if(c.id==='time')S.time+=5;if(c.id==='supply')spawnL(false);if(c.id==='shield')S.shield+=2}
-$('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||mode!=='pick')return;if(S.routing){S.paths.push(b.dataset.route);S.m.pick.push(b.dataset.route);S.routing=0;offer();return}const c=CN[b.dataset.id];
+$('picks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||mode!=='pick')return;if(S.routing){S.paths.push(b.dataset.route);S.m.pick.push(b.dataset.route);S.routing=0;offer();return}if(S.keepIndex!=null){
+    S.keepIndex=S.hand.findIndex(c=>c.id===b.dataset.id);paintRedraw();return
+  }
+  const c=CN[b.dataset.id];
   addCard(c);if(S.cpN&&--S.cpN>0){offer();return}
 synCheck();
   $('pick').classList.remove('on');newWave();mode='play';tone(660,.2,'triangle',.1)});
@@ -4113,6 +4181,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'8.4.0',d:'12/26',t:'留一換二',i:['自由玩每局一次，過關挑能力時可保留一張候選卡，重抽另外兩張。確認前可取消，最後仍只拿一張','新牌優先找能和已持有能力湊出已知組合的牌。沒有組合格時，仍要等空格才會啟動','存檔點開場選卡、流派、每日挑戰和對戰不換牌']},
  {v:'8.3.0',d:'12/26',t:'夥伴的悄悄話',i:['在村莊的「夥伴好感度」打開十篇小故事，每篇四節','收服就能讀第一節，好感 3、8、16 點再解鎖後續。以前累積的好感也算','標有「新」的故事會從第一節未讀處開啟，讀過的章節也能重看']},
  {v:'8.2.0',d:'12/26',t:'和夥伴交朋友',i:['在村莊摸摸夥伴，或到復興進度打開「夥伴好感度」看所有夥伴','每隻每天摸摸與同行完賽各加 1 點。成為好友解鎖對話，知心夥伴在村莊會帶著金心','好感度不影響夥伴能力、對戰或福氣，也不會因為沒上線而下降']},
  {v:'8.1.0',d:'12/26',t:'夥伴翻翻樂',i:['到村莊點小月兔，找出四對相同的夥伴。不計時，暫時離開村莊也能接著玩','第一次完成會解鎖螢火蟲，可在「布置村莊」開關。明信片也看得到','每次重玩都會重新洗牌，挑戰用更少回合完成']},

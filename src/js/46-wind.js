@@ -6,6 +6,7 @@ const PATHS={
 };
 const pathOn=k=>!!S?.paths?.includes(k);
 function routeChoices(){
+  $('redraw').replaceChildren();$('picks').classList.remove('keeping');
   mode='pick';down=false;V.s=0;S.F=[];humSet(0);S.routing=1;
   const a=Object.keys(PATHS).filter(k=>!pathOn(k)),rand=mk(SEED+S.wave*181);
   const choices=Array.from({length:3},()=>a.splice(Math.floor(rand()*a.length),1)[0]);S.m.off.push(...choices);

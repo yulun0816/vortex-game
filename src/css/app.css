@@ -641,3 +641,15 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #isSheet .talePage button[aria-current=step]{background:#663364;color:#fff}
 #isSheet .talePage button:disabled{background:#ede5d9;color:#77645b;opacity:1}
 @media(max-height:660px){.talePage img{width:48px;height:48px}#isSheet .talePage p{font-size:15px;line-height:1.6;padding:4px 12px}}
+
+/* 自由玩 · 留一換二 */
+#redraw:not(:empty){margin:7px 0;text-align:center}
+#redraw button{min-height:44px;font-size:15px;padding:5px 16px}
+#redraw .swapStart{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:linear-gradient(100deg,#43235a,#793653);color:#fff1bf;border:1px solid #edb667;border-radius:14px;box-shadow:0 2px #311734}
+#redraw .swapStart small{font-size:12px;border:1px solid #ffda9b88;border-radius:12px;padding:2px 8px}
+#redraw .swapHead,#redraw .dealt{background:#ede4f6;color:#4c2c62;border-radius:14px;font-size:15px;padding:7px;font-weight:800}
+#redraw .swapHead small{display:block;font-size:12px;margin:3px 0 7px;font-weight:500}
+#redraw .swapHead button{margin:0 4px}
+#redraw button:disabled{opacity:.5}
+#picks.keeping button.kept{outline:3px solid #218370;background:#e5fbec}
+#picks.keeping .kept b:before{content:'✓ 保留　';color:#10604e;font-size:13px}
