@@ -27,6 +27,8 @@ function bossPhase(dt){
   for(const b of S.tg){
     if(b.k!=='boss'||b.lit||b.hp>b.mhp*.5||b.seg)continue;
     if(!b.rage){b.rage=true;b.pulse=2.4;windNote(S.wind,'王發怒了 · 金圈時完美命中破防')}
+    if(b.flashTime>0)b.flashTime-=dt;
+    if(b.returnTime>0&&(b.returnTime-=dt)<=0)delete b.jumpFrom;
     if(b.stun>0){b.stun-=dt;b.sh=false;continue}
     furyStart(b);
     b.pulse-=dt;
@@ -44,6 +46,7 @@ function bossPhase(dt){
   }
 }
 function phaseDraw(){
+  furyEffects();
   if(S.fast&&S.fast.world){worldDraw();if(S.fast.world.co)coDraw()}
   for(const b of S.tg)if(b.rage&&!b.lit&&(b.pulse<=1.8||b.stun>0)){
     if(b.furyX!=null&&mode==='play')furyDraw(b);
@@ -79,7 +82,7 @@ const PZ=()=>S&&S.tut&&!S.prac?[.36,.62]:[.38,.38+Math.max(.16,Math.min(.42,S?HR
 /* 「不錯」：綠色區前後約 0.12 秒，多穿 1 盞、不中斷完美連續，但沒有加秒數和破甲 */
 const nearPZ=()=>{if(!S||S.tut||inPZ())return false;const z=PZ(),m=Math.max(.05,HR(1)*.12);return V.heat>=z[0]-m&&V.heat<=z[1]+m};
 const capR=()=>V.R+40+advCap()+(S&&S.wind&&S.wind.lv?10:0)+CU('range')*1.5+(S&&!S.tut&&!S.story&&V.s>.12&&inPZ()?35:0)/* 變綠時吸得更遠；故事的時間是照原本手感訂的，不套用 */-(S&&S.up.glass?25:0)+U('big')*25+Y('super')*30+(S&&S.storm>0?60:0)+(S&&Y('galaxy')?30:0);
-function caught(l){return V.s>.12&&!l.held&&Math.hypot(l.x-V.x,l.y-V.y)<capR()}
+function caught(l){return V.s>.12&&!(l.frostTime>0)&&!l.held&&Math.hypot(l.x-V.x,l.y-V.y)<capR()}
 // 風力與天燈只活在當局，使用遊戲時間，不推進關卡、選卡或天燈的亂數。
 const WIND_NAMES=['小旋風','輕颱','中颱','強颱','超級颱風'];
 const WIND_COLORS=['#c2f6ff','#64eaff','#b6a2ff','#ffd068','#ff9bc9'];

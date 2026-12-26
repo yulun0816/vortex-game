@@ -30,6 +30,7 @@ function setSeed(w,sub){if(NSD)RW=mk((SEED%1e6)*1000+w*10+sub)}
 /* 鞭炮卡多出來的鞭炮：排好之後才把先抽中的普通燈籠換掉，不動到其他燈籠 */
 function moreBoom(){if(!NSD)return;const q=Math.min(.04,U('firework')*.02)*1.6;if(q)for(const t of S.tg)if(t.k==='n'&&t.xb<q&&!t.key&&!t.lk&&!t.tw&&!t.rope&&!t.bub){t.k='boom';t.hp=t.mhp=1;delete t.c}}
 function newWave(){
+  if(S.furyWave===S.wave)for(const l of S.L)delete l.frostTime;
   const n=S.wave++;setSeed(n,1);S.mx=pickMx(n);S.sk=0;S.kin=pickKin(n);S.fm=null;S.tg=[];S.cl=[];S.ev=null;S.drop=1;S.waveT=0;S.refill=1.2;S.mods=[];S.sway={a:Math.min(45,12+n*8),sp:(.6+n*.08)*(1+.3*(S.tier||0)),ph:RW()*6};
   $('wv').textContent=`第 ${n+1} 關`;{const tr=Math.max(0,Math.floor((n+1-21)/10));if(tr>(S.tier||0)){S.tier=tr;const TT=['','燈籠晃得更快、熱度累積更快','雷雲變多又變快','燈籠變得更硬'];texts.push({x:W/2,y:260,s:`風暴等級 ${tr}`,l:2.4,c:'#ff9a9a',big:1});texts.push({x:W/2,y:290,s:TT[tr]||'全部再加強一級',l:2.4,c:'#ffd0d0'});noise(1,80,600,.3);shake=10}}if(!S.cp){if(n>=9)ach('wave6');dm('wave',n+1,1)}
   const BE=RU('boss')?3:5;preBoss(BORD[Math.floor(n/BE)%BORD.length]);if(n%BE===BE-1){S.mx=[];S.subN=0;
@@ -147,7 +148,7 @@ function mkT(n,bx,by,simple){
   return{k:'n',c:RW()<.5&&!RU('gold')?'r':'g',bx,by,hp,mhp:hp,lit:0,glow:0,xb};
 }
 function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}:s0,off=S.drop*-260+TOP+(S.vs?36:0)+(S.sk||0);{const nl=S.tg.filter(t=>!t.lit&&t.k!=='bad').length;if(S.calm==null||!(S.bud&&S.bud.fz>0))S.calm=(S.calm??1)+((nl<=3?.25:1)-(S.calm??1))*.02}for(const t of S.tg){
-  if(t.k==='boss'){t.sh=t.bt==='thunder'&&(T%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
+  if(t.k==='boss'){if(t.bt==='rabbit'&&t.jumpFrom&&rabbitPosition(t))continue;t.sh=t.bt==='thunder'&&(T%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
     if(t.bt==='rabbit'){const k=Math.floor(T/2.6);if(t.tk!==k){t.tk=k;if(t.tx!=null)burst(t.x,t.y,'#ffffff',10);t.tx=70+Math.random()*260;t.ty=110+Math.random()*90}t.x+=(t.tx-t.x)*.25;t.y=t.ty+off}
     else if(t.bt==='ingot'){t.x=W/2+Math.sin(T*1.3)*140;t.y=t.by+off+Math.sin(T*2.6)*45}
     else if(t.bt==='twins'){t.x=W/2+t.side*(70+Math.abs(Math.sin(T*.8))*80);t.y=t.by+off+Math.sin(T*1.6+t.side)*15}

@@ -2917,6 +2917,7 @@ function setSeed(w,sub){if(NSD)RW=mk((SEED%1e6)*1000+w*10+sub)}
 /* 鞭炮卡多出來的鞭炮：排好之後才把先抽中的普通燈籠換掉，不動到其他燈籠 */
 function moreBoom(){if(!NSD)return;const q=Math.min(.04,U('firework')*.02)*1.6;if(q)for(const t of S.tg)if(t.k==='n'&&t.xb<q&&!t.key&&!t.lk&&!t.tw&&!t.rope&&!t.bub){t.k='boom';t.hp=t.mhp=1;delete t.c}}
 function newWave(){
+  if(S.furyWave===S.wave)for(const l of S.L)delete l.frostTime;
   const n=S.wave++;setSeed(n,1);S.mx=pickMx(n);S.sk=0;S.kin=pickKin(n);S.fm=null;S.tg=[];S.cl=[];S.ev=null;S.drop=1;S.waveT=0;S.refill=1.2;S.mods=[];S.sway={a:Math.min(45,12+n*8),sp:(.6+n*.08)*(1+.3*(S.tier||0)),ph:RW()*6};
   $('wv').textContent=`第 ${n+1} 關`;{const tr=Math.max(0,Math.floor((n+1-21)/10));if(tr>(S.tier||0)){S.tier=tr;const TT=['','燈籠晃得更快、熱度累積更快','雷雲變多又變快','燈籠變得更硬'];texts.push({x:W/2,y:260,s:`風暴等級 ${tr}`,l:2.4,c:'#ff9a9a',big:1});texts.push({x:W/2,y:290,s:TT[tr]||'全部再加強一級',l:2.4,c:'#ffd0d0'});noise(1,80,600,.3);shake=10}}if(!S.cp){if(n>=9)ach('wave6');dm('wave',n+1,1)}
   const BE=RU('boss')?3:5;preBoss(BORD[Math.floor(n/BE)%BORD.length]);if(n%BE===BE-1){S.mx=[];S.subN=0;
@@ -3034,7 +3035,7 @@ function mkT(n,bx,by,simple){
   return{k:'n',c:RW()<.5&&!RU('gold')?'r':'g',bx,by,hp,mhp:hp,lit:0,glow:0,xb};
 }
 function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}:s0,off=S.drop*-260+TOP+(S.vs?36:0)+(S.sk||0);{const nl=S.tg.filter(t=>!t.lit&&t.k!=='bad').length;if(S.calm==null||!(S.bud&&S.bud.fz>0))S.calm=(S.calm??1)+((nl<=3?.25:1)-(S.calm??1))*.02}for(const t of S.tg){
-  if(t.k==='boss'){t.sh=t.bt==='thunder'&&(T%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
+  if(t.k==='boss'){if(t.bt==='rabbit'&&t.jumpFrom&&rabbitPosition(t))continue;t.sh=t.bt==='thunder'&&(T%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
     if(t.bt==='rabbit'){const k=Math.floor(T/2.6);if(t.tk!==k){t.tk=k;if(t.tx!=null)burst(t.x,t.y,'#ffffff',10);t.tx=70+Math.random()*260;t.ty=110+Math.random()*90}t.x+=(t.tx-t.x)*.25;t.y=t.ty+off}
     else if(t.bt==='ingot'){t.x=W/2+Math.sin(T*1.3)*140;t.y=t.by+off+Math.sin(T*2.6)*45}
     else if(t.bt==='twins'){t.x=W/2+t.side*(70+Math.abs(Math.sin(T*.8))*80);t.y=t.by+off+Math.sin(T*1.6+t.side)*15}
@@ -3147,44 +3148,115 @@ function reverseArc(x,y){
     windNote(S.wind,'冰火融合 · 往上放手！');tone(880,.2,'triangle',.1);buzz(24)
   }
 }
-// 自由玩每個王關只鎖定一次，雙子共用次數，舞龍只由頭部發動。
+// 自由玩每個王關只發動一輪，雙子共用次數，舞龍只由頭部發動。
 // 使用既有金圈計時及反擊判定。倒數期間攻擊位置固定，放手即安全。
 const FURY_WAIT=1.8,FURY_HALF=68;
 function furyStart(b){
   if(S.kind!=='free'||S.furyWave===S.wave||b.rope||b.bub||b.hp<=0||b.hp>b.mhp*.3)return;
   S.furyWave=S.wave;
   b.furyX=Math.min(W-FURY_HALF,Math.max(FURY_HALF,down&&!cutS&&V.s>.12?V.x:W/2));
+  if(b.bt==='rabbit'){
+    b.furyX=Math.max(90,Math.min(W-90,b.furyX));
+    b.furyY=Math.max(cutY()+74,Math.min(H-138,down&&V.s>.12?V.y:BAND));
+    b.jumpFrom={x:b.x,y:b.y}
+  }
+  if(b.bt==='thunder')b.boltNo=1;
   b.pulse=FURY_WAIT;
-  windNote(S.wind,'金圈完美命中可打斷');
+  windNote(S.wind,b.bt==='ice'?'冷風完美命中可打斷':'金圈完美命中可打斷');
   tone(330,.18,'triangle',.08)
 }
-function furyHit(b){
-  const x=b.furyX;delete b.furyX;
-  const hit=down&&!cutS&&V.s>.12&&!(S.vac>0)&&V.y>=cutY()&&V.y<=H-72&&Math.abs(V.x-x)<=FURY_HALF;
-  if(hit){
-    V.s=V.heat=0;V.cool=Math.max(.6,V.cool||0);pts=[];S.fused=false;S.turn=null;humSet(0);
-    if(!reduced())buzz(50)
+// 月兔的落點和碰撞使用同一個橢圓。最後 0.7 秒起跳，回跳時仍可被擊中。
+function rabbitPosition(b){
+  const a=b.jumpFrom;if(!a)return false;
+  const k=b.returnTime>0?b.returnTime/.45:Math.max(0,1-b.pulse/.7);
+  const t=Math.min(1,k),x=b.furyX??b.landingX;
+  b.x=a.x+(x-a.x)*t;b.y=a.y+(b.furyY-a.y)*t*t-60*4*t*(1-t);
+  return true
+}
+function furyCancel(b){
+  if(b.jumpFrom){
+    b.landingX=b.furyX;
+    b.returnTime=.45*Math.max(0,Math.min(1,1-b.pulse/.7));
+    if(!b.returnTime)delete b.jumpFrom
   }
-  windNote(S.wind,hit?'風被震散了 · 再畫圈！':'閃過衝擊波！');
-  tone(hit?180:720,.18,'triangle',.08)
+  delete b.furyX
+}
+function frostLamps(){
+  const lamps=S.L.filter(l=>!l.held&&l.y<H-30&&l.y>50).sort((a,b)=>Math.hypot(a.x-V.x,a.y-V.y)-Math.hypot(b.x-V.x,b.y-V.y));
+  const n=Math.min(3,Math.max(0,lamps.length-1));
+  for(const l of lamps.slice(0,n)){l.frostTime=1.6;l.vx=l.vy=0}
+  return n
+}
+function furyHit(b){
+  const x=b.furyX,rabbit=b.bt==='rabbit',ice=b.bt==='ice',thunder=b.bt==='thunder';
+  const inside=rabbit?((V.x-x)/90)**2+((V.y-b.furyY)/66)**2<=1:
+    V.y>=cutY()&&V.y<=H-72&&Math.abs(V.x-x)<=(thunder?46:FURY_HALF);
+  const hit=down&&!cutS&&V.s>.12&&!(S.vac>0)&&inside;
+  if(rabbit)b.pulse=0;
+  furyCancel(b);
+  b.pulse=5;
+  let msg='閃過攻擊！';
+  if(hit&&ice){
+    const n=frostLamps();msg=n?'冰封 '+n+' 盞 · 1.6 秒後解凍':'天燈保住了！'
+  }else if(hit){
+    V.s=V.heat=0;V.cool=Math.max(.6,V.cool||0);pts=[];S.fused=false;S.turn=null;humSet(0);
+    if(!reduced())buzz(50);
+    msg='風被震散了 · 再畫圈！'
+  }
+  if(thunder){
+    b.flashX=x;b.flashTime=.22;
+    if(b.boltNo===1){
+      b.boltNo=2;b.furyX=x<W/2?W-86:86;b.pulse=FURY_WAIT;
+      msg='第二道雷 · 放手或換邊！'
+    }
+  }
+  windNote(S.wind,msg);tone(hit?180:720,.18,'triangle',.08)
+}
+function boltPath(x){
+  const y=cutY(),span=H-72-y;
+  g.beginPath();g.moveTo(x,y);
+  for(let i=1;i<=8;i++)g.lineTo(x+(i%2? -13:13),y+i*span/9);
+  g.lineTo(x,H-72);g.stroke()
+}
+function furyEffects(){
+  if(S.kind!=='free'||S.furyWave!==S.wave)return;
+  g.save();
+  for(const b of S.tg)if(b.flashTime>0&&!b.lit){
+    g.strokeStyle='#fff2ae';g.lineWidth=reduced()?3:6;boltPath(b.flashX)
+  }
+  for(const l of S.L)if(l.frostTime>0){
+    g.strokeStyle='#bdffff';g.fillStyle='#54dfff70';g.lineWidth=2;
+    g.beginPath();for(let i=0;i<6;i++)g.lineTo(l.x+19*Math.cos(i*Math.PI/3),l.y+19*Math.sin(i*Math.PI/3));
+    g.closePath();g.fill();g.stroke();
+    g.beginPath();g.strokeStyle='white';g.arc(l.x,l.y,22,-Math.PI/2,-Math.PI/2+Math.PI*2*l.frostTime/1.6);g.stroke()
+  }
+  g.restore()
 }
 function furyDraw(b){
-  const x=b.furyX,left=x-FURY_HALF,right=x+FURY_HALF,top=cutY(),bottom=H-72;
-  const ratio=Math.min(1,Math.max(0,b.pulse/FURY_WAIT));
-  g.save();
-  g.fillStyle='rgba(224,55,46,.23)';g.fillRect(left,top,2*FURY_HALF,bottom-top);
-  g.strokeStyle='#ffab81';g.lineWidth=2;g.setLineDash([8,6]);g.strokeRect(left+1,top,2*FURY_HALF-2,bottom-top);
-  g.setLineDash([]);
-  g.strokeStyle='#ffd59b';g.lineWidth=3;
-  for(let y=top+27;y<bottom-5;y+=38){
-    g.beginPath();g.moveTo(x-10,y-6);g.lineTo(x,y);g.lineTo(x+10,y-6);g.stroke()
+  const x=b.furyX,top=cutY(),bottom=H-72,ratio=Math.min(1,Math.max(0,b.pulse/FURY_WAIT));
+  const rabbit=b.bt==='rabbit',ice=b.bt==='ice',thunder=b.bt==='thunder',r=thunder?46:FURY_HALF;
+  const [name,edge,fill]=rabbit?['月兔飛撲','#ffdaec','#fb82bc44']:ice?['冰封天燈','#aefaff','#41c9ff44']:thunder?['落雷 '+b.boltNo+'/2','#ffe896','#ffb32844']:['狂暴','#ffab81','#e0372e3b'];
+  g.save();g.fillStyle=fill;g.strokeStyle=edge;g.lineWidth=2;g.setLineDash([8,6]);
+  g.beginPath();
+  if(rabbit)g.ellipse(x,b.furyY,90,66,0,0,Math.PI*2);
+  else g.rect(x-r,top,2*r,bottom-top);
+  g.fill();g.stroke();g.setLineDash([]);
+  if(rabbit){
+    g.beginPath();g.ellipse(x,b.furyY,90*ratio,66*ratio,0,0,Math.PI*2);g.stroke()
+  }else if(thunder)boltPath(x);
+  else for(let y=top+27;y<bottom-5;y+=38){
+    g.beginPath();
+    if(ice)for(let j=0;j<3;j++){
+      const dx=Math.sin(j*Math.PI/3)*11,dy=Math.cos(j*Math.PI/3)*11;
+      g.moveTo(x-dx,y-dy);g.lineTo(x+dx,y+dy)
+    }else{g.moveTo(x-10,y-6);g.lineTo(x,y);g.lineTo(x+10,y-6)}
+    g.stroke()
   }
-  const y=top-42;
-  g.fillStyle='#541530';g.beginPath();(g.roundRect||g.rect).call(g,64,y,W-128,38,13);g.fill();
-  g.fillStyle='#ffe7ae';g.font='bold 15px sans-serif';g.textAlign='center';
-  g.fillText('狂暴 '+(Math.ceil(b.pulse*10)/10).toFixed(1)+' 秒 · 放手或移出紅區',W/2,y+22);
-  g.fillStyle='#ff9369';g.fillRect(78,y+29,(W-156)*ratio,4);
-  g.restore()
+  const y=rabbit?78:top-42;
+  g.fillStyle='#321634';g.beginPath();(g.roundRect||g.rect).call(g,50,y,W-100,38,13);g.fill();
+  g.fillStyle=edge;g.font='bold 15px sans-serif';g.textAlign='center';
+  g.fillText(name+' '+(Math.ceil(b.pulse*10)/10).toFixed(1)+' 秒 · 放手或移出'+(rabbit?'粉圈':'警戒區'),W/2,y+22);
+  g.fillRect(64,y+29,(W-128)*ratio,4);g.restore()
 }
 const PATHS={
  blast:['爆破','失控時炸開附近三盞','爆'],sniper:['狙擊','彈道收窄、打王加傷','準'],
@@ -3215,6 +3287,8 @@ function bossPhase(dt){
   for(const b of S.tg){
     if(b.k!=='boss'||b.lit||b.hp>b.mhp*.5||b.seg)continue;
     if(!b.rage){b.rage=true;b.pulse=2.4;windNote(S.wind,'王發怒了 · 金圈時完美命中破防')}
+    if(b.flashTime>0)b.flashTime-=dt;
+    if(b.returnTime>0&&(b.returnTime-=dt)<=0)delete b.jumpFrom;
     if(b.stun>0){b.stun-=dt;b.sh=false;continue}
     furyStart(b);
     b.pulse-=dt;
@@ -3232,6 +3306,7 @@ function bossPhase(dt){
   }
 }
 function phaseDraw(){
+  furyEffects();
   if(S.fast&&S.fast.world){worldDraw();if(S.fast.world.co)coDraw()}
   for(const b of S.tg)if(b.rage&&!b.lit&&(b.pulse<=1.8||b.stun>0)){
     if(b.furyX!=null&&mode==='play')furyDraw(b);
@@ -3267,7 +3342,7 @@ const PZ=()=>S&&S.tut&&!S.prac?[.36,.62]:[.38,.38+Math.max(.16,Math.min(.42,S?HR
 /* 「不錯」：綠色區前後約 0.12 秒，多穿 1 盞、不中斷完美連續，但沒有加秒數和破甲 */
 const nearPZ=()=>{if(!S||S.tut||inPZ())return false;const z=PZ(),m=Math.max(.05,HR(1)*.12);return V.heat>=z[0]-m&&V.heat<=z[1]+m};
 const capR=()=>V.R+40+advCap()+(S&&S.wind&&S.wind.lv?10:0)+CU('range')*1.5+(S&&!S.tut&&!S.story&&V.s>.12&&inPZ()?35:0)/* 變綠時吸得更遠；故事的時間是照原本手感訂的，不套用 */-(S&&S.up.glass?25:0)+U('big')*25+Y('super')*30+(S&&S.storm>0?60:0)+(S&&Y('galaxy')?30:0);
-function caught(l){return V.s>.12&&!l.held&&Math.hypot(l.x-V.x,l.y-V.y)<capR()}
+function caught(l){return V.s>.12&&!(l.frostTime>0)&&!l.held&&Math.hypot(l.x-V.x,l.y-V.y)<capR()}
 // 風力與天燈只活在當局，使用遊戲時間，不推進關卡、選卡或天燈的亂數。
 const WIND_NAMES=['小旋風','輕颱','中颱','強颱','超級颱風'];
 const WIND_COLORS=['#c2f6ff','#64eaff','#b6a2ff','#ffd068','#ff9bc9'];
@@ -3603,7 +3678,7 @@ function hit(t,f){
   if(t.k==='bad'){burst(t.x,t.y,'#7a2a9a',22);tone(120,.35,'sawtooth',.1);buzz(60);t.k='badgone';t.lit=1;t.hp=0;parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.4,c:'#c080ff',r0:10});if(!f.grp.bad){f.grp.bad=1;const pn=PEN()/2;S.time=Math.max(0,S.time-pn);texts.push({x:t.x,y:t.y-20,s:'黑燈籠！ -'+pn+' 秒',l:1,c:'#e0a0ff',big:1})}else texts.push({x:t.x,y:t.y-20,s:'破！',l:.6,c:'#e0a0ff'});return'block'}
   if(t.k==='ice'&&!f.rb&&!f.grp.fusion&&!f.cold&&!f.ice&&!U('dual')&&!(S.frost>0&&act==='frost'&&L()>=5)){burst(f.x,f.y,'#cfe9ff',8);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-18,s:'要冷風',l:.6,c:'#cfe9ff'});return'block'}
   if(t.k==='boss'&&t.bt==='ice'&&!f.grp.fusion&&!f.cold&&!U('dual')){burst(f.x,f.y,'#cfe9ff',10);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:'冰燈后只怕冷風',l:.7,c:'#cfe9ff'});return'block'}
-  if(t.k==='boss'&&t.rage&&t.pulse<=1.8&&f.grp.precise){delete t.furyX;t.stun=3;t.sh=false;t.pulse=5;windNote(S.wind,S.fast&&S.fast.world?'反擊成功 · 三秒破防':'反擊成功 · 三秒雙倍傷害！');tone(990,.3,'triangle',.1);if(S.fast&&S.fast.world)worldCounter()}
+  if(t.k==='boss'&&t.rage&&t.pulse<=1.8&&f.grp.precise){furyCancel(t);t.stun=3;t.sh=false;t.pulse=5;windNote(S.wind,S.fast&&S.fast.world?'反擊成功 · 三秒破防':'反擊成功 · 三秒雙倍傷害！');tone(990,.3,'triangle',.1);if(S.fast&&S.fast.world)worldCounter()}
   if(t.k==='boss'&&t.sh){burst(f.x,f.y,'#d9c2ff',10);tone(900,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:t.bt==='horse'?'等縫隙露出來':t.bt==='mother'?'先清掉小天燈':'護盾中',l:.6,c:'#d9c2ff'});return'block'}
   f.grp.hits++;if(S.m.hit<0)S.m.hit=S.m.pt;if(S.wind&&f.grp.hits===1)windHit(t,f.grp);if(f.grp.hits===1)budFirst(t,f);if(f.grp.hits===1&&f.pf&&!S.fast&&!S.tut&&!S.story&&PFB()){S.time+=PFB();texts.push({x:t.x,y:t.y+34,s:`完美命中 +${PFB()} 秒`,l:1,c:'#7dffb0'})} // 有打中才加秒，否則一直空甩完美就能拖時間
   if(S.tut&&S.tut.i===4&&f.grp.hot)S.tut.hot=1;
@@ -3650,6 +3725,7 @@ function step(dt){
   const cr=capR(),pr=S.vac>0||(S.storm>0&&act==='storm'&&L()>=5)?2000:V.R+180+U('mag')*70+Y('super')*80,pf=S.vac>0?1600:520*(1+.4*U('mag'));
   for(const l of s.L){
     if(l.held)continue;
+    if(l.frostTime>0){l.frostTime=Math.max(0,l.frostTime-dt);continue}
     const d0=Math.hypot(l.x-V.x,l.y-V.y);
     if(V.s>.12&&d0<cr){const dx=l.x-V.x,dy=l.y-V.y,d=d0||1,nx=dx/d,ny=dy/d,want=V.R*.55,
       tv=V.dir*(180+V.s*420),tx=-ny*tv,ty=nx*tv,rad=-(d-want)*6;
@@ -4223,6 +4299,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'8.6.0',d:'12/26',t:'三位燈籠王的新招式',i:['自由玩剩三成血時，月兔燈跳向粉圈，冰燈后命中會凍住最多三盞天燈 1.6 秒，雷公燈會換邊連劈兩次','放手或移出範圍就能閃避。金圈完美命中可打斷，第一道落雷前反擊就能取消整輪']},
  {v:'8.5.0',d:'12/26',t:'狂暴衝擊波',i:['自由玩的燈籠王剩三成血時，每個王關會有一次狂暴衝擊波，紅區鎖定後不會追著你移動','倒數 1.8 秒，放手或把龍捲風中心移出紅區就能閃避。金圈時完美命中可打斷並獲得三秒雙倍傷害','被擊中會震散龍捲風，0.6 秒後可重新起風，不直接扣秒']},
  {v:'8.4.0',d:'12/26',t:'留一換二',i:['自由玩每局一次，過關挑能力時可保留一張候選卡，重抽另外兩張。確認前可取消，最後仍只拿一張','新牌優先找能和已持有能力湊出已知組合的牌。沒有組合格時，仍要等空格才會啟動','存檔點開場選卡、流派、每日挑戰和對戰不換牌']},
  {v:'8.3.0',d:'12/26',t:'夥伴的悄悄話',i:['在村莊的「夥伴好感度」打開十篇小故事，每篇四節','收服就能讀第一節，好感 3、8、16 點再解鎖後續。以前累積的好感也算','標有「新」的故事會從第一節未讀處開啟，讀過的章節也能重看']},

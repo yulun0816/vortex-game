@@ -41,7 +41,7 @@ function hit(t,f){
   if(t.k==='bad'){burst(t.x,t.y,'#7a2a9a',22);tone(120,.35,'sawtooth',.1);buzz(60);t.k='badgone';t.lit=1;t.hp=0;parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.4,c:'#c080ff',r0:10});if(!f.grp.bad){f.grp.bad=1;const pn=PEN()/2;S.time=Math.max(0,S.time-pn);texts.push({x:t.x,y:t.y-20,s:'黑燈籠！ -'+pn+' 秒',l:1,c:'#e0a0ff',big:1})}else texts.push({x:t.x,y:t.y-20,s:'破！',l:.6,c:'#e0a0ff'});return'block'}
   if(t.k==='ice'&&!f.rb&&!f.grp.fusion&&!f.cold&&!f.ice&&!U('dual')&&!(S.frost>0&&act==='frost'&&L()>=5)){burst(f.x,f.y,'#cfe9ff',8);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-18,s:'要冷風',l:.6,c:'#cfe9ff'});return'block'}
   if(t.k==='boss'&&t.bt==='ice'&&!f.grp.fusion&&!f.cold&&!U('dual')){burst(f.x,f.y,'#cfe9ff',10);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:'冰燈后只怕冷風',l:.7,c:'#cfe9ff'});return'block'}
-  if(t.k==='boss'&&t.rage&&t.pulse<=1.8&&f.grp.precise){delete t.furyX;t.stun=3;t.sh=false;t.pulse=5;windNote(S.wind,S.fast&&S.fast.world?'反擊成功 · 三秒破防':'反擊成功 · 三秒雙倍傷害！');tone(990,.3,'triangle',.1);if(S.fast&&S.fast.world)worldCounter()}
+  if(t.k==='boss'&&t.rage&&t.pulse<=1.8&&f.grp.precise){furyCancel(t);t.stun=3;t.sh=false;t.pulse=5;windNote(S.wind,S.fast&&S.fast.world?'反擊成功 · 三秒破防':'反擊成功 · 三秒雙倍傷害！');tone(990,.3,'triangle',.1);if(S.fast&&S.fast.world)worldCounter()}
   if(t.k==='boss'&&t.sh){burst(f.x,f.y,'#d9c2ff',10);tone(900,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:t.bt==='horse'?'等縫隙露出來':t.bt==='mother'?'先清掉小天燈':'護盾中',l:.6,c:'#d9c2ff'});return'block'}
   f.grp.hits++;if(S.m.hit<0)S.m.hit=S.m.pt;if(S.wind&&f.grp.hits===1)windHit(t,f.grp);if(f.grp.hits===1)budFirst(t,f);if(f.grp.hits===1&&f.pf&&!S.fast&&!S.tut&&!S.story&&PFB()){S.time+=PFB();texts.push({x:t.x,y:t.y+34,s:`完美命中 +${PFB()} 秒`,l:1,c:'#7dffb0'})} // 有打中才加秒，否則一直空甩完美就能拖時間
   if(S.tut&&S.tut.i===4&&f.grp.hot)S.tut.hot=1;
@@ -88,6 +88,7 @@ function step(dt){
   const cr=capR(),pr=S.vac>0||(S.storm>0&&act==='storm'&&L()>=5)?2000:V.R+180+U('mag')*70+Y('super')*80,pf=S.vac>0?1600:520*(1+.4*U('mag'));
   for(const l of s.L){
     if(l.held)continue;
+    if(l.frostTime>0){l.frostTime=Math.max(0,l.frostTime-dt);continue}
     const d0=Math.hypot(l.x-V.x,l.y-V.y);
     if(V.s>.12&&d0<cr){const dx=l.x-V.x,dy=l.y-V.y,d=d0||1,nx=dx/d,ny=dy/d,want=V.R*.55,
       tv=V.dir*(180+V.s*420),tx=-ny*tv,ty=nx*tv,rad=-(d-want)*6;
