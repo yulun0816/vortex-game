@@ -33,6 +33,20 @@ with sync_playwright() as p:
     r.click('#vGift'); chk('拿到 6 福氣、按鈕收起來', r.x('CUL.f') - f0 == 6 and not r.vis('#vGift') and r.x("store.get('vortex_cult').f") == f0 + 6); r.wait_for_timeout(250); r.shot('gift2'); r.x('vTake();vTake()'); chk('一天只能拿一次', r.x('CUL.f') - f0 == 6); r.reload(); r.wait_for_timeout(300); chk('重開也不能再拿、紅點消失', r.x('vGiftN()') == 0 and not r.x("$('goVil').classList.contains('gift')"))
     r.x("BST.ice={k:5}"); chk('今天新收服的還能送', r.x('vGiftN()') == 1); r.x("store.set('vortex_vgift',{d:20200101,got:['king']})"); chk('隔天又有', r.x('vGiftN()') == 7); r.x("store.set('vortex_vgift','x')"); chk('壞掉的存檔不會當掉', r.x('vGiftN()') == 7); chk('跟著雲端走', 'vortex_vgift' in r.x('JSON.stringify(cldData())')); r.context.close()
     r = new(b, {**FULL, 'vortex_bst': '{}'}); r.click('#goVil'); chk('沒有夥伴：小風送 2', '小風送你 2' in r.inner_text('#vGift')); r.shot('giftme'); r.click('#vGift'); r.x("BST.king={k:5}"); chk('小風送過，當天不重複', r.x('vGiftN()') == 0); r.context.close()
+    print('— 擺設加成（7.9.0）'); r = new(b, {**FULL, 'vortex_village': '{"v":1,"show":["b:king","t:煙火大師","s:fu"]}', 'vortex_buddy': '{"equipped":"king"}'})
+    r.click('#goVil'); chk('廣場寫出加成', all(k in r.inner_text('[data-vb=plaza]') for k in ('夥伴快 5%', '能量＋10%', '福氣＋2'))); r.shot('bon'); r.click('[data-vs="2"]'); t = r.inner_text('#vPick'); chk('挑選時寫效果、標出已經有的', '已經有了：夥伴的本事快 5%' in t and '加成：第一次甩空不扣秒' in t); r.shot('bonpick'); r.click('[data-vi="a:night"]'); chk('擺上去說明開了什麼', '加成開啟：第一次甩空不扣秒' in r.inner_text('#toast'))
+    r.x("vPut(1,'b:rabbit')"); chk('同一種只算一次', sorted(r.x('vCats()')) == ['a', 'b']); r.x("villPaint()"); r.x("vTake()"); r.x("villPaint()"); chk('提醒擺不同種類', '不同種類' in r.inner_text('#vSay') or '新朋友' in r.inner_text('#vSay'), r.inner_text('#vSay'))
+    M = {}
+    r.x("window.k0=begin;ticket={day:today(),goal:0,path:'copy'};STQ={ch:0,st:0}")
+    for k in ('free', 'daily', 'story', 'vs', 'fast', 'tut', 'prac'): M[k] = r.x(f"(begin('{k}'),S.vb)")
+    r.x("begin('free')"); M['world'] = r.x("(worldBegin({prac:1,boss:'king',hp:1e5,max:1e5,phase:0,seed:7}),S.vb)"); M['adv'] = r.x("(ADV={...aNew(5),at:4},begin('adv'),S.vb)")
+    chk('只有自由玩、每日、故事有效', M == {'free': 'ba', 'daily': 'ba', 'story': 'ba', 'vs': '', 'fast': '', 'tut': '', 'prac': '', 'world': '', 'adv': ''}, M)
+    r.x("window.vb1=vBon;vBon=()=>GROW()?'btswa':''"); chk('稱號：開局能量 60%', abs(r.x("(begin('free'),S.en)") - .6) < .001); chk('夥伴：看秒數的快 5%', abs(r.x("(S.bud.cd=20,S.cl=[],budTick(10),S.bud.cd)") - 9.5) < .001); chk('夥伴：看次數的平均快 5%', r.x("(()=>{const b={p:6};let n=0;for(let i=0;i<100;i++){budN0(b);n+=b.n}return n})()") in (29, 30))
+    chk('世界王徽章：只有第一下多扣 1', r.x("(()=>{S.up={};S.wave=4;newWave();S.drop=0;const t=S.tg.find(t=>t.k==='boss');t.hp=t.mhp=500;t.sh=false;t.rope=0;S.streak=0;const f=()=>({x:t.x,y:t.y,vx:0,vy:-1,c:'r',grp:{},pen:1,hitT:null}),h=t.hp;hit(t,f());const a=h-t.hp,h2=t.hp;S.streak=0;hit(t,f());return a-(h2-t.hp)})()") == 1)
+    r.x("begin('free');S.score=100;S.lit=20;S.wave=3;S.bud=null;window.f0=CUL.f;end()"); r.wait_for_timeout(300); chk('外觀：打完多 2 福氣', r.x('CUL.f-f0-(()=>{let n=0;for(let w=1;w<S.wave;w++)n+=cuW(w);return n})()') == 2); r.x("begin('free');S.lit=0;S.wave=1;S.bud=null;window.f0=CUL.f;end()"); chk('沒打就結束：不給', r.x('CUL.f-f0') == 0)
+    miss = "(()=>{S.drop=0;S.F=[{x:200,y:-90,vx:0,vy:-400,c:'r',tr:[],life:.01,rot:0,pen:1,hitT:null,grp:(q=>q)({alive:1,hit:0,an:1,n:3})}];const t=S.time;step(.02);return Math.round((t-S.time)*10)/10})()"
+    r.x("begin('free');S.bud=null"); m1, m2 = r.x(miss), r.x(miss); chk('冒險徽章：第一次甩空不扣秒，第二次照扣', m1 < .1 and m2 > 1, [m1, m2])
+    r.x("vBon=vb1"); r.context.close(); r = new(b, {**FULL, 'vortex_village': '{"v":1,"show":["b:king","t:煙火大師","a:night"]}', 'vortex_buddy': '{"equipped":"king"}'}); r.x("begin('free')"); r.wait_for_timeout(500); r.shot('bonplay'); r.context.close()
     print('— 螢幕')
     for w, h in ((320, 568), (375, 667), (390, 844), (768, 1024)):
         m = new(b, {**FULL, 'vortex_village': '{"v":1,"show":["b:king","t:煙火大師","s:fu"]}'}, w, h); m.shot(f'home{w}')

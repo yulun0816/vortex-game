@@ -59,6 +59,8 @@ function budKill(id){
 /* 結算：這一局有進度的王才列 */
 const budHtml=()=>Object.entries(S&&S.budK||{}).map(([id,l])=>`<div class="cug"><img src="art/${BUD[id].pic}.webp" alt=""${budLv(id)?'':' style="filter:brightness(0) opacity(.55)"'}><span>${l?(l===1?`<b>${BUD[id].n}</b>願意跟你回家了！`:`<b>${BUD[id].n}</b>${l===2?'進化':'覺醒'}了！`):`${BKN[id]} ${budK(id)}/${BTH.find(t=>t>budK(id))||30}<br>${budNext(id)}`}</span><button data-bd="1">看夥伴</button></div>`).join('');
 /* 每局重新開始算冷卻；局中升階，下一局才生效 */
+/* 擺設加成：本事快 5%。看秒數的直接快轉；看次數的把零頭存起來，滿 1 次就少等一次 */
+function budN0(b){b.n=0;if(vb('b')){b.fr=(b.fr||0)+b.p*.05;if(b.fr>=1){b.fr--;b.n=1}}}
 function budStart(){const id=budEq();S.bud=id&&S.kind!=='tut'&&S.kind!=='prac'?{id,lv:budLv(id),p:BUD[id].p[budLv(id)-1],on:true,ap:BAC[budLv(id)-1],ac:BAC[budLv(id)-1],cd:BUD[id].p[budLv(id)-1],n:0,at:null,act:0,fz:0}:null}
 function budSay(x,y,s,c){S.bud.act=.9;texts.push({x:Math.max(58,Math.min(W-58,x)),y:Math.max(100,y),s,l:1,c});tone(880,.12,'triangle',.06)}
 const BTHROW=['dragon','twins','thunder'];// 看次數、不看秒數的
@@ -75,7 +77,7 @@ function budAssist(k){const b=S.bud,f=S.fast,from=t=>S.bolts.push({x1:BUDX,y1:H-
   else if(k==='cloud'){const c=budCloud(S.es.x,S.es.y);if(!c)return;b.ac=b.ap;c.off=2.6;from(c);burst(c.x,c.y,'#cfd4ff',14);budSay(c.x,c.y-20,'吹散了！','#ffe0a8')}
   else{const o=budPick(null,V.x,V.y);if(!o)return;b.ac=b.ap;from(o);dmgT(o,1,1,'bud');budSay(o.x,o.y-30,BUD[b.id].n+'助陣','#ffe08a')}}
 function budTick(dt){ // dt 是真正在玩的秒數；沒有目標就先等著，不浪費
-  const b=S.bud;if(!b)return;if(b.act>0)b.act-=dt;if(!b.on)return;
+  const b=S.bud;if(!b)return;if(b.act>0)b.act-=dt;if(!b.on)return;if(vb('b'))dt*=1.05;
   const alt=b.alt=budAlt();if(alt){b.ac=Math.max(0,b.ac-dt);if(b.ac<=0&&!(S.drop>0))budAssist(alt);if(alt==='cloud')return}
   if(BTHROW.includes(b.id))return;
   if(b.id==='ingot'){if(!b.n&&S.lit>=BGN){b.n=1;budSay(BUDX-46,H-150,'福氣到手！','#ffe08a')}return}
@@ -98,16 +100,16 @@ function budFirst(t,f){const b=S.bud;if(!b||!b.on)return;
 /* 小走馬燈：落空要扣秒時擋一次。連續命中照樣中斷，只省時間 */
 function budGuard(){const b=S.bud;if(!b||!b.on||b.id!=='horse'||b.cd>0||S.drop>0||PEN()<=0)return false;b.cd=b.p;b.act=.9;tone(880,.12,'triangle',.06);return true}
 /* 小元寶：自由玩、每日、對戰點亮夠多盞、玩到時間結束才有；按暫停結束的不算 */
-const budGold=()=>S.bud&&S.bud.on&&S.bud.id==='ingot'&&S.lit>=BGN&&S.time<=0?S.bud.p:0;
+const budGold=()=>S.bud&&S.bud.on&&S.bud.id==='ingot'&&S.lit>=BGN&&S.time<=0?S.bud.p+(vb('b')?1:0):0;
 const budGoldHtml=()=>budGold()?`<div class="cug"><img src="art/buddy_ingot.webp" alt=""><span><b>小元寶</b>多帶回 <b>${budGold()}</b> 福氣</span></div>`:'';
 /* 小舞龍、小雷公：玩家這一甩的命中先算完，再多點一盞。只碰沒有鎖、繩、泡泡、隱形的普通燈，不碰王，也不補秒 */
 function budHit(){
   const b=S.bud,t=b.at;b.at=null;
   const o=budPick(t,t.x,t.y);
-  if(!o)return;b.n=0;S.bolts.push({x1:t.x,y1:t.y,x2:o.x,y2:o.y,l:.4});dmgT(o,1,1,'bud');budSay(o.x,o.y-30,b.id==='thunder'?'雷公助陣':'舞龍助陣',b.id==='thunder'?'#ffe08a':'#ffb98a')
+  if(!o)return;budN0(b);S.bolts.push({x1:t.x,y1:t.y,x2:o.x,y2:o.y,l:.4});dmgT(o,1,1,'bud');budSay(o.x,o.y-30,b.id==='thunder'?'雷公助陣':'舞龍助陣',b.id==='thunder'?'#ffe08a':'#ffb98a')
 }
 /* 小雙子：這一甩多一盞左右相反的天燈。和其他分身一樣共用整甩的獎勵，彩虹和皇冠不會變兩份 */
-function budTwin(grp,first,n){const b=S.bud;if(!b||!b.on||b.id!=='twins'||b.n<b.p||!n)return;const f=S.F[first+(n>>1)];if(!f)return;b.n=0;
+function budTwin(grp,first,n){const b=S.bud;if(!b||!b.on||b.id!=='twins'||b.n<b.p||!n)return;const f=S.F[first+(n>>1)];if(!f)return;budN0(b);
   S.F.push({...f,rb:0,x:W-f.x,vx:-f.vx,tr:[],grp,pen:2});grp.alive++;budSay(W-f.x,f.y-30,'雙子助陣！','#ffd0f0')}
 const BUDX=W-32;
 function budDraw(){

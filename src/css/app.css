@@ -512,3 +512,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #vilv .vB .env svg{position:static;width:100%;height:auto;visibility:visible}
 @media(prefers-reduced-motion:no-preference){#vilv:not(.still) #vGift svg{animation:peek 1.6s ease-in-out infinite}}
 @media(max-height:665px){#vilv #vGift{top:92px;min-height:74px}#vPop{top:92px}}
+/* 擺設加成（7.9.0） */
+.vPick .vTip{font-size:13px;opacity:.85;margin:2px 0 4px}
+.vPick .vBon{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#2f6b3f;color:#e9ffdf;font-size:12px;font-weight:700}
+.vPick .vBon.had{background:#5b5166;color:#eee3f5}

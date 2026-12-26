@@ -565,6 +565,10 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #vilv .vB .env svg{position:static;width:100%;height:auto;visibility:visible}
 @media(prefers-reduced-motion:no-preference){#vilv:not(.still) #vGift svg{animation:peek 1.6s ease-in-out infinite}}
 @media(max-height:665px){#vilv #vGift{top:92px;min-height:74px}#vPop{top:92px}}
+/* 擺設加成（7.9.0） */
+.vPick .vTip{font-size:13px;opacity:.85;margin:2px 0 4px}
+.vPick .vBon{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#2f6b3f;color:#e9ffdf;font-size:12px;font-weight:700}
+.vPick .vBon.had{background:#5b5166;color:#eee3f5}
 </style>
 <div class="pwatop" aria-hidden="true"></div>
 <div class="stage">
@@ -1113,6 +1117,8 @@ function budKill(id){
 /* 結算：這一局有進度的王才列 */
 const budHtml=()=>Object.entries(S&&S.budK||{}).map(([id,l])=>`<div class="cug"><img src="art/${BUD[id].pic}.webp" alt=""${budLv(id)?'':' style="filter:brightness(0) opacity(.55)"'}><span>${l?(l===1?`<b>${BUD[id].n}</b>願意跟你回家了！`:`<b>${BUD[id].n}</b>${l===2?'進化':'覺醒'}了！`):`${BKN[id]} ${budK(id)}/${BTH.find(t=>t>budK(id))||30}<br>${budNext(id)}`}</span><button data-bd="1">看夥伴</button></div>`).join('');
 /* 每局重新開始算冷卻；局中升階，下一局才生效 */
+/* 擺設加成：本事快 5%。看秒數的直接快轉；看次數的把零頭存起來，滿 1 次就少等一次 */
+function budN0(b){b.n=0;if(vb('b')){b.fr=(b.fr||0)+b.p*.05;if(b.fr>=1){b.fr--;b.n=1}}}
 function budStart(){const id=budEq();S.bud=id&&S.kind!=='tut'&&S.kind!=='prac'?{id,lv:budLv(id),p:BUD[id].p[budLv(id)-1],on:true,ap:BAC[budLv(id)-1],ac:BAC[budLv(id)-1],cd:BUD[id].p[budLv(id)-1],n:0,at:null,act:0,fz:0}:null}
 function budSay(x,y,s,c){S.bud.act=.9;texts.push({x:Math.max(58,Math.min(W-58,x)),y:Math.max(100,y),s,l:1,c});tone(880,.12,'triangle',.06)}
 const BTHROW=['dragon','twins','thunder'];// 看次數、不看秒數的
@@ -1129,7 +1135,7 @@ function budAssist(k){const b=S.bud,f=S.fast,from=t=>S.bolts.push({x1:BUDX,y1:H-
   else if(k==='cloud'){const c=budCloud(S.es.x,S.es.y);if(!c)return;b.ac=b.ap;c.off=2.6;from(c);burst(c.x,c.y,'#cfd4ff',14);budSay(c.x,c.y-20,'吹散了！','#ffe0a8')}
   else{const o=budPick(null,V.x,V.y);if(!o)return;b.ac=b.ap;from(o);dmgT(o,1,1,'bud');budSay(o.x,o.y-30,BUD[b.id].n+'助陣','#ffe08a')}}
 function budTick(dt){ // dt 是真正在玩的秒數；沒有目標就先等著，不浪費
-  const b=S.bud;if(!b)return;if(b.act>0)b.act-=dt;if(!b.on)return;
+  const b=S.bud;if(!b)return;if(b.act>0)b.act-=dt;if(!b.on)return;if(vb('b'))dt*=1.05;
   const alt=b.alt=budAlt();if(alt){b.ac=Math.max(0,b.ac-dt);if(b.ac<=0&&!(S.drop>0))budAssist(alt);if(alt==='cloud')return}
   if(BTHROW.includes(b.id))return;
   if(b.id==='ingot'){if(!b.n&&S.lit>=BGN){b.n=1;budSay(BUDX-46,H-150,'福氣到手！','#ffe08a')}return}
@@ -1152,16 +1158,16 @@ function budFirst(t,f){const b=S.bud;if(!b||!b.on)return;
 /* 小走馬燈：落空要扣秒時擋一次。連續命中照樣中斷，只省時間 */
 function budGuard(){const b=S.bud;if(!b||!b.on||b.id!=='horse'||b.cd>0||S.drop>0||PEN()<=0)return false;b.cd=b.p;b.act=.9;tone(880,.12,'triangle',.06);return true}
 /* 小元寶：自由玩、每日、對戰點亮夠多盞、玩到時間結束才有；按暫停結束的不算 */
-const budGold=()=>S.bud&&S.bud.on&&S.bud.id==='ingot'&&S.lit>=BGN&&S.time<=0?S.bud.p:0;
+const budGold=()=>S.bud&&S.bud.on&&S.bud.id==='ingot'&&S.lit>=BGN&&S.time<=0?S.bud.p+(vb('b')?1:0):0;
 const budGoldHtml=()=>budGold()?`<div class="cug"><img src="art/buddy_ingot.webp" alt=""><span><b>小元寶</b>多帶回 <b>${budGold()}</b> 福氣</span></div>`:'';
 /* 小舞龍、小雷公：玩家這一甩的命中先算完，再多點一盞。只碰沒有鎖、繩、泡泡、隱形的普通燈，不碰王，也不補秒 */
 function budHit(){
   const b=S.bud,t=b.at;b.at=null;
   const o=budPick(t,t.x,t.y);
-  if(!o)return;b.n=0;S.bolts.push({x1:t.x,y1:t.y,x2:o.x,y2:o.y,l:.4});dmgT(o,1,1,'bud');budSay(o.x,o.y-30,b.id==='thunder'?'雷公助陣':'舞龍助陣',b.id==='thunder'?'#ffe08a':'#ffb98a')
+  if(!o)return;budN0(b);S.bolts.push({x1:t.x,y1:t.y,x2:o.x,y2:o.y,l:.4});dmgT(o,1,1,'bud');budSay(o.x,o.y-30,b.id==='thunder'?'雷公助陣':'舞龍助陣',b.id==='thunder'?'#ffe08a':'#ffb98a')
 }
 /* 小雙子：這一甩多一盞左右相反的天燈。和其他分身一樣共用整甩的獎勵，彩虹和皇冠不會變兩份 */
-function budTwin(grp,first,n){const b=S.bud;if(!b||!b.on||b.id!=='twins'||b.n<b.p||!n)return;const f=S.F[first+(n>>1)];if(!f)return;b.n=0;
+function budTwin(grp,first,n){const b=S.bud;if(!b||!b.on||b.id!=='twins'||b.n<b.p||!n)return;const f=S.F[first+(n>>1)];if(!f)return;budN0(b);
   S.F.push({...f,rb:0,x:W-f.x,vx:-f.vx,tr:[],grp,pen:2});grp.alive++;budSay(W-f.x,f.y-30,'雙子助陣！','#ffd0f0')}
 const BUDX=W-32;
 function budDraw(){
@@ -2187,6 +2193,12 @@ const VSVG={
  home:`<svg viewBox="0 0 180 150" aria-hidden="true"><ellipse cx="90" cy="139" rx="80" ry="9" fill="#120a28" opacity=".45"/><g ${VS_}><path d="M34 74h112v58q0 6-6 6H40q-6 0-6-6z" fill="#fff2d8"/><path d="M118 34q4-26 22-24 13 3 7 13-6 6-10 0" fill="none" stroke="#4a1f2e" stroke-width="13"/><path d="M118 34q4-26 22-24 13 3 7 13-6 6-10 0" fill="none" stroke="#dbe8ff" stroke-width="6"/><path d="M22 80q-16-4-12-20 4-14 20-12 4-22 28-22 10-16 32-14 24 0 30 16 22-2 28 18 20 0 20 18-2 16-18 16-8 10-20 2-10 10-22 0-12 10-24 0-12 10-24 0-14 10-22 0-10 6-16-2z" fill="#f4f7ff"/><path d="M40 58q8-12 20-6M88 40q12-10 24 2M128 58q8-6 16 2" fill="none" stroke="#b9cbf2"/><path d="M74 138v-26q16-24 32 0v26z" fill="#c8442f"/><circle cx="54" cy="106" r="12" fill="#ffd25a"/><circle cx="126" cy="106" r="12" fill="#ffd25a"/><path d="M54 94v24M42 106h24M126 94v24M114 106h24" stroke-width="3"/></g><circle cx="99" cy="124" r="2.5" fill="#ffd25a"/></svg>`,
  bud:`<svg viewBox="0 0 180 150" aria-hidden="true"><ellipse cx="90" cy="139" rx="76" ry="9" fill="#120a28" opacity=".45"/><g ${VS_}><path d="M90 14V4" fill="none"/><path d="M58 24q32-14 64 0l6 12H52z" fill="#ffc94a"/><path d="M50 36h80q36 20 34 52-4 34-34 50H50Q20 122 16 88q-2-32 34-52z" fill="#e2453a"/><path d="M66 36Q38 84 64 138M114 36q28 48 2 102" fill="none" stroke="#a5232a" stroke-width="3"/><path d="M66 138v-34q24-26 48 0v34z" fill="#5a2433"/><path d="M72 138v-31q18-19 36 0v31z" fill="#ffd98a"/><path d="M46 134h88v8H46z" fill="#ffc94a"/><path d="M34 74q8-12 18-2M128 72q10-10 18 2" stroke="#ffd25a" fill="none"/></g></svg>`,
  plaza:`<svg viewBox="0 0 380 170" aria-hidden="true"><ellipse cx="190" cy="160" rx="180" ry="9" fill="#120a28" opacity=".45"/><g ${VS_}><path d="M26 138h328v18q0 4-4 4H30q-4 0-4-4z" fill="#b98a5a"/><path d="M36 52h308v88H36z" fill="#7a2230"/><path d="M4 50Q30 46 46 16q144 16 288 0 16 30 42 34-10 12-28 8H32q-18 4-28-8z" fill="#d7343a"/><path d="M46 16q144 16 288 0-6-10-22-8-122 12-244 0-16-2-22 8z" fill="#ffc94a"/><path d="M36 58h14v82H36zM330 58h14v82h-14z" fill="#e8553f"/><path d="M176 26q14-22 28 0-14 10-28 0z" fill="#3aa8a0"/></g>${[74,120,260,306].map((x,i)=>vLan(x,42,i%2?'#f0b02e':'#e8332f')).join('')}</svg>`};
+/* 擺設加成（7.9.0）：舞台上每擺一種收藏就有一個小效果，同一種只算一次。k 是 vItems() 編號的第一個字。
+   有效的模式看 GROW()，和修行一樣（自由玩、每日、故事）；開局時由 vBon() 算好放在 S.vb，中途換擺設不影響 */
+const VBON={b:{n:'夥伴的本事快 5%',s:'夥伴快 5%'},t:{n:'開局多 10% 風能量',s:'能量＋10%'},s:{n:'打完一局多 2 福氣，故事過關多 1',s:'福氣＋2'},w:{n:'打燈籠王第一下，多扣 1 層血',s:'打王＋1'},a:{n:'第一次甩空不扣秒',s:'首次甩空不扣'}};
+const vCats=()=>{const it=vItems();return[...new Set(vShow().slice(0,vN()).filter(k=>it[k]).map(k=>k[0]))].filter(k=>VBON[k])};
+function vBon(){return GROW()&&RV.cu?vCats().join(''):''}
+const vb=k=>!!(S&&S.vb&&S.vb.includes(k)),vFu=n=>vb('s')?n:0;
 /* 每天的紅包（7.8.0）：夥伴 1／2／3 福氣（一般／進化／覺醒），還沒有夥伴就由小風送 2。
    vortex_vgift 記 {d 哪一天, got 今天誰送過}。沒來就是沒拿，不做連續簽到。今天才收服的夥伴當天也能送 */
 const GKEY='vortex_vgift',VGME=2,vGot=()=>{const q=store.get(GKEY,null);return q&&q.d===today()&&Array.isArray(q.got)?q.got:[]};
@@ -2206,16 +2218,16 @@ function villOpen(){ac();mode='start';endStroke();S=null;vBack=0;vSlot=-1;vPre()
 function villPaint(){$('vMe').src=ART.me_happy||ART.me;$('vilv').classList.toggle('still',reduced());const it=vItems(),sh=vShow(),n=vN(),bs=vBuds(),nw=budNew().length,gf=vGift(),art=k=>{const n=VART[k],ok=IMG(n);return`<i class="vilArt${vBad(n)?' old':''}" aria-hidden="true">${VSVG[k]}<img class="housePic${ok?' loaded':''}" data-n="${n}" decoding="sync" alt="" src="${IMC[n].src}"></i>`},B=k=>document.querySelector(`[data-vb=${k}]`);
   B('home').innerHTML=art('home')+`<img class="in" src="${skinPic(skin)}" alt="" style="width:22%;left:3%;bottom:27%"><span>小風之家<small>${SKIN[skin].n}・${Object.keys(it).filter(k=>k[0]==='s').length} / ${ACH.length+1}</small></span>`;
   B('bud').innerHTML=art('bud')+Object.keys(BUD).map((id,i)=>[id,i]).sort((a,b)=>budLv(b[0])-budLv(a[0])||a[1]-b[1]).slice(0,6)/* 小屋門口站得下六隻：收服的先站 */.map(([id],i)=>`<img class="in${budLv(id)?'':' sil'}" src="art/${BUD[id].pic}.webp" alt="" style="width:${i<3?21:25}%;left:${i<3?[15,40,64][i]:[3,38,72][i-3]}%;bottom:${i<3?[56,60,56][i]:[29,33,29][i-3]}%">`).join('')+(gf.length&&bs.length?`<i class="env" aria-hidden="true">${VENV}</i>`:'')+`<span>夥伴小屋<small>${nw?'有新夥伴！':`住了 ${bs.length} / ${Object.keys(BUD).length} 隻`}</small></span>`;
-  B('plaza').innerHTML=art('plaza')+`<span>燈會廣場<small>稱號、世界王、冒險的紀錄</small></span>`;
+  B('plaza').innerHTML=art('plaza')+`<span>燈會廣場<small>${vCats().length?'加成 · '+vCats().map(k=>VBON[k].s).join('、'):'擺上收藏，就有小加成'}</small></span>`;
   $('vSt').innerHTML=[0,1,2].map(i=>{const x=it[sh[i]];return i>=n?`<button class="no" data-vs="${i}"><i>鎖</i>還沒開放</button>`:x?`<button data-vs="${i}"><img src="${x.p}" alt="">${esc(x.n)}</button>`:`<button data-vs="${i}"><i>＋</i>擺一樣</button>`}).join('');
-  const nx=vWhy().find(x=>!x[1]),em=sh.slice(0,n).some(k=>!it[k]);$('vSay').textContent=nw?'夥伴小屋有新朋友，去看看！':em?'廣場上有空位，挑一樣最得意的擺出來吧！':nx?`${nx[0]}${nx[2]?`（${nx[2]}）`:''}，就能多擺一樣！`:'哇，這裡擺滿了我們的回憶！';
+  const nx=vWhy().find(x=>!x[1]),em=sh.slice(0,n).some(k=>!it[k]),dup=!em&&n>1&&vCats().length<n;$('vSay').textContent=nw?'夥伴小屋有新朋友，去看看！':em?'廣場上有空位，挑一樣最得意的擺出來吧！':dup?'擺不同種類的收藏，加成才會變多喔！':nx?`${nx[0]}${nx[2]?`（${nx[2]}）`:''}，就能多擺一樣！`:'哇，這裡擺滿了我們的回憶！';
   {const n=vGiftN(),me=!bs.length,e=$('vGift');e.style.display=n&&vSlot<0?'':'none';if(n){e.innerHTML=`${VENV}<b>領紅包</b><small>${me?'小風':'夥伴'}送你 ${n} 福氣</small>`;if(vSlot<0)$('vSay').textContent=me?'嘿，今天的紅包給你！':'大家準備了紅包，快來拿！'}}
   const p=$('vPick');p.style.display=vSlot<0?'none':'';if(vSlot<0)return;
-  const gs=[...new Set(Object.values(it).map(x=>x.g))];p.innerHTML=`<h3>第 ${vSlot+1} 格要擺什麼？</h3>`+gs.map(k=>`<p><b>${k}</b></p><div class="gr">`+Object.keys(it).filter(id=>it[id].g===k).map(id=>`<button data-vi="${esc(id)}" class="${sh[vSlot]===id?'on':''}"><img src="${it[id].p}" alt="">${esc(it[id].n)}</button>`).join('')+'</div>').join('')+`<div class="row">${it[sh[vSlot]]?'<button class="sec" data-vi="">收起來</button>':''}<button class="sec" data-vx>關閉</button></div>`}
+  const gs=[...new Set(Object.values(it).map(x=>x.g))];const oth=sh.slice(0,n).filter((k,i)=>i!==vSlot&&it[k]).map(k=>k[0]);p.innerHTML=`<h3>第 ${vSlot+1} 格要擺什麼？</h3><p class="vTip">自由玩、每日挑戰和故事有效，同一種只算一次</p>`+gs.map(k=>{const c=Object.keys(it).find(id=>it[id].g===k)[0],v=VBON[c];return`<p><b>${k}</b>${v?`<small class="vBon${oth.includes(c)?' had':''}">${oth.includes(c)?'已經有了：':'加成：'}${v.n}</small>`:''}</p><div class="gr">`+Object.keys(it).filter(id=>it[id].g===k).map(id=>`<button data-vi="${esc(id)}" class="${sh[vSlot]===id?'on':''}"><img src="${it[id].p}" alt="">${esc(it[id].n)}</button>`).join('')+'</div>'}).join('')+`<div class="row">${it[sh[vSlot]]?'<button class="sec" data-vi="">收起來</button>':''}<button class="sec" data-vx>關閉</button></div>`}
 $('goVil').addEventListener('click',villOpen);
 $('vilv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(vSlot>=0&&!e.target.closest('#vPick')){vSlot=-1;villPaint()}return}const d=b.dataset;
   if(d.vx!=null){vSlot=-1;return villPaint()}
-  if(d.vi!=null){vPut(vSlot,d.vi);vSlot=-1;tone(d.vi?784:440,.18,'triangle',.09);return villPaint()}
+  if(d.vi!=null){const c0=vCats();vPut(vSlot,d.vi);vSlot=-1;const nw=vCats().find(k=>!c0.includes(k));if(nw)toast('加成開啟：'+VBON[nw].n);tone(d.vi?784:440,.18,'triangle',.09);return villPaint()}
   if(d.vs!=null){const i=+d.vs;if(i>=vN()){toast('多擺一樣的方法：'+vWhy().filter(x=>!x[1]).map(x=>x[0]+(x[2]?`（${x[2]}）`:'')).join('，或 '));return}vSlot=i;villPaint();$('vPick').scrollTop=0;return}
   if(b.id==='vGift'){vTake();return}
   if(!d.vb)return;if(vSlot>=0){vSlot=-1;return villPaint()}
@@ -2265,9 +2277,10 @@ function begin(kind){
   S={kind:prac?'prac':kind,prac,runId:'r'+Date.now().toString(36)+'-'+(++runNo),pend:0,paths:[],wins:0,m,day:today(),wind:prac||['free','daily','vs','fast','world','adv'].includes(kind)?windStart():null,daily:kind==='daily',vs:kind==='vs',tut:kind==='tut'?{i:prac?-1:0,t:0,wait:0,hold:0}:null,time:60,score:0,wave:0,lit:0,maxFling:0,L:[],F:[],tg:[],cl:[],drop:0,streak:0,bestStreak:0,up:{},syn:{},shield:0,ov:0,miss:0,t0:Date.now(),en:kind==='tut'?0:.5,blaze:0,laser:0,fever:0,beam:null,bolts:[],frost:0,midas:0,homing:0,storm:0,mirror:0,castT:0,cast:0,ice:0,zap:null,taken:[],sp:0,bossT:0,rule:kind==='daily'?dRule().id:null,cp:kind==='free'?FCP:0,ev:null,ch:0,surge:0};if(kind==='free'||kind==='daily')S.time=TCAP();if(S.rule==='rush')S.time=45+CU('time');
   $('stat1').textContent='點亮燈籠';$('stat3').textContent='到達關數';$('share').textContent='複製文字戰績';
   $('netS').textContent='';$('netR').style.display='none';$('windResult').replaceChildren();$('goals').replaceChildren();$('ovF').replaceChildren();
-  for(let i=0;i<9;i++)spawnL(true);budStart();
+  for(let i=0;i<9;i++)spawnL(true);S.vb=vBon();budStart();
   $('mkCard').style.display='';
   if(kind==='fast')raceStart();else if(kind==='world')worldStart();else if(kind==='adv')advStart();else if(prac)pracStep();else if(S.tut){tutStep(0);store.set('vortex_tutseen',1);if(API_URL&&SET.stat)api({a:'log',id:PID,kind:'tut_start'}).catch(()=>{})}else if(kind==='story'){S.story={...STQ};storyStage()}else{if(!S.cp)newWave();if(S.rule){const r=dRule();texts.push({x:W/2,y:220,s:'今日規則：'+r.n,l:3.2,c:'#ffe066',big:1});texts.push({x:W/2,y:246,s:r.d,l:3.2,c:'#fff3d0'})}}
+  if(vb('t'))S.en=Math.min(1,S.en+.1);if(S.vb&&!S.story&&!S.cp)['擺設加成',[...S.vb].map(k=>VBON[k].s).join('、')].forEach((s,i)=>texts.push({x:W/2,y:272+i*22,s,l:2.8,c:'#d9f2c4'}));
   if(!store.get('vortex_rv',null))store.set('vortex_rv',RV);mode='play';fuUI();['start','race','over','pick','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','invv'].forEach(i=>$(i).classList.remove('on'));
   if(S.cp)cpStart();$('bl').textContent=S.cp?'起點':S.story?(S.flLeft!=null?'剩餘甩數':'關卡'):S.daily?'今日最佳':S.vs?'對戰':S.tut?'教學':'最高';
   $('bs').textContent=S.cp?`${S.cp+1} 關`:S.story?(S.flLeft!=null?S.flLeft:`${S.story.ch+1}-${S.story.st+1}`):S.daily?store.get('vortex_d'+today(),0):S.vs?'':S.tut?'':store.get('vortex_best',0);
@@ -2932,7 +2945,7 @@ function hit(t,f){
   if(S.tut&&S.tut.i===4&&f.grp.hot)S.tut.hot=1;
   if(t.k==='boss'&&S.fast&&S.fast.world)return worldHit(t,f);
   if(t.k==='boss'&&S.fast&&S.fast.adv)return advHit(t,f);
-  if(t.k==='boss'){const brk=1+(S.streak>=4?1:0)+(S.streak>=8?1:0),dmg=(t.stun>0?2:1)*(pathOn('sniper')?1.25:1)*(t.bt==='ingot'&&f.c==='g'?2:1)*brk*(f.pf&&Math.random()<.5?2:1);t.hp-=Math.ceil(dmg)+(q=>Math.floor(q)+(Math.random()<q%1?1:0))(dmg*CU('boss')*.05);t.glow=.5;if(brk>1&&Math.random()<.35)texts.push({x:t.x,y:t.y-t.r-30,s:`破甲 ×${brk}`,l:.6,c:'#ffb3b3'});if(S.story&&S.story.ch>0&&!S.gd&&t.hp>0&&t.hp<=t.mhp*.55&&t.bt!=='mother'){S.gd=1;for(let i=0;i<6;i++)S.tg.push({k:'n',c:i%2?'g':'r',bx:50+i*60,by:236+(i%2)*26,hp:S.story.ch>4?2:1,mhp:S.story.ch>4?2:1,lit:0,glow:1});texts.push({x:W/2,y:330,s:'召喚護衛！',l:1.4,c:'#ffb3b3',big:1})}if(!S.fast&&!t.tied&&t.hp>0&&t.hp<=t.mhp/2&&['king','rabbit','ingot','lion','ice'].includes(t.bt)&&!(S.story&&S.story.ch<2)){t.tied=1;t.rope=3;t.burn=0;shake=10;noise(.4,300,1200,.2);texts.push({x:W/2,y:300,s:'燈籠王纏上繩子了！劃 3 刀砍斷',l:1.8,c:'#f1d9a6',big:1})}if(U('burn')&&!t.rope)t.burn=3;if(!S.tut)S.en=Math.min(1,S.en+.03*gm());const p=Math.round(5*f.m*sMul()*gM());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
+  if(t.k==='boss'){const brk=1+(S.streak>=4?1:0)+(S.streak>=8?1:0),dmg=(t.stun>0?2:1)*(pathOn('sniper')?1.25:1)*(t.bt==='ingot'&&f.c==='g'?2:1)*brk*(f.pf&&Math.random()<.5?2:1);t.hp-=Math.ceil(dmg)+(q=>Math.floor(q)+(Math.random()<q%1?1:0))(dmg*CU('boss')*.05);if(vb('w')&&!t.vb){for(const o of S.tg)if(o.k==='boss')o.vb=1;t.hp--;texts.push({x:t.x,y:t.y-t.r-46,s:'徽章助威 -1',l:.9,c:'#ffe08a'})}t.glow=.5;if(brk>1&&Math.random()<.35)texts.push({x:t.x,y:t.y-t.r-30,s:`破甲 ×${brk}`,l:.6,c:'#ffb3b3'});if(S.story&&S.story.ch>0&&!S.gd&&t.hp>0&&t.hp<=t.mhp*.55&&t.bt!=='mother'){S.gd=1;for(let i=0;i<6;i++)S.tg.push({k:'n',c:i%2?'g':'r',bx:50+i*60,by:236+(i%2)*26,hp:S.story.ch>4?2:1,mhp:S.story.ch>4?2:1,lit:0,glow:1});texts.push({x:W/2,y:330,s:'召喚護衛！',l:1.4,c:'#ffb3b3',big:1})}if(!S.fast&&!t.tied&&t.hp>0&&t.hp<=t.mhp/2&&['king','rabbit','ingot','lion','ice'].includes(t.bt)&&!(S.story&&S.story.ch<2)){t.tied=1;t.rope=3;t.burn=0;shake=10;noise(.4,300,1200,.2);texts.push({x:W/2,y:300,s:'燈籠王纏上繩子了！劃 3 刀砍斷',l:1.8,c:'#f1d9a6',big:1})}if(U('burn')&&!t.rope)t.burn=3;if(!S.tut)S.en=Math.min(1,S.en+.03*gm());const p=Math.round(5*f.m*sMul()*gM());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
     if(t.hp<=0&&S.fast){t.lit=1;S.fast.beat=true;S.score+=800;S.lit++;S.cl=[];windNote(S.wind,'迷你王擊破 · +800');burst(t.x,t.y,'#ffcb62',36);return 'block'}
     if(t.hp<=0){const B=BOSS.find(b=>b.id===t.bt)||BOSS[0],ps=t.ps||300,ts=t.ts||(S.wave>30?8:S.wave>20?12:15);t.lit=1;S.lit++;S.score+=ps;if(!S.story)S.time+=ts;if(!(t.bt==='dragon'&&t.seg)){(S.dead=S.dead||[]).push({n:'boss_'+t.bt+(t.bt==='twins'?(t.side>0?'R':'L'):'')+'_d',x:t.x,y:t.y,r:t.r,t0:T})}shake=16;slow=1.3;burst(t.x,t.y,B.c[0],60);burst(t.x,t.y,B.c[1],40);noise(.8,900,80,.35);buzz([60,40,140]);
       parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.8,c:B.c[0],r0:t.r},{ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.6,c:B.c[1],r0:t.r*.5});
@@ -3006,7 +3019,7 @@ function step(dt){
     else if(gp.grd){}
     else if(s.shield>0){s.shield--;if(Y('chrono'))s.time+=2;texts.push({x:W/2,y:340,s:`護符擋下（剩 ${s.shield}）`+(Y('chrono')?' +2 秒':''),l:1.1,c:'#d9c2ff'})}
     else if(Y('eternal')&&s.time<10)texts.push({x:W/2,y:340,s:'永恆之風擋下',l:1,c:'#ffe08a'});
-    else{if(s.wind)windEarn(-5);s.miss++;s.streak=0;const sv=!s.fast&&budGuard();if(!s.fast&&!sv)s.time=Math.max(0,s.time-PEN());texts.push({x:W/2,y:340,s:s.fast?'再瞄高一點！':sv?'小走馬燈擋下，不扣秒！':'落空 -'+PEN()+' 秒',l:1.1,c:sv?'#ffe08a':'#ff9a9a',big:1});tone(150,.3,'sawtooth',.08);buzz(30)}}}
+    else{if(s.wind)windEarn(-5);s.miss++;s.streak=0;const fr=vb('a')&&!s.vfree&&!(s.drop>0)&&PEN()>0?s.vfree=1:0,sv=fr||!s.fast&&budGuard();if(!s.fast&&!sv)s.time=Math.max(0,s.time-PEN());texts.push({x:W/2,y:340,s:s.fast?'再瞄高一點！':fr?'第一次甩空，不扣秒！':sv?'小走馬燈擋下，不扣秒！':'落空 -'+PEN()+' 秒',l:1.1,c:sv?'#ffe08a':'#ff9a9a',big:1});tone(150,.3,'sawtooth',.08);buzz(30)}}}
   s.F=s.F.filter(f=>f.life>0&&f.y>-40);if(s.bud&&s.bud.at)budHit();
   for(const c of s.cl){if(c.off>0)c.off-=dt;c.x+=c.s*dt;if(c.x<-40)c.x=W+40;if(c.x>W+40)c.x=-40}
   for(const t of s.tg){if(t.k!=='boss'||t.lit||s.drop>0)continue;
@@ -3113,7 +3126,7 @@ function end(){
    const lv=skLv(act),need=lv<SKM?LVX[lv]-(SKX[act]||0):0;if(need>0&&RV.sk)gl.push(`${ACT[act].n} 再 <b>${need}</b> 經驗升到 Lv${lv+1}`);
    const nb2=BORD.find(id=>!(BST[id]&&BST[id].k));if(nb2&&!S.tut)gl.push(`還沒打倒過「${BOSS.find(b=>b.id===nb2).n}」`);
    $('goals').innerHTML=gl.slice(0,2).map(x=>`<div>${x}</div>`).join('')}$('s2').textContent=S.maxFling+' 盞';$('s3').textContent=S.wave;
-  $('ovF').innerHTML=S.tut?'':budHtml()+budGoldHtml()+cuGain(cuRun()+budGold());
+  $('ovF').innerHTML=S.tut?'':budHtml()+budGoldHtml()+cuGain(cuRun()+budGold()+(cuRun()>0?vFu(2):0));
   $('build').innerHTML=S.paths.map(k=>'<span class=syn>'+PATHS[k][0]+'流</span>').join('')+(S.taken.length?S.taken.map(id=>`<span>${CN[id].n}</span>`).join(''):'<span>這局沒拿到能力卡</span>')+SYN.filter(x=>S.syn[x.id]).map(x=>`<span class="syn">${x.n}</span>`).join('');
   $('vsres').innerHTML='';$('vwGo').innerHTML='';$('vwGo').dataset.h='';
   if(S.vs&&VS){VS.mine={st:'done',sc:S.score,w:S.wave};vsResult();$('vsbar').innerHTML=''}
@@ -3492,6 +3505,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.9.0',d:'12/26',t:'村莊的擺設有加成了',i:['舞台上每擺一種收藏，就有一個小效果：夥伴的本事快 5%、小風稱號開局多 10% 風能量、天燈外觀多帶回福氣、世界王徽章打王第一下多扣 1 層、冒險與合力徽章第一次甩空不扣秒','同一種只算一次，三格擺不同種類最划算','自由玩、每日挑戰和故事有效，跟修行一樣；好友對戰、極速、世界王、合力打王和冒險不算']},
  {v:'7.8.0',d:'12/26',t:'夥伴每天送紅包',i:['每天到村莊，夥伴會送你福氣：一般 1、進化 2、覺醒 3，夥伴越多拿越多','還沒有夥伴也沒關係，小風會送你 2 福氣','有紅包還沒拿時，首頁的「村莊」會有小紅點。哪天沒來也不會少什麼']},
  {v:'7.7.2',d:'12/26',t:'村莊不再閃出舊圖',i:['進村莊時不會先看到舊的房子和背景了，圖會在首頁先準備好']},
  {v:'7.7.1',d:'12/26',t:'主畫面名稱',i:['加入主畫面時，建議名稱統一為「風燈島」。']},
@@ -3914,7 +3928,7 @@ function storyStage(){const ch=STORY[S.story.ch],st=ch.st[S.story.st];
   if(!st.boss){texts.push({x:W/2,y:300,s:(st.fl?`限 ${st.fl} 甩・`:'')+st.n,l:2,c:'#ffe066',big:1});if(st.say)texts.push({x:W/2,y:328,s:st.say,l:2.6,c:'#fff3d0'});if((st.mx||[]).length>1||st.goal)mxTell()}}
 function stStars(){if(S.help)return 1;if(S.es)return Math.max(1,S.es.hp);if(S.flLeft!=null){const r=S.flLeft/S.fl0;return r>=.25?3:r>=.1?2:1}const r=S.time/S.t0;return r>=.3?3:r>=.12?2:1}
 function storyClear(){$('stW').textContent='';statSend('clear');rvTick();mode='story';down=false;V.s=0;V.heat=0;humSet(0);S.F=[];const c=S.story.ch,i=S.story.st,ch=STORY[c],n=stStars(),k=c+'-'+i,last=i===ch.st.length-1,firstDone=last&&!SDATA['d'+c];
-  {const o=NDATA[k]||0;S.fu=(o?2+Math.floor(c/2):8+c*2)+Math.max(0,n-o)*2+(S.bud&&S.bud.id==='ingot'?BGS[S.bud.p]:0)}NDATA[k]=Math.max(NDATA[k]||0,n);store.set('vortex_story4',NDATA);SDATA[k]=Math.max(SDATA[k]||0,n);store.set('vortex_story2',SDATA);if(last&&!SDATA['d'+c]){SDATA['d'+c]=1;store.set('vortex_story2',SDATA)}const newRw=chDone(c)&&chStars(c)>=20&&!got[ch.rw];if(newRw)ach(ch.rw);tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);setTimeout(()=>tone(1046,.6,'sine',.12),260);
+  {const o=NDATA[k]||0;S.fu=(o?2+Math.floor(c/2):8+c*2)+Math.max(0,n-o)*2+(S.bud&&S.bud.id==='ingot'?BGS[S.bud.p]:0)+vFu(1)}NDATA[k]=Math.max(NDATA[k]||0,n);store.set('vortex_story4',NDATA);SDATA[k]=Math.max(SDATA[k]||0,n);store.set('vortex_story2',SDATA);if(last&&!SDATA['d'+c]){SDATA['d'+c]=1;store.set('vortex_story2',SDATA)}const newRw=chDone(c)&&chStars(c)>=20&&!got[ch.rw];if(newRw)ach(ch.rw);tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);setTimeout(()=>tone(1046,.6,'sine',.12),260);
   const fin=()=>{$('stT').textContent=last?`第 ${c+1} 章通關！`:`第 ${i+1} 關過關！`;$('stS').innerHTML='★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
     $('stF').innerHTML=budHtml()+cuGain(S.fu);fuUI();store.set('vortex_cutt',cutT);skNewTell(skNew(),700);achScan();$('stP').innerHTML=(S.es?(S.es.hp===3?'小天燈毫髮無傷回到天上了！':`小天燈平安升空，被雷打到 ${3-S.es.hp} 次`):S.flLeft!=null?`還剩 ${S.flLeft} 甩（剩四分之一以上 3 星）`:`剩 ${Math.ceil(S.time)} 秒（剩三成以上 3 星，一成多 2 星）`)+(newRw?`<br>獲得天燈外觀：<b>${SKIN[ACH.find(a=>a.id===ch.rw).sk].n}</b>（在收藏換上）`:last&&!got[ch.rw]?`<br>本章 ${chStars(c)} 顆星，拿到 20 顆就送「${SKIN[ACH.find(a=>a.id===ch.rw).sk].n}」天燈`:'')+(last&&!chOpen(c+1)?'<br>下一章製作中，敬請期待！':'');
     $('stB').innerHTML=(last?(chOpen(c+1)?`<button class="pri" data-sg="${c+1}:0">下一章</button>`:''):`<button class="pri" data-sg="${c}:${i+1}">下一關</button>`)+`<button class="sec" data-sg="${c}:${i}">重玩這關</button><button class="sec" data-sg="map:${c}">關卡地圖</button>`;
