@@ -53,14 +53,14 @@ function rushRoom(done=false,chosen){
   const d=rushRecord(rushLevel),[name,mul,bonus,title,rule]=rushRanks[rushLevel];
   if(r){rushView=r.index;rushFace=won?2:0}
   const gifts=[];
-  for(let i=0;i<=4;i++)if(rushRecord(i).clears&&rushPrize(i))gifts.push(rushRanks[i][3]+' ＋'+(i+1)*10+' 福氣');
+  for(let i=0;i<=4;i++)if(rushRecord(i).clears&&rushPrize(i))gifts.push('「'+rushRanks[i][3]+'」＋'+(i+1)*10+' 福氣');
   $('rushTitle').textContent=!r?'十王連戰':won?(solo?'練習成功！':'十王全數討伐！'):solo?'練習結束':'連戰結束';
   $('rushLevels').innerHTML=r?'':rushRanks.map(([n],i)=>`<button data-rank="${i}" aria-pressed="${i===rushLevel}" ${i>max?'disabled':''}>${n}${i>max?' 🔒':''}</button>`).join('');
   $('rushInfo').innerHTML=`<div class="rushBanner"><div><strong>${name} · ${solo?rushName(r.index):r?'本局討伐 '+r.count+' / 10':'血量 ×'+mul+'　60 秒起跑，每王補 '+bonus+' 秒'}</strong>
     <small>${solo?'單王練習不計連勝':'最高連勝 '+d.best+' / 10　全通 '+d.clears+' 次　最快 '+(d.ms?(d.ms/1000).toFixed(2)+' 秒':'—')}</small>
     ${r?`<small>${won?'用時 '+Math.max(S.m.pt,r.elapsed).toFixed(2)+' 秒':'止步於 '+rushName(r.index)}${r.nb?' · 新紀錄！':''}</small>`:''}</div></div>
     <p>${r&&!won?BOSS.find(b=>b.id===BORD[r.index]).tip:rule}${!r&&rushLevel<4?' · 全通解鎖'+rushRanks[rushLevel+1][0]:''}</p>
-    ${gifts.length?'<p class="rushGift">獲得稱號「'+gifts.join('、')+'」</p>':''}`;
+    ${gifts.length?'<p class="rushGift">獲得稱號'+gifts.join('、')+'</p>':''}`;
   const next=won&&!solo&&rushLevel<4?rushLevel+1:rushLevel;
   $('rushGo').textContent=solo?'再練一次':next>rushLevel?'挑戰'+rushRanks[next][0]:r?'再戰十王':'開始連戰';
   $('rushGo').dataset.solo=solo?String(r.index):'-1';

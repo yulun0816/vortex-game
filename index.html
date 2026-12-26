@@ -3179,14 +3179,14 @@ function rushRoom(done=false,chosen){
   const d=rushRecord(rushLevel),[name,mul,bonus,title,rule]=rushRanks[rushLevel];
   if(r){rushView=r.index;rushFace=won?2:0}
   const gifts=[];
-  for(let i=0;i<=4;i++)if(rushRecord(i).clears&&rushPrize(i))gifts.push(rushRanks[i][3]+' ＋'+(i+1)*10+' 福氣');
+  for(let i=0;i<=4;i++)if(rushRecord(i).clears&&rushPrize(i))gifts.push('「'+rushRanks[i][3]+'」＋'+(i+1)*10+' 福氣');
   $('rushTitle').textContent=!r?'十王連戰':won?(solo?'練習成功！':'十王全數討伐！'):solo?'練習結束':'連戰結束';
   $('rushLevels').innerHTML=r?'':rushRanks.map(([n],i)=>`<button data-rank="${i}" aria-pressed="${i===rushLevel}" ${i>max?'disabled':''}>${n}${i>max?' 🔒':''}</button>`).join('');
   $('rushInfo').innerHTML=`<div class="rushBanner"><div><strong>${name} · ${solo?rushName(r.index):r?'本局討伐 '+r.count+' / 10':'血量 ×'+mul+'　60 秒起跑，每王補 '+bonus+' 秒'}</strong>
     <small>${solo?'單王練習不計連勝':'最高連勝 '+d.best+' / 10　全通 '+d.clears+' 次　最快 '+(d.ms?(d.ms/1000).toFixed(2)+' 秒':'—')}</small>
     ${r?`<small>${won?'用時 '+Math.max(S.m.pt,r.elapsed).toFixed(2)+' 秒':'止步於 '+rushName(r.index)}${r.nb?' · 新紀錄！':''}</small>`:''}</div></div>
     <p>${r&&!won?BOSS.find(b=>b.id===BORD[r.index]).tip:rule}${!r&&rushLevel<4?' · 全通解鎖'+rushRanks[rushLevel+1][0]:''}</p>
-    ${gifts.length?'<p class="rushGift">獲得稱號「'+gifts.join('、')+'」</p>':''}`;
+    ${gifts.length?'<p class="rushGift">獲得稱號'+gifts.join('、')+'</p>':''}`;
   const next=won&&!solo&&rushLevel<4?rushLevel+1:rushLevel;
   $('rushGo').textContent=solo?'再練一次':next>rushLevel?'挑戰'+rushRanks[next][0]:r?'再戰十王':'開始連戰';
   $('rushGo').dataset.solo=solo?String(r.index):'-1';
@@ -4607,6 +4607,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'8.12.1',d:'12/27',t:'十王首通獎勵寫得更清楚',i:['首通時的稱號和福氣分開寫，例如：獲得稱號「十王征服者」＋10 福氣']},
  {v:'8.12.0',d:'12/26',t:'十王試煉與村莊布置',i:['點頭像或左右滑動看招式、表情與弱點，再選單王練習。全通解鎖下一階，五種難度各自計時','困難加速，噩夢兩輪狂暴，地獄追加雷雲，傳說部分王同時降下金錢雨。首通可獲得福氣和村莊展示稱號','布置工具移到村景下方，亮框標示正在調整的位置']},
  {v:'8.8.1',d:'12/26',t:'十王連戰紀錄看得更清楚',i:['單王練習打贏後，不再顯示「最高連勝 0」，改成說明練習不計連勝，也能直接按「挑戰十王連戰」','連戰打破自己的紀錄時，會顯示「新紀錄！」']},
  {v:'8.8.0',d:'12/26',t:'十王連戰',i:['從「更多」挑戰十位燈籠王，60 秒起跑，每擊敗一王補 12 秒，上限 60 秒','記錄最高連勝和全通次數，也能直接選一隻練習。雙子與舞龍整組打倒才算一勝','連戰和練習都能遇到狂暴招式，不計入一般排行榜、收服和任務']},
