@@ -37,7 +37,7 @@ function bondList(){
         <progress aria-label="${pet.n}好感度" max="${b.next?.[0]||16}" value="${b.points}"></progress>
         <small>${b.next?b.points+' / '+b.next[0]+' · 下一階 '+b.next[1]:'16 / 16 · 金心已解鎖'}</small></div>
         <button data-bond="${id}" class="${b.pet||!b.next?'sec':'pri'}">${!b.next?'說說話':b.pet?'已摸摸':'摸摸'}</button>
-        <footer>${b.next?(b.run?'✓ 今日已同行完賽':budEq()===id?'已帶上，完賽一次 +1':'到「夥伴小屋」帶上，完賽 +1'):'♥ 知心夥伴'}${b.tier>=2?'　「'+bondWords[id]+'」':''}</footer></article>`
+        <footer>${b.next?(b.run?'✓ 今日已同行完賽':budEq()===id?'已帶上，完賽一次 +1':'到「夥伴小屋」帶上，完賽 +1'):'♥ 知心夥伴'}${b.tier>=2?'　「'+bondWords[id]+'」':''}</footer>${taleButton(id,b)}</article>`
     }).join(''):'<p>打倒同一種燈籠王 5 次，就能收服第一隻夥伴。</p>')+
     '<p>成為好友可解鎖專屬對話，知心夥伴在村莊會帶著金心。</p>'
 }

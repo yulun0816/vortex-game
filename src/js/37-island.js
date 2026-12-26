@@ -126,7 +126,7 @@ function isMenu(tab){
   const el=$('isSheet'),d=isData();isDay(d);
   const stats=isStats(d),{lv}=stats,m=isModel(d);
   let html='';
-  if(tab==='bonds'&&!isGuest){html=bondList()}else if(tab==='pairs'&&!isGuest){html=pairBoard(d)}else if(tab==='home'){
+  if(tab==='tale'&&!isGuest){html=taleView()}else if(tab==='bonds'&&!isGuest){html=bondList()}else if(tab==='pairs'&&!isGuest){html=pairBoard(d)}else if(tab==='home'){
     html=isProgress(d,stats)
   }else if(tab==='quest'){
     const [name,goal,n]=isQuests[d.q];
@@ -139,13 +139,13 @@ function isMenu(tab){
       m.spots.map((x,i)=>isBtn('spot'+i,(i+1)+' '+isThings[x],i===isSpot)).join('')+'<hr>'+
       isThings.slice(0,lv+1).map((t,i)=>isBtn('item'+i,i?t:'移除',i===m.spots[isSpot])).join('')
   }else html=isSocial(d);
-  el.innerHTML=html+'<div class="row">'+(tab!=='home'&&!isGuest?isBtn('home','復興進度'):'')+isBtn('close','關閉')+'</div>';
+  el.innerHTML=html+'<div class="row">'+(tab==='tale'?'<button class="sec" data-book="back">回夥伴名冊</button>':tab!=='home'&&!isGuest?isBtn('home','復興進度'):'')+isBtn('close','關閉')+'</div>';
   el.style.display='';el.scrollTop=0
 }
 $('isOpen').onclick=()=>isGuest?isLeave():isMenu('home');
 $('isQuest').onclick=()=>isMenu(isGuest?'share':'quest');
 $('isSheet').onclick=e=>{
-  e.stopPropagation();const buddy=e.target.closest('[data-bond]');if(buddy)return bondTouch(buddy.dataset.bond);const k=e.target.closest('button')?.dataset.is;if(!k)return;
+  e.stopPropagation();const book=e.target.closest('[data-book]');if(book)return taleClick(book);const buddy=e.target.closest('[data-bond]');if(buddy)return bondTouch(buddy.dataset.bond);const k=e.target.closest('button')?.dataset.is;if(!k)return;
   if(k==='close'){isTab='';$('isSheet').style.display='none';return}
   if(k==='copy'||k==='paste'||k==='receive')return isCardAction(k);
   if(isGuest)return;

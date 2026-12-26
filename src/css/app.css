@@ -626,3 +626,18 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #isSheet .bondRow button{padding-inline:9px}
 #isPets .bondGold{position:absolute;top:-9px;left:0;font-style:normal;font-size:19px;color:#ffdf54;text-shadow:0 1px 3px #5f2214,0 0 8px gold}
 @media(max-width:350px){#isSheet .bondRow{grid-template-columns:40px 1fr auto;padding:7px;font-size:14px}.bondRow img{width:40px;height:40px}}
+
+/* 夥伴故事 */
+#isSheet .taleLink{grid-column:1/-1;margin:0;width:100%;display:flex;align-items:center;gap:6px;background:#f8e6c7;color:#602849;border:1px solid #edcb92;box-shadow:none;text-align:left}
+.taleLink i{background:#ad2b48;color:white;border-radius:6px;font-size:12px;font-style:normal;padding:1px 5px}
+.taleLink span{margin-left:auto;white-space:nowrap;font-size:13px}
+.talePage{background:#fff7e5;border-radius:20px;overflow:hidden;color:#4d2541;padding-bottom:12px;border:1px solid #dca966}
+.talePage header{background:linear-gradient(#32143866,#241035ec),url(art/vil_night.webp) center 33%/cover;color:#ffe7a4;padding:10px}
+.talePage img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 3px 6px #241331)}
+#isSheet .talePage h3{font-size:21px;color:#fff6d7;margin:2px 0}
+#isSheet .talePage p{text-align:left;font-size:16px;line-height:1.85;padding:8px 18px;margin:5px 0}
+.talePage nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0 9px 6px}
+#isSheet .talePage button{margin:0;padding:6px 1px;color:#552044;background:#ffe1ac;box-shadow:none;border-radius:12px}
+#isSheet .talePage button[aria-current=step]{background:#663364;color:#fff}
+#isSheet .talePage button:disabled{background:#ede5d9;color:#77645b;opacity:1}
+@media(max-height:660px){.talePage img{width:48px;height:48px}#isSheet .talePage p{font-size:15px;line-height:1.6;padding:4px 12px}}
