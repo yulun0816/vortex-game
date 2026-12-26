@@ -1,5 +1,10 @@
 """測新玩家分批開放、「變強」合併入口和組合提示，截圖存到 /tmp/vortex-test/nb_*.png。用法：python3 tools/newbie_test.py（先跑 harness.py）"""
-import asyncio,json
+import asyncio,functools,http.server,json,threading
+# 走本機網址：直接開檔案（file://）時，瀏覽器重新載入偶爾會漏掉最後一次存檔
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a):pass
+WEB=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory='/tmp/vortex-test'));threading.Thread(target=WEB.serve_forever,daemon=True).start()
+URL=f'http://127.0.0.1:{WEB.server_port}/github.html'
 from playwright.async_api import async_playwright
 bad=0
 def chk(n,c,x=''):
@@ -10,7 +15,7 @@ async def main():
         async def new(seed=None):
             cx=await b.new_context(viewport={'width':390,'height':760});g=await cx.new_page();g.on('pageerror',lambda e:E.append(str(e)))
             if seed:await cx.add_init_script("if(!localStorage.getItem('seeded')){localStorage.setItem('seeded','1');const d="+json.dumps(seed)+";for(const k in d)localStorage.setItem(k,d[k])}")
-            await g.goto('file:///tmp/vortex-test/github.html');await g.wait_for_timeout(500);g.x=lambda c:g.evaluate("c=>__x(c)",c);g.shot=lambda n:g.screenshot(path=f'/tmp/vortex-test/nb_{n}.png');return g
+            await g.goto(URL);await g.wait_for_timeout(500);g.x=lambda c:g.evaluate("c=>__x(c)",c);g.shot=lambda n:g.screenshot(path=f'/tmp/vortex-test/nb_{n}.png');return g
         r=await new({'vortex_tutseen':'1'})
         launch="ticket={day:today(),goal:0,path:'sniper'};begin('fast');"
         finish="S.fast.start-=61000;raceClock(performance.now());end()"

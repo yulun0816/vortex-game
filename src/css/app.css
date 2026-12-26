@@ -665,3 +665,4 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #rushGrid img{display:block;width:100%;max-width:58px;margin:auto}
 #rushGrid .cleared:after{content:'✓';position:absolute;top:-3px;right:-2px;border-radius:50%;width:18px;line-height:18px;background:#167054;color:white}
 @media(max-height:660px){#rushv{padding:6px}#rushv .card{padding:10px}#rushv h2,#rushv h3,#rushv p{margin:4px 0}#rushGrid img{max-width:40px}.rushBanner img{max-width:60px}}
+.rushBanner .rushNew{color:#ffe27a;font-weight:900}
