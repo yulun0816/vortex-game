@@ -35,12 +35,13 @@ function newWave(){
   const n=S.wave++;setSeed(n,1);S.mx=pickMx(n);S.sk=0;S.kin=pickKin(n);S.fm=null;S.tg=[];S.cl=[];S.ev=null;S.drop=1;S.waveT=0;S.refill=1.2;S.mods=[];S.sway={a:Math.min(45,12+n*8),sp:(.6+n*.08)*(1+.3*(S.tier||0)),ph:RW()*6};
   $('wv').textContent=`第 ${n+1} 關`;{const tr=Math.max(0,Math.floor((n+1-21)/10));if(tr>(S.tier||0)){S.tier=tr;const TT=['','燈籠晃得更快、熱度累積更快','雷雲變多又變快','燈籠變得更硬'];texts.push({x:W/2,y:260,s:`風暴等級 ${tr}`,l:2.4,c:'#ff9a9a',big:1});texts.push({x:W/2,y:290,s:TT[tr]||'全部再加強一級',l:2.4,c:'#ffd0d0'});noise(1,80,600,.3);shake=10}}if(!S.cp){if(n>=9)ach('wave6');dm('wave',n+1,1)}
   const BE=RU('boss')?3:5,bossIndex=S.rush?S.rush.index:Math.floor(n/BE)%BORD.length;preBoss(BORD[bossIndex]);if(S.rush||n%BE===BE-1){S.mx=[];S.subN=0;
-    const B=BOSS.find(b=>b.id===BORD[bossIndex]),hp=Math.round((S.rush?14+bossIndex*3:12+n*4+Math.max(0,n-9)*3)*(B.id==='ice'?.7:B.id==='horse'?.6:B.id==='mother'?.8:1));
+    const B=BOSS.find(b=>b.id===BORD[bossIndex]),hp=S.rush?rushHp(B.id,bossIndex,S.rush.level):Math.round((12+n*4+Math.max(0,n-9)*3)*(B.id==='ice'?.7:B.id==='horse'?.6:B.id==='mother'?.8:1));
     if(B.id==='twins')[-1,1].forEach(side=>{const h=Math.round(hp*.55);S.tg.push({k:'boss',bt:B.id,side,bx:W/2,by:150,x:W/2,y:150,r:34,hp:h,mhp:h,lit:0,glow:0,ps:150,ts:8})});
     else if(B.id==='dragon')for(let i=5;i>=0;i--){const h=Math.round(hp*(i?.22:.3));S.tg.push({k:'boss',bt:'dragon',seg:i,bx:W/2,by:150,x:W/2,y:150,r:i?24:32,hp:h,mhp:h,lit:0,glow:0,ps:i?50:100,ts:i?2:5})}
     else S.tg.push({k:'boss',bt:B.id,bx:W/2,by:140,x:W/2,y:140,r:B.id==='mother'?48:44,hp,mhp:hp,lit:0,glow:0,spT:2,roar:5});
     if(!S.rush)for(let c=0;c<6;c++)S.tg.push(mkT(n,40+c*64,270,true));
     if(B.id==='king'||B.id==='thunder')S.cl.push({x:RW()*W,y:220,s:60});S.bossT=3;
+    if(S.rush?.level>=3)S.cl.push({x:W/2,y:300,s:-86});
     if(!S.rush){BST[B.id]=BST[B.id]||{k:0};if(!BST[B.id].s){BST[B.id].s=1;store.set('vortex_bst',BST)}}texts.push({x:W/2,y:320,s:B.n+'出現！',l:1.9,c:'#ffd45a',big:1});texts.push({x:W/2,y:350,s:B.tip,l:2.2,c:'#fff3d0'});noise(.6,200,60,.25);buzz(80);
   }else{
     S.subN=n<4?2:n<14?3:n<29?4:5;S.sub=1;buildSet(n);
@@ -149,16 +150,16 @@ function mkT(n,bx,by,simple){
   return{k:'n',c:RW()<.5&&!RU('gold')?'r':'g',bx,by,hp,mhp:hp,lit:0,glow:0,xb};
 }
 function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}:s0,off=S.drop*-260+TOP+(S.vs?36:0)+(S.sk||0);{const nl=S.tg.filter(t=>!t.lit&&t.k!=='bad').length;if(S.calm==null||!(S.bud&&S.bud.fz>0))S.calm=(S.calm??1)+((nl<=3?.25:1)-(S.calm??1))*.02}for(const t of S.tg){
-  if(t.k==='boss'){if(t.bt==='rabbit'&&t.jumpFrom&&rabbitPosition(t))continue;t.sh=t.bt==='thunder'&&(T%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
-    if(t.bt==='rabbit'){const k=Math.floor(T/2.6);if(t.tk!==k){t.tk=k;if(t.tx!=null)burst(t.x,t.y,'#ffffff',10);t.tx=70+Math.random()*260;t.ty=110+Math.random()*90}t.x+=(t.tx-t.x)*.25;t.y=t.ty+off}
-    else if(t.bt==='ingot'){t.x=W/2+Math.sin(T*1.3)*140;t.y=t.by+off+Math.sin(T*2.6)*45}
-    else if(t.bt==='twins'){t.x=W/2+t.side*(70+Math.abs(Math.sin(T*.8))*80);t.y=t.by+off+Math.sin(T*1.6+t.side)*15}
-    else if(t.bt==='dragon'){const q=T*.9+(S.dgX||0)-t.seg*.32;t.x=W/2+Math.sin(q)*145;t.y=t.by+off+Math.sin(q*2)*55}
-    else if(t.bt==='horse'){const was=t.sh;t.sh=(T%3.2)>2.1;if(was&&!t.sh&&mode==='play'){texts.push({x:t.x,y:t.y-t.r-36,s:'露出縫隙！快打',l:.9,c:'#ffe066',big:1});parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.5,c:'#ffe066',r0:t.r});tone(880,.15,'triangle',.1)}t.x=W/2+Math.sin(T*.6)*100;t.y=t.by+off+Math.sin(T*1.1)*8}
-    else if(t.bt==='mother'){t.sh=S.tg.some(o=>o.minion&&!o.lit);t.x=W/2+Math.sin(T*.5)*80;t.y=t.by+off+Math.sin(T*1.4)*10}
-    else if(t.bt==='lion'){t.x=W/2+Math.sin(T*1.1)*120+Math.sin(T*2.7)*30;t.y=t.by+off+Math.abs(Math.sin(T*2.2))*-18}
-    else if(t.bt==='ice'){t.x=W/2+Math.sin(T*.45)*90;t.y=t.by+off}
-    else{t.x=W/2+Math.sin(T*.7)*Math.min(130,60+S.wave*8);t.y=t.by+off+Math.sin(T*1.3)*10}continue}
+  if(t.k==='boss'){const clock=S.rush?T*(1+.1*S.rush.level):T;if(t.bt==='rabbit'&&t.jumpFrom&&rabbitPosition(t))continue;t.sh=t.bt==='thunder'&&(clock%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
+    if(t.bt==='rabbit'){const k=Math.floor(clock/2.6);if(t.tk!==k){t.tk=k;if(t.tx!=null)burst(t.x,t.y,'#ffffff',10);t.tx=70+Math.random()*260;t.ty=110+Math.random()*90}t.x+=(t.tx-t.x)*.25;t.y=t.ty+off}
+    else if(t.bt==='ingot'){t.x=W/2+Math.sin(clock*1.3)*140;t.y=t.by+off+Math.sin(clock*2.6)*45}
+    else if(t.bt==='twins'){t.x=W/2+t.side*(70+Math.abs(Math.sin(clock*.8))*80);t.y=t.by+off+Math.sin(clock*1.6+t.side)*15}
+    else if(t.bt==='dragon'){const q=clock*.9+(S.dgX||0)-t.seg*.32;t.x=W/2+Math.sin(q)*145;t.y=t.by+off+Math.sin(q*2)*55}
+    else if(t.bt==='horse'){const was=t.sh;t.sh=(clock%3.2)>2.1;if(was&&!t.sh&&mode==='play'){texts.push({x:t.x,y:t.y-t.r-36,s:'露出縫隙！快打',l:.9,c:'#ffe066',big:1});parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.5,c:'#ffe066',r0:t.r});tone(880,.15,'triangle',.1)}t.x=W/2+Math.sin(clock*.6)*100;t.y=t.by+off+Math.sin(clock*1.1)*8}
+    else if(t.bt==='mother'){t.sh=S.tg.some(o=>o.minion&&!o.lit);t.x=W/2+Math.sin(clock*.5)*80;t.y=t.by+off+Math.sin(clock*1.4)*10}
+    else if(t.bt==='lion'){t.x=W/2+Math.sin(clock*1.1)*120+Math.sin(clock*2.7)*30;t.y=t.by+off+Math.abs(Math.sin(clock*2.2))*-18}
+    else if(t.bt==='ice'){t.x=W/2+Math.sin(clock*.45)*90;t.y=t.by+off}
+    else{t.x=W/2+Math.sin(clock*.7)*Math.min(130,60+S.wave*8);t.y=t.by+off+Math.sin(clock*1.3)*10}continue}
   if(t.k==='elite'&&!t.lit&&S.frost<=0){t.x=Math.max(26,Math.min(W-26,t.bx+Math.sin((T-(S.tOff||0))*1.7+t.bx)*90));t.y=t.by+off+Math.sin((T-(S.tOff||0))*2.3+t.bx)*14}
   else if(S.fm&&t.fi!=null&&t.k!=='elite'){const q=FORM[S.fm].pos(t.fi,t.fn,S.fT);t.x=q[0];t.y=q[1]+off}
   else{t.x=Math.max(22,Math.min(W-22,t.bx+Math.sin((T-(S.tOff||0))*s.sp+s.ph+t.by*.01)*s.a*S.calm));t.y=t.by+off}

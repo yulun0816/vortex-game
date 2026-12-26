@@ -23,7 +23,7 @@ function furyShape(b){
         const t=i/56,u=cx+63*Math.sin(t*Math.PI*2),v=top+t*h;
         a.push([u-44,v]);z.unshift([u+44,v])
       }
-      polygon(a.concat(z));break
+      polygon(a.concat(z).reverse());break
     }
     case 'horse':
       for(const t of [.23,.77])p.rect(0,top+h*(t-.11),W,h*.22);
@@ -46,19 +46,24 @@ function furyShape(b){
   }
   return p
 }
+function furyArea(b){
+  const p=furyShape(b);
+  if(b.combo)p.addPath(furyShape({...b,bt:'ingot'}));
+  return p
+}
 function furyInside(b,x,y){
   g.save();g.resetTransform();
-  const inside=g.isPointInPath(furyShape(b),x,y);
+  const inside=g.isPointInPath(furyArea(b),x,y);
   g.restore();return inside
 }
 function drawPattern(b,ratio){
-  const [name,edge,fill,hint]=furyPatterns[b.bt],path=furyShape(b);
+  const [name,edge,fill,hint]=furyPatterns[b.bt],path=furyArea(b);
   g.save();g.fillStyle=fill;g.strokeStyle=edge;g.lineWidth=2;
   g.fill(path);g.setLineDash([8,5]);g.stroke(path);g.setLineDash([]);
   const y=cutY()-46;
   g.fillStyle='#2c1439';g.beginPath();(g.roundRect||g.rect).call(g,40,y,W-80,42,14);g.fill();
   g.textAlign='center';g.font='bold 15px sans-serif';g.fillStyle=edge;
-  g.fillText(name+' '+(Math.ceil(b.pulse*10)/10).toFixed(1)+' 秒 · '+hint,W/2,y+23);
+  g.fillText(name+(b.combo?'＋金錢雨':'')+' '+(Math.ceil(b.pulse*10)/10).toFixed(1)+' 秒 · '+hint,W/2,y+23);
   g.fillRect(56,y+31,(W-112)*ratio,4);
   g.restore()
 }

@@ -666,3 +666,46 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #rushGrid .cleared:after{content:'✓';position:absolute;top:-3px;right:-2px;border-radius:50%;width:18px;line-height:18px;background:#167054;color:white}
 @media(max-height:660px){#rushv{padding:6px}#rushv .card{padding:10px}#rushv h2,#rushv h3,#rushv p{margin:4px 0}#rushGrid img{max-width:40px}.rushBanner img{max-width:60px}}
 .rushBanner .rushNew{color:#ffe27a;font-weight:900}
+
+/* 布置時，操作區在村景下方，獨立捲動。 */
+#vilv:is(.designing,.placing){padding:6px 6px max(4px,env(safe-area-inset-bottom));gap:0;justify-content:flex-start}
+#vilv:is(.designing,.placing) :is(#vSay,#vGift,#pairStart,#isPets,.vLights,#vPop){display:none!important}
+#vilv.designing #isSky{flex:1 1 auto;min-height:82px}
+#vilv.designing #vMe{display:none}
+#vilv.designing #isDecor>span{left:auto;z-index:4;border:1px dashed #fff9;border-radius:14px;width:36px;height:40px;display:grid;place-items:center;margin-left:-17px}
+#vilv.designing #isDecor>.spotFocus,#vilv.placing #vSt .slotFocus{outline:3px solid #ffe37b;background:#4a2053b8;box-shadow:0 0 13px #ffc34c}
+#vilv.designing :is(.vRow,.vPl){pointer-events:none}
+#vilv.designing .vB>span,#vilv.placing :is(.vRow,#isSky){display:none}
+#vilv.designing .vRow .vilArt{height:clamp(68px,17vh,148px)}
+#vilv.designing .vPl{width:min(94%,38vh,340px)}
+#vilv.designing #vSt{display:none}
+#vilv.designing #isSheet,#vilv.placing #vPick{position:relative;inset:auto;width:min(100%,420px);margin:6px auto 0;flex:none;max-height:44%;border-radius:20px;padding:6px 8px;box-shadow:0 -3px 16px #22152d66}
+#vilv.placing #vPick{flex:1 1 auto;max-height:none;min-height:0}
+#vilv.placing .vPl{width:min(90%,55vh,370px)}
+#vilv.designing #isSheet>div{display:flex;align-items:center;gap:3px}
+#vilv.designing #isSheet b{font-size:13px;margin-right:4px}
+#vilv.designing #isSheet .designHead b{margin-right:auto;font-size:16px}
+#vilv.designing #isSheet button{flex:1;padding:0;min-width:0;min-height:42px;margin:2px 0;font-size:13px;border-radius:12px}
+#vilv.designing #isSheet .designHead button{flex:0 0 72px}
+#vilv.designing .vTop{display:none}
+
+#rushLevels,.rushFaces,.rushHero{display:flex;align-items:center;gap:4px}
+#rushLevels:not(:empty){margin-bottom:10px}
+#rushLevels button,.rushFaces button,#rushPractice{background:#f4e2cb;color:#5b3041;flex:1;padding:0;font-size:13px;min-height:38px;box-shadow:none;border-radius:11px}
+#rushLevels button:disabled{opacity:.65;font-size:12px}
+#rushLevels button[aria-pressed=true],.rushFaces button[aria-pressed=true]{background:#753756;color:#fff3d6}
+#rushv .rushBanner{text-align:center;padding:10px}
+#rushv .rushBanner strong{font-size:15px}
+#rushv .rushBanner small{font-size:12px}
+#rushv .rushGift{color:#9b322f;font-weight:bold}
+#rushPreview{margin:12px auto 10px;border:1px solid #e9c995;background:linear-gradient(120deg,#ffe5b7,#fff5e5);padding:7px;border-radius:18px;touch-action:pan-y}
+.rushHero{justify-content:space-between;text-align:left;color:#482344}
+.rushHero img{width:23%;aspect-ratio:1;object-fit:contain}
+.rushHero button{border-radius:10px;color:#803645;background:#fff9ef;padding:0;width:32px;min-height:44px;font-size:25px;box-shadow:none}
+.rushHero small{display:block;font-size:12px;line-height:1.6}
+.rushFaces{margin-top:6px}
+#rushPreview #rushPractice{width:100%;background:#57294b;color:#fff3ce;font-size:15px;min-height:42px}
+#rushGrid button[aria-pressed=true]{outline:3px solid #aa413d;background:#ffd57c}
+#rushAwards{font-size:14px;margin-top:12px}
+#rushAwards summary{cursor:pointer;font-weight:bold;line-height:36px}
+@media(max-width:355px){.rushHero small{font-size:11px}.rushHero img{width:20%}#rushLevels button{font-size:12px}}

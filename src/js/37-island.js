@@ -52,7 +52,7 @@ function isModel(d){
   const {lv}=isStats(d);
   return {lv,glow:!!(d.pairBest&&d.glow),name:NAME||'小風',pets:vBuds(),theme:d.theme||0,spots:d.spots||[0,0,0,0,0,0],stage:vDecor(),key:d.key}
 }
-function isReset(){isGuest=null;isTab='';$('isSheet').style.display='none';$('vilv').classList.remove('visiting')}
+function isReset(){isGuest=null;isTab='';$('vilv').classList.remove('designing');$('isSheet').style.display='none';$('vilv').classList.remove('visiting')}
 function isLighting(){
   const h=new Date().getHours();
   $('vilv').dataset.hour=h>=6&&h<16?'day':h>=16&&h<19?'dusk':'night'
@@ -122,7 +122,7 @@ function isProgress(d,stats){
 }
 function isMenu(tab){
   if(vSlot>=0){vSlot=-1;villPaint()}
-  isTab=tab;$('vPick').style.display='none';
+  $('vilv').classList.toggle('designing',tab==='design');isTab=tab;$('vPick').style.display='none';
   const el=$('isSheet'),d=isData();isDay(d);
   const stats=isStats(d),{lv}=stats,m=isModel(d);
   let html='';
@@ -134,10 +134,14 @@ function isMenu(tab){
       <p>自由玩、每日挑戰、故事、好友對戰或極速完賽都能累計。每天更新一次。</p>
       <b>福氣 +2　繁榮度 +3</b><br>${d.paid?'今天已領取':d.count>=n?isBtn('claim','領取獎勵',true):'回去玩一局吧！'}`
   }else if(tab==='design'){
-    html='<h3>布置村莊</h3>'+(d.pairBest?isBtn('glow',d.glow?'螢火蟲 · 已開啟':'螢火蟲 · 已關閉',d.glow)+'<br>':'')+'<b>屋瓦配色</b><br>'+isThemes.slice(0,lv).map((t,i)=>isBtn('theme'+i,t,i===m.theme)).join('')+
-      '<p>先選天空位置（左 → 右），再挑擺飾。升級解鎖更多款式，不影響舞台加成。</p>'+
-      m.spots.map((x,i)=>isBtn('spot'+i,(i+1)+' '+isThings[x],i===isSpot)).join('')+'<hr>'+
-      isThings.slice(0,lv+1).map((t,i)=>isBtn('item'+i,i?t:'移除',i===m.spots[isSpot])).join('')
+    $('vilv').scrollTop=0;
+    [...$('isDecor').querySelectorAll(':scope > span')].forEach((e,i)=>e.classList.toggle('spotFocus',i===isSpot));
+    const choices=(prefix,list,current)=>list.map((x,i)=>isBtn(prefix+i,x,i===current)).join('');
+    el.innerHTML=`<div class="designHead"><b>布置村莊</b>${d.pairBest?isBtn('glow',d.glow?'螢火蟲開':'螢火蟲關',d.glow):''}${isBtn('close','完成',true)}</div>
+      <div><b>屋瓦</b>${choices('theme',isThemes.slice(0,lv),m.theme)}</div>
+      <div><b>位置</b>${choices('spot',m.spots.map((_,i)=>i+1),isSpot)}</div>
+      <div><b>擺飾</b>${choices('item',['移除',...isThings.slice(1,lv+1)],m.spots[isSpot])}</div>`;
+    el.style.display='';return
   }else html=isSocial(d);
   el.innerHTML=html+'<div class="row">'+(tab==='tale'?'<button class="sec" data-book="back">回夥伴名冊</button>':tab!=='home'&&!isGuest?isBtn('home','復興進度'):'')+isBtn('close','關閉')+'</div>';
   el.style.display='';el.scrollTop=0
@@ -146,7 +150,7 @@ $('isOpen').onclick=()=>isGuest?isLeave():isMenu('home');
 $('isQuest').onclick=()=>isMenu(isGuest?'share':'quest');
 $('isSheet').onclick=e=>{
   e.stopPropagation();const book=e.target.closest('[data-book]');if(book)return taleClick(book);const buddy=e.target.closest('[data-bond]');if(buddy)return bondTouch(buddy.dataset.bond);const k=e.target.closest('button')?.dataset.is;if(!k)return;
-  if(k==='close'){isTab='';$('isSheet').style.display='none';return}
+  if(k==='close'){$('vilv').classList.remove('designing');isTab='';$('isSheet').style.display='none';return}
   if(k==='copy'||k==='paste'||k==='receive')return isCardAction(k);
   if(isGuest)return;
   if(isTab==='pairs'){

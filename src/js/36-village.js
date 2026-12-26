@@ -9,7 +9,7 @@ function vItems(){const o={},add=(id,n,p,k)=>{o[id]={n,p,g:k}},me=k=>ART['me_'+k
   for(const id of vBuds())add('b:'+id,BUD[id].n,`art/${BUD[id].pic}.webp`,'夥伴');
   const w=store.get('vortex_wbadge',{});if(w&&typeof w==='object'&&!Array.isArray(w))for(const k of Object.keys(w).filter(k=>/^\d{8}$/.test(k)&&w[k]).sort().reverse())for(const r of['win','top','join'])if(w[k][r])add(`w:${k}:${r}`,wTitle(+k,r,w[k].b),`art/${wPic(w[k].b,r==='win'?'d':r==='top'?'a':'n',1)}.webp`,'世界王');
   const a=aOwn();for(const k in ABAD)if(a[k])add('a:'+k,ABAD[k],k==='night'?'art/boss_dragonfull_d.webp':k==='pair'?'art/boss_king_d.webp':'art/obj_elite.webp','冒險與合力');
-  const t=store.get('vortex_titles',[]);for(const x of TITLES)if(Array.isArray(t)&&t.includes(x.n))add('t:'+x.n,x.n,x.p?`art/${x.p}.webp`:me(x.f),'小風稱號');
+  const t=store.get('vortex_titles',[]);for(const x of [...TITLES,...rushTitles()])if(Array.isArray(t)&&t.includes(x.n))add('t:'+x.n,x.n,x.p?`art/${x.p}.webp`:me(x.f),'小風稱號');
   for(const x of[{sk:'def'},...ACH])if(!x.id||got[x.id])add('s:'+x.sk,SKIN[x.sk].n,skinPic(x.sk),'天燈外觀');return o}
 /* 讀出來的不合理就當空格；格數不夠或暫時沒有的先不顯示，但不刪掉 */
 const vShow=()=>{const q=store.get(VKEY,null),a=q&&Array.isArray(q.show)?q.show:[];return[0,1,2].map(i=>typeof a[i]==='string'&&a[i].length<60?a[i]:'')};
@@ -32,7 +32,7 @@ function vFace(id){const[k,a,r,b]=String(id).split(':'),has=(o,x)=>Object.protot
   if(k==='b'&&has(BUD,a))return{n:BUD[a].n,p:`art/${BUD[a].pic}.webp`};
   if(k==='a'&&has(ABAD,a))return{n:ABAD[a],p:a==='night'?'art/boss_dragonfull_d.webp':a==='pair'?'art/boss_king_d.webp':'art/obj_elite.webp'};
   if(k==='s'&&has(SKIN,a))return{n:SKIN[a].n,p:skinPic(a)};
-  if(k==='t'){const x=TITLES.find(x=>x.n===a);return x?{n:x.n,p:x.p?`art/${x.p}.webp`:ART['me_'+x.f]||ART.me}:null}
+  if(k==='t'){const x=[...TITLES,...rushTitles()].find(x=>x.n===a);return x?{n:x.n,p:x.p?`art/${x.p}.webp`:ART['me_'+x.f]||ART.me}:null}
   if(k==='w'&&/^\d{8}$/.test(a)&&['win','top','join'].includes(r)&&has(BKN,b))return{n:wTitle(+a,r,b),p:`art/${wPic(b,r==='win'?'d':r==='top'?'a':'n',1)}.webp`};
   return null}
 const vFaces=d=>typeof d==='string'?d.split('|').slice(0,3).map(vFace).filter(Boolean):[];
@@ -67,7 +67,7 @@ function villPaint(){$('vMe').src=ART.me_happy||ART.me;$('vilv').classList.toggl
   const nx=vWhy().find(x=>!x[1]),em=sh.slice(0,n).some(k=>!it[k]),dup=!em&&n>1&&vCats().length<n;$('vSay').textContent=nw?'夥伴小屋有新朋友，去看看！':em?'廣場上有空位，挑一樣最得意的擺出來吧！':dup?'擺不同種類的收藏，加成才會變多喔！':nx?`${nx[0]}${nx[2]?`（${nx[2]}）`:''}，就能多擺一樣！`:'哇，這裡擺滿了我們的回憶！';
   {const n=vGiftN(),me=gf.length===1&&gf[0][0]==='me',e=$('vGift');e.style.display=n&&vSlot<0?'':'none';if(n){e.innerHTML=`${VENV}<b>領紅包</b><small>${me?'小風送你':gf[0][0]==='me'?'合計':'夥伴送你'} ${n} 福氣</small>`;if(vSlot<0)$('vSay').textContent=me?'嘿，今天的紅包給你！':'大家準備了紅包，快來拿！'}}
   isPaint();
-  const p=$('vPick');p.style.display=vSlot<0?'none':'';if(vSlot<0)return;
+  $('vilv').classList.toggle('placing',vSlot>=0);if(vSlot>=0){$('vilv').scrollTop=0;$('vSt').children[vSlot].classList.add('slotFocus')}const p=$('vPick');p.style.display=vSlot<0?'none':'';if(vSlot<0)return;
   const gs=[...new Set(Object.values(it).map(x=>x.g))];const oth=sh.slice(0,n).filter((k,i)=>i!==vSlot&&it[k]).map(k=>k[0]);p.innerHTML=`<h3>第 ${vSlot+1} 格要擺什麼？</h3><p class="vTip">自由玩、每日挑戰和故事有效，同一種只算一次</p>`+gs.map(k=>{const c=Object.keys(it).find(id=>it[id].g===k)[0],v=VBON[c];return`<p><b>${k}</b>${v?`<small class="vBon${oth.includes(c)?' had':''}">${oth.includes(c)?'已經有了：':'加成：'}${v.n}</small>`:''}</p><div class="gr">`+Object.keys(it).filter(id=>it[id].g===k).map(id=>`<button data-vi="${esc(id)}" class="${sh[vSlot]===id?'on':''}"><img src="${it[id].p}" alt="">${esc(it[id].n)}</button>`).join('')+'</div>'}).join('')+`<div class="row">${it[sh[vSlot]]?'<button class="sec" data-vi="">收起來</button>':''}<button class="sec" data-vx>關閉</button></div>`}
 $('goVil').addEventListener('click',villOpen);
 $('vilv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(vSlot>=0&&!e.target.closest('#vPick')){vSlot=-1;villPaint()}return}const d=b.dataset;

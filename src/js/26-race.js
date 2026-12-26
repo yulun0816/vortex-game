@@ -17,7 +17,7 @@ const BRAVO=[[5,'漂亮'],[8,'好手感'],[12,'太神了'],[16,'完美一擊'],[
 let ticket=null,fastLoad=0;
 function titleShelf(){
   const have=store.get('vortex_titles',[]),list=TITLES.slice().reverse();
-  $('shelf').innerHTML='<summary>小風稱號　'+list.filter(t=>have.includes(t.n)).length+' / '+list.length+'</summary><div class="chips">'+list.map(t=>have.includes(t.n)?'<span class="syn">★ '+t.n+'</span>':'<span>'+t.h+'</span>').join('')+'</div>'+wShelf()+advShelf()
+  $('shelf').innerHTML='<summary>小風稱號　'+list.filter(t=>have.includes(t.n)).length+' / '+list.length+'</summary><div class="chips">'+list.map(t=>have.includes(t.n)?'<span class="syn">★ '+t.n+'</span>':'<span>'+t.h+'</span>').join('')+'</div>'+'<p>十王稱號</p><div class="chips">'+rushTitles().map(t=>have.includes(t.n)?'<span class="syn">★ '+t.n+'</span>':'<span>'+t.h+'</span>').join('')+'</div>'+wShelf()+advShelf()
 }
 function wShelf(){const q=store.get('vortex_wbadge',{}),a=q&&typeof q==='object'&&!Array.isArray(q)?Object.keys(q).filter(w=>/^\d{8}$/.test(w)&&q[w]).sort().reverse():[];
   return a.length?'<p style="margin:10px 0 4px"><b>世界王收藏</b></p><div class="chips">'+a.flatMap(w=>['win','top','join'].filter(r=>q[w][r]).map(r=>`<span class="syn">${r==='win'?'★ ':''}${esc(wTitle(+w,r,q[w].b))}</span>`)).join('')+'</div>':''}

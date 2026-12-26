@@ -25,7 +25,7 @@ function routeFire(q,n,start){
 }
 function bossPhase(dt){
   for(const b of S.tg){
-    if(b.k!=='boss'||b.lit||b.hp>b.mhp*.5||b.seg)continue;
+    if(b.k!=='boss'||b.lit||b.hp>b.mhp*(S.rush?.level>=2 ? .6 : .5)||b.seg)continue;
     if(!b.rage){b.rage=true;b.pulse=2.4;windNote(S.wind,'王發怒了 · 金圈時完美命中破防')}
     if(b.flashTime>0)b.flashTime-=dt;
     if(b.returnTime>0&&(b.returnTime-=dt)<=0)delete b.jumpFrom;

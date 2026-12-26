@@ -81,6 +81,10 @@ function light(t,m,match,src,pure,dep=0,group){
 
 function step(dt){
   const s=S;
+  if(s.rush){
+    if(s.rush.pending){rushAdvance();return}
+    s.rush.elapsed+=Math.min(dt,s.time)
+  }
   if(!s.tut&&!s.fast){if(!s.story&&s.time>TCAP())s.time=TCAP();s.time-=dt;s.waveT=(s.waveT||0)+dt;if(s.time<=0){s.time=0;s.story?storyFail():end();return}}
   if(s.ev){if(s.ev.w>0){s.ev.w-=dt;if(s.ev.w<=0){const e=EVS.find(x=>x.id===s.ev.id);texts.push({x:W/2,y:250,s:'事件：'+e.n+'！',l:2,c:e.c,big:1});texts.push({x:W/2,y:276,s:e.d,l:2,c:'#fff3d0'});tone(784,.25,'triangle',.12);setTimeout(()=>tone(1046,.3,'triangle',.12),120)}}else if(s.ev.t>0)s.ev.t-=dt}
   if(s.drop>0)s.drop=Math.max(0,s.drop-dt*1.6);const fz=s.bud&&s.bud.fz>0;if(fz){s.bud.fz-=dt;s.tOff=(s.tOff||0)+dt}if(s.fm&&!(s.frost>0)&&!fz)s.fT+=dt*(MD('swift')?1.9:1)*(.45+.55*(s.calm??1))*(1+Math.min(.5,s.wave*.02));placeTargets();

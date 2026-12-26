@@ -719,6 +719,49 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #rushGrid .cleared:after{content:'✓';position:absolute;top:-3px;right:-2px;border-radius:50%;width:18px;line-height:18px;background:#167054;color:white}
 @media(max-height:660px){#rushv{padding:6px}#rushv .card{padding:10px}#rushv h2,#rushv h3,#rushv p{margin:4px 0}#rushGrid img{max-width:40px}.rushBanner img{max-width:60px}}
 .rushBanner .rushNew{color:#ffe27a;font-weight:900}
+
+/* 布置時，操作區在村景下方，獨立捲動。 */
+#vilv:is(.designing,.placing){padding:6px 6px max(4px,env(safe-area-inset-bottom));gap:0;justify-content:flex-start}
+#vilv:is(.designing,.placing) :is(#vSay,#vGift,#pairStart,#isPets,.vLights,#vPop){display:none!important}
+#vilv.designing #isSky{flex:1 1 auto;min-height:82px}
+#vilv.designing #vMe{display:none}
+#vilv.designing #isDecor>span{left:auto;z-index:4;border:1px dashed #fff9;border-radius:14px;width:36px;height:40px;display:grid;place-items:center;margin-left:-17px}
+#vilv.designing #isDecor>.spotFocus,#vilv.placing #vSt .slotFocus{outline:3px solid #ffe37b;background:#4a2053b8;box-shadow:0 0 13px #ffc34c}
+#vilv.designing :is(.vRow,.vPl){pointer-events:none}
+#vilv.designing .vB>span,#vilv.placing :is(.vRow,#isSky){display:none}
+#vilv.designing .vRow .vilArt{height:clamp(68px,17vh,148px)}
+#vilv.designing .vPl{width:min(94%,38vh,340px)}
+#vilv.designing #vSt{display:none}
+#vilv.designing #isSheet,#vilv.placing #vPick{position:relative;inset:auto;width:min(100%,420px);margin:6px auto 0;flex:none;max-height:44%;border-radius:20px;padding:6px 8px;box-shadow:0 -3px 16px #22152d66}
+#vilv.placing #vPick{flex:1 1 auto;max-height:none;min-height:0}
+#vilv.placing .vPl{width:min(90%,55vh,370px)}
+#vilv.designing #isSheet>div{display:flex;align-items:center;gap:3px}
+#vilv.designing #isSheet b{font-size:13px;margin-right:4px}
+#vilv.designing #isSheet .designHead b{margin-right:auto;font-size:16px}
+#vilv.designing #isSheet button{flex:1;padding:0;min-width:0;min-height:42px;margin:2px 0;font-size:13px;border-radius:12px}
+#vilv.designing #isSheet .designHead button{flex:0 0 72px}
+#vilv.designing .vTop{display:none}
+
+#rushLevels,.rushFaces,.rushHero{display:flex;align-items:center;gap:4px}
+#rushLevels:not(:empty){margin-bottom:10px}
+#rushLevels button,.rushFaces button,#rushPractice{background:#f4e2cb;color:#5b3041;flex:1;padding:0;font-size:13px;min-height:38px;box-shadow:none;border-radius:11px}
+#rushLevels button:disabled{opacity:.65;font-size:12px}
+#rushLevels button[aria-pressed=true],.rushFaces button[aria-pressed=true]{background:#753756;color:#fff3d6}
+#rushv .rushBanner{text-align:center;padding:10px}
+#rushv .rushBanner strong{font-size:15px}
+#rushv .rushBanner small{font-size:12px}
+#rushv .rushGift{color:#9b322f;font-weight:bold}
+#rushPreview{margin:12px auto 10px;border:1px solid #e9c995;background:linear-gradient(120deg,#ffe5b7,#fff5e5);padding:7px;border-radius:18px;touch-action:pan-y}
+.rushHero{justify-content:space-between;text-align:left;color:#482344}
+.rushHero img{width:23%;aspect-ratio:1;object-fit:contain}
+.rushHero button{border-radius:10px;color:#803645;background:#fff9ef;padding:0;width:32px;min-height:44px;font-size:25px;box-shadow:none}
+.rushHero small{display:block;font-size:12px;line-height:1.6}
+.rushFaces{margin-top:6px}
+#rushPreview #rushPractice{width:100%;background:#57294b;color:#fff3ce;font-size:15px;min-height:42px}
+#rushGrid button[aria-pressed=true]{outline:3px solid #aa413d;background:#ffd57c}
+#rushAwards{font-size:14px;margin-top:12px}
+#rushAwards summary{cursor:pointer;font-weight:bold;line-height:36px}
+@media(max-width:355px){.rushHero small{font-size:11px}.rushHero img{width:20%}#rushLevels button{font-size:12px}}
 </style>
 <div class="pwatop" aria-hidden="true"></div>
 <div class="stage">
@@ -942,12 +985,12 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 
   <div class="ov" id="rushv"><div class="card">
     <h2 id="rushTitle">十王連戰</h2>
-    <div id="rushInfo"></div>
+    <div id="rushLevels"></div><div id="rushInfo"></div>
     <div class="row"><button class="pri" id="rushGo">開始連戰</button><button class="sec" id="rushMenu">模式選擇</button></div>
     <div class="row"><button class="sec" id="rushAll" style="display:none">挑戰十王連戰</button></div>
-    <h3>單王練習</h3><p>點選一位直接開打，練習不計連勝。</p>
+    <div id="rushPreview"></div>
     <div id="rushGrid"></div>
-    <p>可使用自選技能。夥伴、修行與村莊加成暫停，兩種玩法都不計收服、任務與排行榜。</p>
+    <div id="rushAwards"></div><p>可使用自選技能。夥伴、修行與村莊加成暫停，兩種玩法都不計收服、任務與排行榜。</p>
     <div class="row"><button class="sec" id="rushBack">返回</button></div>
   </div></div>
   <div class="ov" id="bossv"><div class="card">
@@ -1893,7 +1936,7 @@ const BRAVO=[[5,'漂亮'],[8,'好手感'],[12,'太神了'],[16,'完美一擊'],[
 let ticket=null,fastLoad=0;
 function titleShelf(){
   const have=store.get('vortex_titles',[]),list=TITLES.slice().reverse();
-  $('shelf').innerHTML='<summary>小風稱號　'+list.filter(t=>have.includes(t.n)).length+' / '+list.length+'</summary><div class="chips">'+list.map(t=>have.includes(t.n)?'<span class="syn">★ '+t.n+'</span>':'<span>'+t.h+'</span>').join('')+'</div>'+wShelf()+advShelf()
+  $('shelf').innerHTML='<summary>小風稱號　'+list.filter(t=>have.includes(t.n)).length+' / '+list.length+'</summary><div class="chips">'+list.map(t=>have.includes(t.n)?'<span class="syn">★ '+t.n+'</span>':'<span>'+t.h+'</span>').join('')+'</div>'+'<p>十王稱號</p><div class="chips">'+rushTitles().map(t=>have.includes(t.n)?'<span class="syn">★ '+t.n+'</span>':'<span>'+t.h+'</span>').join('')+'</div>'+wShelf()+advShelf()
 }
 function wShelf(){const q=store.get('vortex_wbadge',{}),a=q&&typeof q==='object'&&!Array.isArray(q)?Object.keys(q).filter(w=>/^\d{8}$/.test(w)&&q[w]).sort().reverse():[];
   return a.length?'<p style="margin:10px 0 4px"><b>世界王收藏</b></p><div class="chips">'+a.flatMap(w=>['win','top','join'].filter(r=>q[w][r]).map(r=>`<span class="syn">${r==='win'?'★ ':''}${esc(wTitle(+w,r,q[w].b))}</span>`)).join('')+'</div>':''}
@@ -2365,7 +2408,7 @@ function vItems(){const o={},add=(id,n,p,k)=>{o[id]={n,p,g:k}},me=k=>ART['me_'+k
   for(const id of vBuds())add('b:'+id,BUD[id].n,`art/${BUD[id].pic}.webp`,'夥伴');
   const w=store.get('vortex_wbadge',{});if(w&&typeof w==='object'&&!Array.isArray(w))for(const k of Object.keys(w).filter(k=>/^\d{8}$/.test(k)&&w[k]).sort().reverse())for(const r of['win','top','join'])if(w[k][r])add(`w:${k}:${r}`,wTitle(+k,r,w[k].b),`art/${wPic(w[k].b,r==='win'?'d':r==='top'?'a':'n',1)}.webp`,'世界王');
   const a=aOwn();for(const k in ABAD)if(a[k])add('a:'+k,ABAD[k],k==='night'?'art/boss_dragonfull_d.webp':k==='pair'?'art/boss_king_d.webp':'art/obj_elite.webp','冒險與合力');
-  const t=store.get('vortex_titles',[]);for(const x of TITLES)if(Array.isArray(t)&&t.includes(x.n))add('t:'+x.n,x.n,x.p?`art/${x.p}.webp`:me(x.f),'小風稱號');
+  const t=store.get('vortex_titles',[]);for(const x of [...TITLES,...rushTitles()])if(Array.isArray(t)&&t.includes(x.n))add('t:'+x.n,x.n,x.p?`art/${x.p}.webp`:me(x.f),'小風稱號');
   for(const x of[{sk:'def'},...ACH])if(!x.id||got[x.id])add('s:'+x.sk,SKIN[x.sk].n,skinPic(x.sk),'天燈外觀');return o}
 /* 讀出來的不合理就當空格；格數不夠或暫時沒有的先不顯示，但不刪掉 */
 const vShow=()=>{const q=store.get(VKEY,null),a=q&&Array.isArray(q.show)?q.show:[];return[0,1,2].map(i=>typeof a[i]==='string'&&a[i].length<60?a[i]:'')};
@@ -2388,7 +2431,7 @@ function vFace(id){const[k,a,r,b]=String(id).split(':'),has=(o,x)=>Object.protot
   if(k==='b'&&has(BUD,a))return{n:BUD[a].n,p:`art/${BUD[a].pic}.webp`};
   if(k==='a'&&has(ABAD,a))return{n:ABAD[a],p:a==='night'?'art/boss_dragonfull_d.webp':a==='pair'?'art/boss_king_d.webp':'art/obj_elite.webp'};
   if(k==='s'&&has(SKIN,a))return{n:SKIN[a].n,p:skinPic(a)};
-  if(k==='t'){const x=TITLES.find(x=>x.n===a);return x?{n:x.n,p:x.p?`art/${x.p}.webp`:ART['me_'+x.f]||ART.me}:null}
+  if(k==='t'){const x=[...TITLES,...rushTitles()].find(x=>x.n===a);return x?{n:x.n,p:x.p?`art/${x.p}.webp`:ART['me_'+x.f]||ART.me}:null}
   if(k==='w'&&/^\d{8}$/.test(a)&&['win','top','join'].includes(r)&&has(BKN,b))return{n:wTitle(+a,r,b),p:`art/${wPic(b,r==='win'?'d':r==='top'?'a':'n',1)}.webp`};
   return null}
 const vFaces=d=>typeof d==='string'?d.split('|').slice(0,3).map(vFace).filter(Boolean):[];
@@ -2423,7 +2466,7 @@ function villPaint(){$('vMe').src=ART.me_happy||ART.me;$('vilv').classList.toggl
   const nx=vWhy().find(x=>!x[1]),em=sh.slice(0,n).some(k=>!it[k]),dup=!em&&n>1&&vCats().length<n;$('vSay').textContent=nw?'夥伴小屋有新朋友，去看看！':em?'廣場上有空位，挑一樣最得意的擺出來吧！':dup?'擺不同種類的收藏，加成才會變多喔！':nx?`${nx[0]}${nx[2]?`（${nx[2]}）`:''}，就能多擺一樣！`:'哇，這裡擺滿了我們的回憶！';
   {const n=vGiftN(),me=gf.length===1&&gf[0][0]==='me',e=$('vGift');e.style.display=n&&vSlot<0?'':'none';if(n){e.innerHTML=`${VENV}<b>領紅包</b><small>${me?'小風送你':gf[0][0]==='me'?'合計':'夥伴送你'} ${n} 福氣</small>`;if(vSlot<0)$('vSay').textContent=me?'嘿，今天的紅包給你！':'大家準備了紅包，快來拿！'}}
   isPaint();
-  const p=$('vPick');p.style.display=vSlot<0?'none':'';if(vSlot<0)return;
+  $('vilv').classList.toggle('placing',vSlot>=0);if(vSlot>=0){$('vilv').scrollTop=0;$('vSt').children[vSlot].classList.add('slotFocus')}const p=$('vPick');p.style.display=vSlot<0?'none':'';if(vSlot<0)return;
   const gs=[...new Set(Object.values(it).map(x=>x.g))];const oth=sh.slice(0,n).filter((k,i)=>i!==vSlot&&it[k]).map(k=>k[0]);p.innerHTML=`<h3>第 ${vSlot+1} 格要擺什麼？</h3><p class="vTip">自由玩、每日挑戰和故事有效，同一種只算一次</p>`+gs.map(k=>{const c=Object.keys(it).find(id=>it[id].g===k)[0],v=VBON[c];return`<p><b>${k}</b>${v?`<small class="vBon${oth.includes(c)?' had':''}">${oth.includes(c)?'已經有了：':'加成：'}${v.n}</small>`:''}</p><div class="gr">`+Object.keys(it).filter(id=>it[id].g===k).map(id=>`<button data-vi="${esc(id)}" class="${sh[vSlot]===id?'on':''}"><img src="${it[id].p}" alt="">${esc(it[id].n)}</button>`).join('')+'</div>'}).join('')+`<div class="row">${it[sh[vSlot]]?'<button class="sec" data-vi="">收起來</button>':''}<button class="sec" data-vx>關閉</button></div>`}
 $('goVil').addEventListener('click',villOpen);
 $('vilv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(vSlot>=0&&!e.target.closest('#vPick')){vSlot=-1;villPaint()}return}const d=b.dataset;
@@ -2537,7 +2580,7 @@ function isModel(d){
   const {lv}=isStats(d);
   return {lv,glow:!!(d.pairBest&&d.glow),name:NAME||'小風',pets:vBuds(),theme:d.theme||0,spots:d.spots||[0,0,0,0,0,0],stage:vDecor(),key:d.key}
 }
-function isReset(){isGuest=null;isTab='';$('isSheet').style.display='none';$('vilv').classList.remove('visiting')}
+function isReset(){isGuest=null;isTab='';$('vilv').classList.remove('designing');$('isSheet').style.display='none';$('vilv').classList.remove('visiting')}
 function isLighting(){
   const h=new Date().getHours();
   $('vilv').dataset.hour=h>=6&&h<16?'day':h>=16&&h<19?'dusk':'night'
@@ -2607,7 +2650,7 @@ function isProgress(d,stats){
 }
 function isMenu(tab){
   if(vSlot>=0){vSlot=-1;villPaint()}
-  isTab=tab;$('vPick').style.display='none';
+  $('vilv').classList.toggle('designing',tab==='design');isTab=tab;$('vPick').style.display='none';
   const el=$('isSheet'),d=isData();isDay(d);
   const stats=isStats(d),{lv}=stats,m=isModel(d);
   let html='';
@@ -2619,10 +2662,14 @@ function isMenu(tab){
       <p>自由玩、每日挑戰、故事、好友對戰或極速完賽都能累計。每天更新一次。</p>
       <b>福氣 +2　繁榮度 +3</b><br>${d.paid?'今天已領取':d.count>=n?isBtn('claim','領取獎勵',true):'回去玩一局吧！'}`
   }else if(tab==='design'){
-    html='<h3>布置村莊</h3>'+(d.pairBest?isBtn('glow',d.glow?'螢火蟲 · 已開啟':'螢火蟲 · 已關閉',d.glow)+'<br>':'')+'<b>屋瓦配色</b><br>'+isThemes.slice(0,lv).map((t,i)=>isBtn('theme'+i,t,i===m.theme)).join('')+
-      '<p>先選天空位置（左 → 右），再挑擺飾。升級解鎖更多款式，不影響舞台加成。</p>'+
-      m.spots.map((x,i)=>isBtn('spot'+i,(i+1)+' '+isThings[x],i===isSpot)).join('')+'<hr>'+
-      isThings.slice(0,lv+1).map((t,i)=>isBtn('item'+i,i?t:'移除',i===m.spots[isSpot])).join('')
+    $('vilv').scrollTop=0;
+    [...$('isDecor').querySelectorAll(':scope > span')].forEach((e,i)=>e.classList.toggle('spotFocus',i===isSpot));
+    const choices=(prefix,list,current)=>list.map((x,i)=>isBtn(prefix+i,x,i===current)).join('');
+    el.innerHTML=`<div class="designHead"><b>布置村莊</b>${d.pairBest?isBtn('glow',d.glow?'螢火蟲開':'螢火蟲關',d.glow):''}${isBtn('close','完成',true)}</div>
+      <div><b>屋瓦</b>${choices('theme',isThemes.slice(0,lv),m.theme)}</div>
+      <div><b>位置</b>${choices('spot',m.spots.map((_,i)=>i+1),isSpot)}</div>
+      <div><b>擺飾</b>${choices('item',['移除',...isThings.slice(1,lv+1)],m.spots[isSpot])}</div>`;
+    el.style.display='';return
   }else html=isSocial(d);
   el.innerHTML=html+'<div class="row">'+(tab==='tale'?'<button class="sec" data-book="back">回夥伴名冊</button>':tab!=='home'&&!isGuest?isBtn('home','復興進度'):'')+isBtn('close','關閉')+'</div>';
   el.style.display='';el.scrollTop=0
@@ -2631,7 +2678,7 @@ $('isOpen').onclick=()=>isGuest?isLeave():isMenu('home');
 $('isQuest').onclick=()=>isMenu(isGuest?'share':'quest');
 $('isSheet').onclick=e=>{
   e.stopPropagation();const book=e.target.closest('[data-book]');if(book)return taleClick(book);const buddy=e.target.closest('[data-bond]');if(buddy)return bondTouch(buddy.dataset.bond);const k=e.target.closest('button')?.dataset.is;if(!k)return;
-  if(k==='close'){isTab='';$('isSheet').style.display='none';return}
+  if(k==='close'){$('vilv').classList.remove('designing');isTab='';$('isSheet').style.display='none';return}
   if(k==='copy'||k==='paste'||k==='receive')return isCardAction(k);
   if(isGuest)return;
   if(isTab==='pairs'){
@@ -2947,12 +2994,13 @@ function newWave(){
   const n=S.wave++;setSeed(n,1);S.mx=pickMx(n);S.sk=0;S.kin=pickKin(n);S.fm=null;S.tg=[];S.cl=[];S.ev=null;S.drop=1;S.waveT=0;S.refill=1.2;S.mods=[];S.sway={a:Math.min(45,12+n*8),sp:(.6+n*.08)*(1+.3*(S.tier||0)),ph:RW()*6};
   $('wv').textContent=`第 ${n+1} 關`;{const tr=Math.max(0,Math.floor((n+1-21)/10));if(tr>(S.tier||0)){S.tier=tr;const TT=['','燈籠晃得更快、熱度累積更快','雷雲變多又變快','燈籠變得更硬'];texts.push({x:W/2,y:260,s:`風暴等級 ${tr}`,l:2.4,c:'#ff9a9a',big:1});texts.push({x:W/2,y:290,s:TT[tr]||'全部再加強一級',l:2.4,c:'#ffd0d0'});noise(1,80,600,.3);shake=10}}if(!S.cp){if(n>=9)ach('wave6');dm('wave',n+1,1)}
   const BE=RU('boss')?3:5,bossIndex=S.rush?S.rush.index:Math.floor(n/BE)%BORD.length;preBoss(BORD[bossIndex]);if(S.rush||n%BE===BE-1){S.mx=[];S.subN=0;
-    const B=BOSS.find(b=>b.id===BORD[bossIndex]),hp=Math.round((S.rush?14+bossIndex*3:12+n*4+Math.max(0,n-9)*3)*(B.id==='ice'?.7:B.id==='horse'?.6:B.id==='mother'?.8:1));
+    const B=BOSS.find(b=>b.id===BORD[bossIndex]),hp=S.rush?rushHp(B.id,bossIndex,S.rush.level):Math.round((12+n*4+Math.max(0,n-9)*3)*(B.id==='ice'?.7:B.id==='horse'?.6:B.id==='mother'?.8:1));
     if(B.id==='twins')[-1,1].forEach(side=>{const h=Math.round(hp*.55);S.tg.push({k:'boss',bt:B.id,side,bx:W/2,by:150,x:W/2,y:150,r:34,hp:h,mhp:h,lit:0,glow:0,ps:150,ts:8})});
     else if(B.id==='dragon')for(let i=5;i>=0;i--){const h=Math.round(hp*(i?.22:.3));S.tg.push({k:'boss',bt:'dragon',seg:i,bx:W/2,by:150,x:W/2,y:150,r:i?24:32,hp:h,mhp:h,lit:0,glow:0,ps:i?50:100,ts:i?2:5})}
     else S.tg.push({k:'boss',bt:B.id,bx:W/2,by:140,x:W/2,y:140,r:B.id==='mother'?48:44,hp,mhp:hp,lit:0,glow:0,spT:2,roar:5});
     if(!S.rush)for(let c=0;c<6;c++)S.tg.push(mkT(n,40+c*64,270,true));
     if(B.id==='king'||B.id==='thunder')S.cl.push({x:RW()*W,y:220,s:60});S.bossT=3;
+    if(S.rush?.level>=3)S.cl.push({x:W/2,y:300,s:-86});
     if(!S.rush){BST[B.id]=BST[B.id]||{k:0};if(!BST[B.id].s){BST[B.id].s=1;store.set('vortex_bst',BST)}}texts.push({x:W/2,y:320,s:B.n+'出現！',l:1.9,c:'#ffd45a',big:1});texts.push({x:W/2,y:350,s:B.tip,l:2.2,c:'#fff3d0'});noise(.6,200,60,.25);buzz(80);
   }else{
     S.subN=n<4?2:n<14?3:n<29?4:5;S.sub=1;buildSet(n);
@@ -3061,75 +3109,147 @@ function mkT(n,bx,by,simple){
   return{k:'n',c:RW()<.5&&!RU('gold')?'r':'g',bx,by,hp,mhp:hp,lit:0,glow:0,xb};
 }
 function placeTargets(){const s0=S.sway||{a:0,sp:0,ph:0},s=S.frost>0?{...s0,a:0}:s0,off=S.drop*-260+TOP+(S.vs?36:0)+(S.sk||0);{const nl=S.tg.filter(t=>!t.lit&&t.k!=='bad').length;if(S.calm==null||!(S.bud&&S.bud.fz>0))S.calm=(S.calm??1)+((nl<=3?.25:1)-(S.calm??1))*.02}for(const t of S.tg){
-  if(t.k==='boss'){if(t.bt==='rabbit'&&t.jumpFrom&&rabbitPosition(t))continue;t.sh=t.bt==='thunder'&&(T%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
-    if(t.bt==='rabbit'){const k=Math.floor(T/2.6);if(t.tk!==k){t.tk=k;if(t.tx!=null)burst(t.x,t.y,'#ffffff',10);t.tx=70+Math.random()*260;t.ty=110+Math.random()*90}t.x+=(t.tx-t.x)*.25;t.y=t.ty+off}
-    else if(t.bt==='ingot'){t.x=W/2+Math.sin(T*1.3)*140;t.y=t.by+off+Math.sin(T*2.6)*45}
-    else if(t.bt==='twins'){t.x=W/2+t.side*(70+Math.abs(Math.sin(T*.8))*80);t.y=t.by+off+Math.sin(T*1.6+t.side)*15}
-    else if(t.bt==='dragon'){const q=T*.9+(S.dgX||0)-t.seg*.32;t.x=W/2+Math.sin(q)*145;t.y=t.by+off+Math.sin(q*2)*55}
-    else if(t.bt==='horse'){const was=t.sh;t.sh=(T%3.2)>2.1;if(was&&!t.sh&&mode==='play'){texts.push({x:t.x,y:t.y-t.r-36,s:'露出縫隙！快打',l:.9,c:'#ffe066',big:1});parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.5,c:'#ffe066',r0:t.r});tone(880,.15,'triangle',.1)}t.x=W/2+Math.sin(T*.6)*100;t.y=t.by+off+Math.sin(T*1.1)*8}
-    else if(t.bt==='mother'){t.sh=S.tg.some(o=>o.minion&&!o.lit);t.x=W/2+Math.sin(T*.5)*80;t.y=t.by+off+Math.sin(T*1.4)*10}
-    else if(t.bt==='lion'){t.x=W/2+Math.sin(T*1.1)*120+Math.sin(T*2.7)*30;t.y=t.by+off+Math.abs(Math.sin(T*2.2))*-18}
-    else if(t.bt==='ice'){t.x=W/2+Math.sin(T*.45)*90;t.y=t.by+off}
-    else{t.x=W/2+Math.sin(T*.7)*Math.min(130,60+S.wave*8);t.y=t.by+off+Math.sin(T*1.3)*10}continue}
+  if(t.k==='boss'){const clock=S.rush?T*(1+.1*S.rush.level):T;if(t.bt==='rabbit'&&t.jumpFrom&&rabbitPosition(t))continue;t.sh=t.bt==='thunder'&&(clock%5)<1.4;if(S.frost>0){t.y=t.by+off;continue}
+    if(t.bt==='rabbit'){const k=Math.floor(clock/2.6);if(t.tk!==k){t.tk=k;if(t.tx!=null)burst(t.x,t.y,'#ffffff',10);t.tx=70+Math.random()*260;t.ty=110+Math.random()*90}t.x+=(t.tx-t.x)*.25;t.y=t.ty+off}
+    else if(t.bt==='ingot'){t.x=W/2+Math.sin(clock*1.3)*140;t.y=t.by+off+Math.sin(clock*2.6)*45}
+    else if(t.bt==='twins'){t.x=W/2+t.side*(70+Math.abs(Math.sin(clock*.8))*80);t.y=t.by+off+Math.sin(clock*1.6+t.side)*15}
+    else if(t.bt==='dragon'){const q=clock*.9+(S.dgX||0)-t.seg*.32;t.x=W/2+Math.sin(q)*145;t.y=t.by+off+Math.sin(q*2)*55}
+    else if(t.bt==='horse'){const was=t.sh;t.sh=(clock%3.2)>2.1;if(was&&!t.sh&&mode==='play'){texts.push({x:t.x,y:t.y-t.r-36,s:'露出縫隙！快打',l:.9,c:'#ffe066',big:1});parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.5,c:'#ffe066',r0:t.r});tone(880,.15,'triangle',.1)}t.x=W/2+Math.sin(clock*.6)*100;t.y=t.by+off+Math.sin(clock*1.1)*8}
+    else if(t.bt==='mother'){t.sh=S.tg.some(o=>o.minion&&!o.lit);t.x=W/2+Math.sin(clock*.5)*80;t.y=t.by+off+Math.sin(clock*1.4)*10}
+    else if(t.bt==='lion'){t.x=W/2+Math.sin(clock*1.1)*120+Math.sin(clock*2.7)*30;t.y=t.by+off+Math.abs(Math.sin(clock*2.2))*-18}
+    else if(t.bt==='ice'){t.x=W/2+Math.sin(clock*.45)*90;t.y=t.by+off}
+    else{t.x=W/2+Math.sin(clock*.7)*Math.min(130,60+S.wave*8);t.y=t.by+off+Math.sin(clock*1.3)*10}continue}
   if(t.k==='elite'&&!t.lit&&S.frost<=0){t.x=Math.max(26,Math.min(W-26,t.bx+Math.sin((T-(S.tOff||0))*1.7+t.bx)*90));t.y=t.by+off+Math.sin((T-(S.tOff||0))*2.3+t.bx)*14}
   else if(S.fm&&t.fi!=null&&t.k!=='elite'){const q=FORM[S.fm].pos(t.fi,t.fn,S.fT);t.x=q[0];t.y=q[1]+off}
   else{t.x=Math.max(22,Math.min(W-22,t.bx+Math.sin((T-(S.tOff||0))*s.sp+s.ph+t.by*.01)*s.a*S.calm));t.y=t.by+off}
   if(EV('gather')||(S.pull>0&&t.k==='n'))t.x=W/2+(t.x-W/2)*.55}}
 
-// 十王連戰使用獨立紀錄。單王練習不寫紀錄，雙子與舞龍以整組計算。
+// 普通沿用舊鍵；各難度獨立存檔，練習不寫紀錄。
 const RUSH_KEY='vortex_bossrush',rushName=i=>BKN[BORD[i]];
-let rushSolo=-1;
-function rushRecord(){
-  const d=store.get(RUSH_KEY,null),valid=n=>Number.isSafeInteger(n)&&n>=0;
-  return {best:valid(d?.best)?Math.min(BORD.length,d.best):0,clears:valid(d?.clears)?d.clears:0}
+const rushRanks=[
+  ['普通',1,12,'十王征服者','剩三成血狂暴'],
+  ['困難',1.5,10,'疾風獵手','王移動加快'],
+  ['噩夢',2,8,'破夢使者','六成、三成血各狂暴一次'],
+  ['地獄',2.5,6,'烈焰守衛','額外雷雲，預警縮至 1.35 秒'],
+  ['傳說',3,5,'風燈傳奇','燈籠王、舞龍燈與舞獅燈追加金錢雨']
+];
+let rushSolo=-1,rushLevel=0,rushView=0,rushFace=0;
+const rushKey=i=>i?RUSH_KEY+'_'+i:RUSH_KEY;
+function rushRecord(i=0){
+  const d=store.get(rushKey(i),null),num=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+  return {best:Math.min(10,num(d?.best)),clears:num(d?.clears),ms:num(d?.ms),
+    legacy:!!d?.legacy||(!Array.isArray(d?.kills)&&num(d?.best)>0),
+    kills:BORD.map((_,j)=>Math.max(num(d?.kills?.[j]),num(d?.clears),num(d?.best)>j?1:0))}
 }
-function rushRoom(done=false){
-  const d=rushRecord(),r=done?S.rush:null,solo=r&&r.solo,won=r&&r.count===(solo?1:BORD.length);
+function rushUnlocked(){
+  let i=0;while(i<4&&rushRecord(i).clears)i++;return i
+}
+function rushHp(id,i,lv){
+  const base=Math.round((14+i*3)*({ice:.7,horse:.6,mother:.8}[id]||1));
+  return Math.round(base*rushRanks[lv][1])
+}
+function rushTitles(){return rushRanks.map((a,i)=>({n:a[3],p:'boss_'+BORD[5+i]+'_n',h:a[0]+'十王全通'}))}
+function rushCombo(id){return ['king','dragon','lion'].includes(id)}
+function rushPrize(i){
+  const name=rushRanks[i][3],owned=store.get('vortex_titles',[]),list=Array.isArray(owned)?owned:[];
+  if(list.includes(name))return false;
+  store.set('vortex_titles',[...list,name]);cuGain((i+1)*10);return true
+}
+function rushPreview(){
+  const record=rushRecord(rushLevel),i=rushView,id=BORD[i],b=BOSS.find(x=>x.id===id),hp=rushHp(id,i,rushLevel);
+  const life=id==='dragon'?Math.round(hp*.3)+' ＋ '+Math.round(hp*.22)+' × 5':id==='twins'?Math.round(hp*.55)+' × 2':hp;
+  const move=furyPatterns[id]?.[0]||({rabbit:'月兔飛撲',ice:'冰封天燈',thunder:'雙重落雷'})[id];
+  const hint=furyPatterns[id]?.[3]||({rabbit:'移出粉圈',ice:'逆時針畫圈',thunder:'留意第二道雷'})[id];
+  const face=rushFace?'art/boss_'+(id==='twins'?'twinsL':id)+(rushFace===1?'_a':'_d')+'.webp':bossPic(id);
+  $('rushPreview').innerHTML=`<div class="rushHero">
+    <button data-preview="-1" aria-label="上一位">‹</button>
+    <img alt="${b.n}" src="${face}">
+    <div><b>${i+1} / 10　${b.n}</b><small>血量 ${life} · 討伐 ${record.legacy&&record.kills[i]?'至少':''}${record.kills[i]} 次</small>
+    <small>${move} · ${hint}</small></div>
+    <button data-preview="1" aria-label="下一位">›</button></div>
+    <div class="rushFaces">${['平常','生氣','落敗'].map((n,j)=>`<button data-face="${j}" aria-pressed="${rushFace===j}">${n}</button>`).join('')}</div>
+    <p>${b.tip}${rushLevel===4&&rushCombo(id)?' · 當心金錢雨':''}</p>
+    <button class="sec" id="rushPractice">練習${b.n} · 不計連勝</button>`;
+  $('rushPreview').querySelector('img').onerror=function(){this.onerror=null;this.src=bossPic(id)};
+  for(const btn of $('rushGrid').children)btn.setAttribute('aria-pressed',+btn.dataset.rush===i)
+}
+function rushRoom(done=false,chosen){
+  const r=done?S.rush:null,solo=r?.solo,won=r&&r.count===(solo?1:10),max=rushUnlocked();
+  rushLevel=r?r.level:chosen??max;
+  const d=rushRecord(rushLevel),[name,mul,bonus,title,rule]=rushRanks[rushLevel];
+  if(r){rushView=r.index;rushFace=won?2:0}
+  const gifts=[];
+  for(let i=0;i<=4;i++)if(rushRecord(i).clears&&rushPrize(i))gifts.push(rushRanks[i][3]+' ＋'+(i+1)*10+' 福氣');
   $('rushTitle').textContent=!r?'十王連戰':won?(solo?'練習成功！':'十王全數討伐！'):solo?'練習結束':'連戰結束';
-  $('rushInfo').innerHTML=`<div class="rushBanner">
-    <img src="${bossPic(BORD[r?r.index:0])}" alt="">
-    <div><strong>${solo?rushName(r.index):r?'本局討伐 '+r.count+' / 10':'挑戰十位燈籠王'}</strong>
-    <small>${r?(won?'勝利 · 剩 '+Math.ceil(S.time)+' 秒':'止步於 '+rushName(r.index)):'不必先打普通關卡'}</small>
-    <small>${solo?'單王練習不計連勝':'最高連勝 '+d.best+' / 10　全通 '+d.clears+' 次'}</small>${r&&r.nb?'<small class="rushNew">新紀錄！</small>':''}</div></div>
-    <p>${r?(won?'再來一次，試試不同的打法。':BOSS.find(b=>b.id===BORD[r.index]).tip):'60 秒起跑，擊敗一王補 12 秒，最多 60 秒。剩三成血時小心狂暴！'}</p>`;
-  $('rushGo').textContent=solo?'再練一次':r?'再戰十王':'開始連戰';
+  $('rushLevels').innerHTML=r?'':rushRanks.map(([n],i)=>`<button data-rank="${i}" aria-pressed="${i===rushLevel}" ${i>max?'disabled':''}>${n}${i>max?' 🔒':''}</button>`).join('');
+  $('rushInfo').innerHTML=`<div class="rushBanner"><div><strong>${name} · ${solo?rushName(r.index):r?'本局討伐 '+r.count+' / 10':'血量 ×'+mul+'　60 秒起跑，每王補 '+bonus+' 秒'}</strong>
+    <small>${solo?'單王練習不計連勝':'最高連勝 '+d.best+' / 10　全通 '+d.clears+' 次　最快 '+(d.ms?(d.ms/1000).toFixed(2)+' 秒':'—')}</small>
+    ${r?`<small>${won?'用時 '+Math.max(S.m.pt,r.elapsed).toFixed(2)+' 秒':'止步於 '+rushName(r.index)}${r.nb?' · 新紀錄！':''}</small>`:''}</div></div>
+    <p>${r&&!won?BOSS.find(b=>b.id===BORD[r.index]).tip:rule}${!r&&rushLevel<4?' · 全通解鎖'+rushRanks[rushLevel+1][0]:''}</p>
+    ${gifts.length?'<p class="rushGift">獲得稱號「'+gifts.join('、')+'」</p>':''}`;
+  const next=won&&!solo&&rushLevel<4?rushLevel+1:rushLevel;
+  $('rushGo').textContent=solo?'再練一次':next>rushLevel?'挑戰'+rushRanks[next][0]:r?'再戰十王':'開始連戰';
   $('rushGo').dataset.solo=solo?String(r.index):'-1';
+  $('rushGo').dataset.level=next;
   $('rushGrid').innerHTML=BORD.map((id,i)=>`<button data-rush="${i}" class="${r&&!solo&&i<r.count?'cleared':''}"><img src="${bossPic(id)}" alt="">${rushName(i)}</button>`).join('');
-  $('rushAll').style.display=solo?'':'none'; // 練習完直接去打連戰，才會有連勝紀錄
-  $('rushMenu').style.display=r?'':'none';
+  $('rushAwards').innerHTML=`<details><summary>討伐成就與稱號　${max+(rushRecord(4).clears?1:0)} / 5</summary>${rushRanks.map(([n,,,t],i)=>`<p>${rushRecord(i).clears?'★':'☆'} ${n}首通 · ${t} · ＋${10*(i+1)} 福氣</p>`).join('')}<p>稱號可在村莊廣場展示。每次補時最多回到 60 秒。</p></details>`;
+  $('rushAll').style.display=solo?'':'none';$('rushMenu').style.display=r?'':'none';
   $('rushBack').textContent=r?'回主選單':'返回';
-  show('rushv');$('rushv').scrollTop=0
+  rushPreview();show('rushv');$('rushv').scrollTop=0
 }
+function rushSelect(i){rushView=(i+10)%10;rushFace=0;rushPreview()}
+$('rushLevels').onclick=e=>{const b=e.target.closest('[data-rank]');if(b&&!b.disabled)rushRoom(false,+b.dataset.rank)};
+$('rushPreview').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='rushPractice')return rushBegin(rushView);
+  if(b.dataset.face!=null){rushFace=+b.dataset.face;rushPreview()}
+  else rushSelect(rushView+Number(b.dataset.preview))
+};
+let rushTouch;
+$('rushPreview').ontouchstart=e=>{rushTouch=e.touches[0]};
+$('rushPreview').ontouchend=e=>{
+  if(!rushTouch)return;
+  const dx=e.changedTouches[0].clientX-rushTouch.clientX,dy=e.changedTouches[0].clientY-rushTouch.clientY;
+  rushTouch=null;
+  if(Math.abs(dx)>Math.max(38,Math.abs(dy)*1.5)){
+    if(e.cancelable)e.preventDefault();
+    rushSelect(rushView-Math.sign(dx))
+  }
+};
 function rushBegin(i){
   if(i!==-1&&(!Number.isInteger(i)||!BORD[i]))return;
   rushSolo=i;begin('rush')
 }
 function rushStart(){
-  S.rush={solo:rushSolo>=0,index:Math.max(0,rushSolo),count:0};
+  S.rush={level:rushLevel,elapsed:0,solo:rushSolo>=0,index:Math.max(0,rushSolo),count:0};
   S.bud=null;newWave()
 }
 function rushHud(){
   const r=S.rush;
   $('bl').textContent=r.solo?'練習':'已討伐';
   $('bs').textContent=r.solo?r.index+1:r.count+'/10';
-  $('wv').textContent=rushName(r.index)
+  $('wv').textContent=rushRanks[r.level][0]+' · '+rushName(r.index)
 }
 function rushDefeat(){
   const r=S.rush;
   if(r.pending||S.ended||S.tg.some(t=>t.k==='boss'&&!t.lit))return;
   r.pending=true;r.count++;
   if(!r.solo){
-    const d=rushRecord();
-    if(r.count>d.best){d.best=r.count;r.nb=1}if(r.count===BORD.length)d.clears++;
-    store.set(RUSH_KEY,d)
+    const d=rushRecord(r.level);d.kills[r.index]++;
+    if(r.count>d.best){d.best=r.count;r.nb=1}if(r.count===BORD.length){
+      d.clears++;
+      const ms=Math.max(1,Math.round(Math.max(S.m.pt,r.elapsed)*1000));
+      if(!d.ms||ms<d.ms){d.ms=ms;r.nb=1}
+    }
+    store.set(rushKey(r.level),d)
   }
 }
 function rushAdvance(){
   const r=S.rush;
   if(!r.pending)return;
   if(r.solo||r.count===BORD.length){end();return}
-  const bonus=Math.min(12,Math.max(0,60-S.time));
-  S.time=Math.min(60,S.time+12);
+  const bonus=Math.min(rushRanks[r.level][2],Math.max(0,60-S.time));
+  S.time=Math.min(60,S.time+bonus);
   r.index++;r.pending=false;
   clearGridEffects();S.dead=[];S.streak=0;slow=0;shake=0;texts=[];
   newWave();rushHud();
@@ -3139,10 +3259,10 @@ function rushEnd(){
   mode='over';down=false;V.s=0;humSet(0);slow=0;shake=0;
   rushRoom(true)
 }
-$('goRush').onclick=()=>rushRoom();
-$('rushGo').onclick=()=>rushBegin(Number($('rushGo').dataset.solo));
+$('goRush').onclick=()=>{rushView=rushFace=0;rushRoom()};
+$('rushGo').onclick=()=>{rushLevel=+$('rushGo').dataset.level;rushBegin(Number($('rushGo').dataset.solo))};
 $('rushAll').onclick=()=>rushBegin(-1);
-$('rushGrid').onclick=e=>{const b=e.target.closest('[data-rush]');if(b)rushBegin(Number(b.dataset.rush))};
+$('rushGrid').onclick=e=>{const b=e.target.closest('[data-rush]');if(b){rushSelect(Number(b.dataset.rush));$('rushPreview').scrollIntoView({block:'nearest'})}};
 $('rushMenu').onclick=()=>{startMenu();rushRoom()};
 $('rushBack').onclick=()=>{if(S?.rush)startMenu();else show('morev')};
 /* ---------- tutorial ---------- */
@@ -3247,7 +3367,13 @@ function reverseArc(x,y){
 // 使用既有金圈計時及反擊判定。倒數期間攻擊位置固定，放手即安全。
 const FURY_WAIT=1.8,FURY_HALF=68;
 function furyStart(b){
-  if((S.kind!=='free'&&!S.rush)||S.furyWave===S.wave||b.rope||b.bub||b.hp<=0||b.hp>b.mhp*.3)return;
+  if((S.kind!=='free'&&!S.rush)||b.rope||b.bub||b.hp<=0)return;
+  const twice=S.rush?.level>=2,first=S.furyWave!==S.wave;
+  if(!first&&(!twice||S.secondWave===S.wave||S.tg.some(o=>!o.lit&&(o.furyX!=null||o.returnTime>0))))return;
+  if(b.hp>b.mhp*(twice&&first ? .6 : .3))return;
+  if(!first)S.secondWave=S.wave;
+  b.warn=S.rush?.level>=3?1.35:FURY_WAIT;
+  b.combo=S.rush?.level===4&&rushCombo(b.bt);
   S.furyWave=S.wave;
   // 避免獅吼與召喚在警戒中途打斷玩家，或剛閃過又被舊招命中。
   if(b.bt==='lion')b.roar=FURY_WAIT+3;
@@ -3259,7 +3385,7 @@ function furyStart(b){
     b.jumpFrom={x:b.x,y:b.y}
   }
   if(b.bt==='thunder')b.boltNo=1;
-  b.pulse=FURY_WAIT;
+  b.pulse=b.warn||FURY_WAIT;
   windNote(S.wind,b.bt==='ice'?'冷風完美命中可打斷':furyPatterns[b.bt]?'放手閃避 · 完美命中打斷':'金圈完美命中可打斷');
   tone(330,.18,'triangle',.08)
 }
@@ -3311,7 +3437,7 @@ function furyHit(b){
   if(thunder){
     b.flashX=x;b.flashTime=.22;
     if(b.boltNo===1){
-      b.boltNo=2;b.furyX=x<W/2?W-86:86;b.pulse=FURY_WAIT;
+      b.boltNo=2;b.furyX=x<W/2?W-86:86;b.pulse=b.warn||FURY_WAIT;
       msg='第二道雷 · 放手或換邊！'
     }
   }
@@ -3338,7 +3464,7 @@ function furyEffects(){
   g.restore()
 }
 function furyDraw(b){
-  const x=b.furyX,top=cutY(),bottom=H-72,ratio=Math.min(1,Math.max(0,b.pulse/FURY_WAIT));
+  const x=b.furyX,top=cutY(),bottom=H-72,ratio=Math.min(1,Math.max(0,b.pulse/(b.warn||FURY_WAIT)));
   if(furyPatterns[b.bt])return drawPattern(b,ratio);
   const rabbit=b.bt==='rabbit',ice=b.bt==='ice',thunder=b.bt==='thunder',r=thunder?46:FURY_HALF;
   const [name,edge,fill]=rabbit?['月兔飛撲','#ffdaec','#fb82bc44']:ice?['冰封天燈','#aefaff','#41c9ff44']:thunder?['落雷 '+b.boltNo+'/2','#ffe896','#ffb32844']:['狂暴','#ffab81','#e0372e3b'];
@@ -3389,7 +3515,7 @@ function furyShape(b){
         const t=i/56,u=cx+63*Math.sin(t*Math.PI*2),v=top+t*h;
         a.push([u-44,v]);z.unshift([u+44,v])
       }
-      polygon(a.concat(z));break
+      polygon(a.concat(z).reverse());break
     }
     case 'horse':
       for(const t of [.23,.77])p.rect(0,top+h*(t-.11),W,h*.22);
@@ -3412,19 +3538,24 @@ function furyShape(b){
   }
   return p
 }
+function furyArea(b){
+  const p=furyShape(b);
+  if(b.combo)p.addPath(furyShape({...b,bt:'ingot'}));
+  return p
+}
 function furyInside(b,x,y){
   g.save();g.resetTransform();
-  const inside=g.isPointInPath(furyShape(b),x,y);
+  const inside=g.isPointInPath(furyArea(b),x,y);
   g.restore();return inside
 }
 function drawPattern(b,ratio){
-  const [name,edge,fill,hint]=furyPatterns[b.bt],path=furyShape(b);
+  const [name,edge,fill,hint]=furyPatterns[b.bt],path=furyArea(b);
   g.save();g.fillStyle=fill;g.strokeStyle=edge;g.lineWidth=2;
   g.fill(path);g.setLineDash([8,5]);g.stroke(path);g.setLineDash([]);
   const y=cutY()-46;
   g.fillStyle='#2c1439';g.beginPath();(g.roundRect||g.rect).call(g,40,y,W-80,42,14);g.fill();
   g.textAlign='center';g.font='bold 15px sans-serif';g.fillStyle=edge;
-  g.fillText(name+' '+(Math.ceil(b.pulse*10)/10).toFixed(1)+' 秒 · '+hint,W/2,y+23);
+  g.fillText(name+(b.combo?'＋金錢雨':'')+' '+(Math.ceil(b.pulse*10)/10).toFixed(1)+' 秒 · '+hint,W/2,y+23);
   g.fillRect(56,y+31,(W-112)*ratio,4);
   g.restore()
 }
@@ -3455,7 +3586,7 @@ function routeFire(q,n,start){
 }
 function bossPhase(dt){
   for(const b of S.tg){
-    if(b.k!=='boss'||b.lit||b.hp>b.mhp*.5||b.seg)continue;
+    if(b.k!=='boss'||b.lit||b.hp>b.mhp*(S.rush?.level>=2 ? .6 : .5)||b.seg)continue;
     if(!b.rage){b.rage=true;b.pulse=2.4;windNote(S.wind,'王發怒了 · 金圈時完美命中破防')}
     if(b.flashTime>0)b.flashTime-=dt;
     if(b.returnTime>0&&(b.returnTime-=dt)<=0)delete b.jumpFrom;
@@ -3888,6 +4019,10 @@ function light(t,m,match,src,pure,dep=0,group){
 
 function step(dt){
   const s=S;
+  if(s.rush){
+    if(s.rush.pending){rushAdvance();return}
+    s.rush.elapsed+=Math.min(dt,s.time)
+  }
   if(!s.tut&&!s.fast){if(!s.story&&s.time>TCAP())s.time=TCAP();s.time-=dt;s.waveT=(s.waveT||0)+dt;if(s.time<=0){s.time=0;s.story?storyFail():end();return}}
   if(s.ev){if(s.ev.w>0){s.ev.w-=dt;if(s.ev.w<=0){const e=EVS.find(x=>x.id===s.ev.id);texts.push({x:W/2,y:250,s:'事件：'+e.n+'！',l:2,c:e.c,big:1});texts.push({x:W/2,y:276,s:e.d,l:2,c:'#fff3d0'});tone(784,.25,'triangle',.12);setTimeout(()=>tone(1046,.3,'triangle',.12),120)}}else if(s.ev.t>0)s.ev.t-=dt}
   if(s.drop>0)s.drop=Math.max(0,s.drop-dt*1.6);const fz=s.bud&&s.bud.fz>0;if(fz){s.bud.fz-=dt;s.tOff=(s.tOff||0)+dt}if(s.fm&&!(s.frost>0)&&!fz)s.fT+=dt*(MD('swift')?1.9:1)*(.45+.55*(s.calm??1))*(1+Math.min(.5,s.wave*.02));placeTargets();
@@ -4472,6 +4607,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'8.12.0',d:'12/26',t:'十王試煉與村莊布置',i:['點頭像或左右滑動看招式、表情與弱點，再選單王練習。全通解鎖下一階，五種難度各自計時','困難加速，噩夢兩輪狂暴，地獄追加雷雲，傳說部分王同時降下金錢雨。首通可獲得福氣和村莊展示稱號','布置工具移到村景下方，亮框標示正在調整的位置']},
  {v:'8.8.1',d:'12/26',t:'十王連戰紀錄看得更清楚',i:['單王練習打贏後，不再顯示「最高連勝 0」，改成說明練習不計連勝，也能直接按「挑戰十王連戰」','連戰打破自己的紀錄時，會顯示「新紀錄！」']},
  {v:'8.8.0',d:'12/26',t:'十王連戰',i:['從「更多」挑戰十位燈籠王，60 秒起跑，每擊敗一王補 12 秒，上限 60 秒','記錄最高連勝和全通次數，也能直接選一隻練習。雙子與舞龍整組打倒才算一勝','連戰和練習都能遇到狂暴招式，不計入一般排行榜、收服和任務']},
  {v:'8.7.0',d:'12/26',t:'十王齊聚',i:['自由玩新增王冠烈焰、游龍擺尾、走馬雙輪、金錢雨、雙燈交錯、守護光環、獅吼震波','注意有顏色的警戒區。天燈母的光環中心安全，雙子燈交叉處危險。放手或完美反擊也能避開攻擊','雙子共用一次狂暴，舞龍只由龍頭出招。其他模式維持原有規則']},
