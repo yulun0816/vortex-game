@@ -601,3 +601,18 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #isSheet .isParts>div{padding:6px 10px;border-bottom:1px solid #99744755;font-size:14px}
 #isSheet .isParts small{margin-right:auto}
 #vilv #isQuest.isReady{background:#bc302f;color:white;border:2px solid #ffdb85}
+
+/* 夥伴翻翻樂 */
+#pairStart{position:absolute;left:0;top:3px;min-height:60px;width:72px;z-index:4;background:linear-gradient(#674478,#362047);border:2px solid #f1c286;color:#ffe6aa;border-radius:16px;padding:3px;font-size:14px;box-shadow:0 3px #331430}
+#pairStart img{display:block;margin:auto;width:36px;height:36px}
+.visiting #pairStart{display:none}
+.pairPlay{padding:12px 10px;background:linear-gradient(145deg,#261737,#56335e);color:#ffdf9f;border-radius:18px;font-size:14px}
+.pairGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+#isSheet .pairGrid button{position:relative;min-width:0;margin:0;padding:4px;aspect-ratio:4/5;min-height:48px;border-radius:12px;color:#ffe9a0;background:radial-gradient(#bd4053,#862d4a);border:2px solid #efba70;font-size:26px;box-shadow:inset 0 0 0 3px #832844,inset 0 0 0 4px #e88569}
+#isSheet .pairGrid .face{background:#fff1cf;box-shadow:none}
+#isSheet .pairGrid img{width:100%;display:block}
+#isSheet .pairGrid button:disabled{opacity:1;border-color:#6dd6a4;background:#dcffe4}
+.pairGrid button:disabled:after{content:'✓';position:absolute;right:0;bottom:0;background:#197252;color:white;border-radius:50%;font-size:13px;width:20px;line-height:20px}
+.pairGlow{position:absolute;width:5px;height:5px;border-radius:50%;background:#fffcca;box-shadow:0 0 5px 2px #ffeb68,0 0 12px 4px #daf96b88}
+@keyframes flyLight{0%,100%{opacity:.25}50%{transform:translate(7px,-10px);opacity:1}}
+@media(prefers-reduced-motion:no-preference){#vilv.on:not(.still) .pairGlow{animation:flyLight 4s ease-in-out infinite}}

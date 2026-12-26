@@ -50,7 +50,7 @@ function isStats(d){
 const isThemes=['暖瓦','青瓷','紫藤','琥珀','流金'],isThings=['空位','紅燈','金燈','天燈','星芒','煙花'];
 function isModel(d){
   const {lv}=isStats(d);
-  return {lv,name:NAME||'小風',pets:vBuds(),theme:d.theme||0,spots:d.spots||[0,0,0,0,0,0],stage:vDecor(),key:d.key}
+  return {lv,glow:!!(d.pairBest&&d.glow),name:NAME||'小風',pets:vBuds(),theme:d.theme||0,spots:d.spots||[0,0,0,0,0,0],stage:vDecor(),key:d.key}
 }
 function isReset(){isGuest=null;isTab='';$('isSheet').style.display='none';$('vilv').classList.remove('visiting')}
 function isLighting(){
@@ -67,6 +67,7 @@ function isScene(m){
   if(m.lv>=3)html+='<div class="isStall"><b>茶</b></div>';
   if(m.lv>=4)html+='<img class="isHut" alt="" src="art/vil_home.webp">'+Array.from({length:m.lv===5?13:4},(_,i)=>`<img alt="" class="isFloat" src="art/sky_r.webp" style="left:${i*37%96}%;animation-delay:-${i*1.7}s;top:${(i*19)%60}%">`).join('');
   if(m.lv===5)html+='<i class="isFire"></i><i class="isFire"></i>';
+  if(m.glow===true)html+=Array.from({length:17},(_,i)=>`<i class="pairGlow" style="left:${(i*37)%94+2}%;top:${(i*23)%85+7}%;animation-delay:-${i*.7}s"></i>`).join('');
   sky.innerHTML=html;
   $('isPets').innerHTML=m.pets.slice(0,3).map((id,i)=>`<button data-pet="${id}" aria-label="摸摸${BUD[id].n}" style="left:${12+i*27}%;animation-delay:-${i*3}s"><img alt="" src="art/${BUD[id].pic}.webp"><b></b></button>`).join('')
 }
@@ -120,7 +121,7 @@ function isMenu(tab){
   const el=$('isSheet'),d=isData();isDay(d);
   const stats=isStats(d),{lv}=stats,m=isModel(d);
   let html='';
-  if(tab==='home'){
+  if(tab==='pairs'&&!isGuest){html=pairBoard(d)}else if(tab==='home'){
     html=isProgress(d,stats)
   }else if(tab==='quest'){
     const [name,goal,n]=isQuests[d.q];
@@ -128,7 +129,7 @@ function isMenu(tab){
       <p>自由玩、每日挑戰、故事、好友對戰或極速完賽都能累計。每天更新一次。</p>
       <b>福氣 +2　繁榮度 +3</b><br>${d.paid?'今天已領取':d.count>=n?isBtn('claim','領取獎勵',true):'回去玩一局吧！'}`
   }else if(tab==='design'){
-    html='<h3>布置村莊</h3><b>屋瓦配色</b><br>'+isThemes.slice(0,lv).map((t,i)=>isBtn('theme'+i,t,i===m.theme)).join('')+
+    html='<h3>布置村莊</h3>'+(d.pairBest?isBtn('glow',d.glow?'螢火蟲 · 已開啟':'螢火蟲 · 已關閉',d.glow)+'<br>':'')+'<b>屋瓦配色</b><br>'+isThemes.slice(0,lv).map((t,i)=>isBtn('theme'+i,t,i===m.theme)).join('')+
       '<p>先選天空位置（左 → 右），再挑擺飾。升級解鎖更多款式，不影響舞台加成。</p>'+
       m.spots.map((x,i)=>isBtn('spot'+i,(i+1)+' '+isThings[x],i===isSpot)).join('')+'<hr>'+
       isThings.slice(0,lv+1).map((t,i)=>isBtn('item'+i,i?t:'移除',i===m.spots[isSpot])).join('')
@@ -143,9 +144,14 @@ $('isSheet').onclick=e=>{
   if(k==='close'){isTab='';$('isSheet').style.display='none';return}
   if(k==='copy'||k==='paste'||k==='receive')return isCardAction(k);
   if(isGuest)return;
+  if(isTab==='pairs'){
+    if(/^flip[0-7]$/.test(k))return pairFlip(+k.slice(-1));
+    if(k==='againPairs'){pairRound=pairDeal();return isMenu('pairs')}
+  }
   if(['home','design','share','quest'].includes(k))return isMenu(k);
   const d=isData();isDay(d);const {lv}=isStats(d),i=Number(k.slice(-1));
-  if(k==='claim'){
+  if(k==='glow'&&d.pairBest)d.glow=!d.glow;
+  else if(k==='claim'){
     if(isDue(d)){
       d.paid=true;d.jobs++;store.set(ISKEY,d);cuGain(2);tone(880,.2,'triangle',.1);
       const after=isStats(d);
