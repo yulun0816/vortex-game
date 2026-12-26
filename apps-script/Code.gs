@@ -1,7 +1,7 @@
 /** @OnlyCurrentDoc */
 
 /**
- * 畫圈颳颱風：成績表後端（Google Apps Script）
+ * 風燈島 WINDORA（原名畫圈颳颱風）：成績表後端（Google Apps Script）
  *
  * 1. 成績存在這份 Google Sheet 的「scores」工作表，一人一天一列，只留當天最高分。
  * 2. 好友對戰的房間狀態放在 CacheService（不寫進表單），10 分鐘沒動靜自動消失。
@@ -86,7 +86,7 @@ function doGet(e) {
     if (p.a === 'worldStatus') return out_(worldStatus_(clean_(p.me, 40)));
     if (p.a === 'worldBoard') return out_(worldBoard_(int_(p.weekId, 99999999), clean_(p.me, 40)));
     if (p.a === 'board') return out_(board_(p.kind, int_(p.d, 99999999), clean_(p.me, 40)));
-    return out_({ ok: true, ver: 7, feat: ['sprint', 'myRank', 'stat', 'world', 'coop', 'watch'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
+    return out_({ ok: true, ver: 8, feat: ['sprint', 'myRank', 'stat', 'world', 'coop', 'watch', 'decor'], cloud: '雲端存檔已開通', hint: 'use ?a=board&kind=day&d=YYYYMMDD' });
   } catch (err) {
     return out_({ error: String(err) });
   }
@@ -203,6 +203,12 @@ function board_(kind, d, me, fast) {
   };
 }
 
+/* 收藏編號像 b:king|t:煙火大師|w:20261221:win:king。格式不對的丟掉，最多 3 樣 */
+function decor_(d) {
+  if (typeof d !== 'string' || d.length > 160) return '';
+  return d.split('|').filter(x => /^[abstw]:[\w:\u4e00-\u9fff]{1,40}$/.test(x)).slice(0, 3).join('|');
+}
+
 /* ---------- 好友對戰房間（每位玩家每秒呼叫一次） ---------- */
 function room_(b) {
   const code = clean_(b.code, 8);
@@ -221,6 +227,7 @@ function room_(b) {
         n: clean_(b.name, 16) || '匿名',
         st: ['lobby', 'play', 'done'].indexOf(b.st) >= 0 ? b.st : 'lobby',
         sc: int_(b.sc, 10000000), w: int_(b.w, 999), go: int_(b.go, 9e15), t: now,
+        d: decor_(b.d), // 村莊舞台上擺的收藏編號，最多 3 樣，給同房的人看
         v: b.st === 'play' && typeof b.v === 'string' && b.v.length <= 8000 ? b.v : '' // 觀戰用的畫面資料，只放暫存區
       };
     }
@@ -232,7 +239,7 @@ function room_(b) {
   const see = !!(r[id] && r[id].st === 'done'); // 自己打完了才看得到別人的畫面
   return {
     now: Date.now(), wv: 1,
-    players: Object.keys(r).map(k => ({ me: k === id, n: r[k].n, st: r[k].st, sc: r[k].sc, w: r[k].w, go: r[k].go, v: see && k !== id ? r[k].v : undefined }))
+    players: Object.keys(r).map(k => ({ me: k === id, n: r[k].n, st: r[k].st, sc: r[k].sc, w: r[k].w, go: r[k].go, d: r[k].d || '', v: see && k !== id ? r[k].v : undefined }))
   };
 }
 

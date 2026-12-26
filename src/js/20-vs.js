@@ -11,8 +11,9 @@ async function vsPoll(){
   if(!VS)return;const me=VS,t0=performance.now(),n=me.sn=(me.sn||0)+1,fast=mode==='watch'||(vwOn()&&(mode==='play'||mode==='pick'));
   /* 觀戰時不等上一份回來就送下一份（最多兩份同時在路上），畫面才不會晚太多。比較舊的回覆晚到就不理它 */
   clearTimeout(me.poll);me.next=0;me.t0=t0;me.fly=(me.fly||0)+1;if(fast&&me.fly<VSFLY){me.next=1;me.poll=setTimeout(vsPoll,VSGAP)}
+  if(mode!=='play'&&mode!=='pick'&&mode!=='watch')try{me.d=vDecor()}catch(e){me.d=''}
   try{const st=S&&S.vs&&(mode==='play'||mode==='pick')?{st:'play',sc:S.score,w:S.wave}:me.mine;
-    const r=await api({a:'room',code:me.code,id:PID,name:NAME||'匿名',...st,go:me.myGo,v:vwPack()});
+    const r=await api({a:'room',code:me.code,id:PID,name:NAME||'匿名',...st,go:me.myGo,d:me.d||'',v:vwPack()});
     if(VS!==me)return;if(n<(me.rn||0))throw 0;me.rn=n;if(r.now)me.off=r.now-Date.now();me.wv=r.wv?1:0;me.players=vsKeep(me,Array.isArray(r.players)?r.players:[]);
     vwIn();vsWatch();vsRender();vsBar();if(mode==='over'&&S&&S.vs)vsResult()}catch(e){}
   me.fly--;if(VS===me&&!me.next){me.next=1;me.poll=setTimeout(vsPoll,fast?Math.max(100,VSGAP-(performance.now()-me.t0)):1000)}
@@ -21,7 +22,10 @@ async function vsLeave(){if(!VS)return;try{if(location.hash)history.replaceState
   $('vsIn').style.display='';$('vsRoom').style.display='none';$('vsbar').innerHTML=''}
 const ST={lobby:'等待中',play:'對戰中',done:'完成'};
 const pn=p=>p.me?'你':(p.n||'匿名');
-function vsRender(){if(!VS)return;$('vsList').innerHTML=VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span><b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>'}
+const vsMini=p=>vMini(p.me?VS.d:p.d,p.me?'你':p.n||'匿名');
+/* 內容一樣就不重畫：每秒重畫一次，小圖會閃，也點不到 */
+const vsPut=(id,h)=>{const e=$(id);if(e.vsH!==h||!e.firstChild){e.vsH=h;e.innerHTML=h}};
+function vsRender(){if(!VS)return;vsPut('vsList',VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span>${vsMini(p)}<b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>')}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
 function vsSchedule(){vwStop();clearTimeout(VS.t);clearInterval(VS.ci);VS.keep={};VS.sh={};VS.mine={st:'lobby',sc:0,w:0};['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','invv'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
@@ -41,7 +45,7 @@ function vsBar(){const e=$('vsbar');if(!VS||!S||!S.vs||mode!=='play'){e.innerHTM
     const q=e.firstChild,d=Math.round(S.score-v),all=S.score+v;q.querySelector('.a b').textContent=vf(S.score);q.querySelector('.z b').textContent=vf(v);q.querySelector('u').style.width=(all?Math.max(8,Math.min(92,S.score/all*100)):50)+'%';q.querySelector('em').textContent=d?(d>0?'領先 ':'落後 ')+vf(Math.abs(d)):'平手';return}
   const a=[...o,{me:1,v:S.score}].sort((x,y)=>y.v-x.v);e.dataset.k='n';e.innerHTML=a.slice(0,4).map((x,i)=>`<div class="rk${x.me?' me':''}"><i>${i+1}</i><span>${x.me?'我':nm(x.p)}</span><b>${vf(x.v)}</b></div>`).join('')}
 function vsResult(){if(!VS)return;let ps=VS.players.map(p=>({p,s:p.me?S.score:num(p.sc),d:p.me||p.st==='done'||!!p.off}));if(!ps.some(x=>x.p.me))ps.push({p:{me:true},s:S.score,d:true});ps.sort((a,b)=>b.s-a.s);
-  $('vsres').innerHTML=ps.map((x,i)=>`<div class="${x.p.me?'me':''}"><i>${i+1}</i><span>${esc(pn(x.p))}<small>${x.p.off?'離線':x.d?'完成':`還在颳…第 ${num(x.p.w,999)||1} 關`}</small></span><b>${vf(x.s)}</b></div>`).join('');
+  vsPut('vsres',ps.map((x,i)=>`<div class="${x.p.me?'me':''}"><i>${i+1}</i><span>${esc(pn(x.p))}<small>${x.p.off?'離線':x.d?'完成':`還在颳…第 ${num(x.p.w,999)||1} 關`}</small></span>${vsMini(x.p)}<b>${vf(x.s)}</b></div>`).join(''));
   {const h=VS.wv?ps.filter(x=>!x.d&&x.p.k).slice(0,3).map(x=>`<button class="pri" data-vw="${esc(x.p.k)}">看 ${esc(pn(x.p))} 打</button>`).join(''):'';if($('vwGo').dataset.h!==h){$('vwGo').dataset.h=h;$('vwGo').innerHTML=h}}
   if(ps.every(x=>x.d)&&ps.length>1)$('ot').textContent=ps[0].s===ps[1].s?(ps.some(x=>x.p.me&&x.s===ps[0].s)?'並列第一！':'第一名平手') : ps[0].p.me?(vsWin(),'你贏了！'):'輸了，再來一場？'}
 

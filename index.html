@@ -569,6 +569,11 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .vPick .vTip{font-size:13px;opacity:.85;margin:2px 0 4px}
 .vPick .vBon{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#2f6b3f;color:#e9ffdf;font-size:12px;font-weight:700}
 .vPick .vBon.had{background:#5b5166;color:#eee3f5}
+/* 對戰名單上的收藏（7.10.0） */
+.list div:has(.vMini){grid-template-columns:2em minmax(0,1fr) auto auto}
+.list .vMini{display:flex;gap:2px;align-items:center;min-height:44px;margin:-6px 0;padding:0 4px;border:none;border-radius:12px;background:none;box-shadow:none}
+.list .vMini img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 1px #30102755)}
+@media(max-width:350px){.list .vMini img{width:25px;height:25px}}
 </style>
 <div class="pwatop" aria-hidden="true"></div>
 <div class="stage">
@@ -1428,8 +1433,9 @@ async function vsPoll(){
   if(!VS)return;const me=VS,t0=performance.now(),n=me.sn=(me.sn||0)+1,fast=mode==='watch'||(vwOn()&&(mode==='play'||mode==='pick'));
   /* 觀戰時不等上一份回來就送下一份（最多兩份同時在路上），畫面才不會晚太多。比較舊的回覆晚到就不理它 */
   clearTimeout(me.poll);me.next=0;me.t0=t0;me.fly=(me.fly||0)+1;if(fast&&me.fly<VSFLY){me.next=1;me.poll=setTimeout(vsPoll,VSGAP)}
+  if(mode!=='play'&&mode!=='pick'&&mode!=='watch')try{me.d=vDecor()}catch(e){me.d=''}
   try{const st=S&&S.vs&&(mode==='play'||mode==='pick')?{st:'play',sc:S.score,w:S.wave}:me.mine;
-    const r=await api({a:'room',code:me.code,id:PID,name:NAME||'匿名',...st,go:me.myGo,v:vwPack()});
+    const r=await api({a:'room',code:me.code,id:PID,name:NAME||'匿名',...st,go:me.myGo,d:me.d||'',v:vwPack()});
     if(VS!==me)return;if(n<(me.rn||0))throw 0;me.rn=n;if(r.now)me.off=r.now-Date.now();me.wv=r.wv?1:0;me.players=vsKeep(me,Array.isArray(r.players)?r.players:[]);
     vwIn();vsWatch();vsRender();vsBar();if(mode==='over'&&S&&S.vs)vsResult()}catch(e){}
   me.fly--;if(VS===me&&!me.next){me.next=1;me.poll=setTimeout(vsPoll,fast?Math.max(100,VSGAP-(performance.now()-me.t0)):1000)}
@@ -1438,7 +1444,10 @@ async function vsLeave(){if(!VS)return;try{if(location.hash)history.replaceState
   $('vsIn').style.display='';$('vsRoom').style.display='none';$('vsbar').innerHTML=''}
 const ST={lobby:'等待中',play:'對戰中',done:'完成'};
 const pn=p=>p.me?'你':(p.n||'匿名');
-function vsRender(){if(!VS)return;$('vsList').innerHTML=VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span><b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>'}
+const vsMini=p=>vMini(p.me?VS.d:p.d,p.me?'你':p.n||'匿名');
+/* 內容一樣就不重畫：每秒重畫一次，小圖會閃，也點不到 */
+const vsPut=(id,h)=>{const e=$(id);if(e.vsH!==h||!e.firstChild){e.vsH=h;e.innerHTML=h}};
+function vsRender(){if(!VS)return;vsPut('vsList',VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span>${vsMini(p)}<b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>')}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
 function vsSchedule(){vwStop();clearTimeout(VS.t);clearInterval(VS.ci);VS.keep={};VS.sh={};VS.mine={st:'lobby',sc:0,w:0};['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','invv'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
@@ -1458,7 +1467,7 @@ function vsBar(){const e=$('vsbar');if(!VS||!S||!S.vs||mode!=='play'){e.innerHTM
     const q=e.firstChild,d=Math.round(S.score-v),all=S.score+v;q.querySelector('.a b').textContent=vf(S.score);q.querySelector('.z b').textContent=vf(v);q.querySelector('u').style.width=(all?Math.max(8,Math.min(92,S.score/all*100)):50)+'%';q.querySelector('em').textContent=d?(d>0?'領先 ':'落後 ')+vf(Math.abs(d)):'平手';return}
   const a=[...o,{me:1,v:S.score}].sort((x,y)=>y.v-x.v);e.dataset.k='n';e.innerHTML=a.slice(0,4).map((x,i)=>`<div class="rk${x.me?' me':''}"><i>${i+1}</i><span>${x.me?'我':nm(x.p)}</span><b>${vf(x.v)}</b></div>`).join('')}
 function vsResult(){if(!VS)return;let ps=VS.players.map(p=>({p,s:p.me?S.score:num(p.sc),d:p.me||p.st==='done'||!!p.off}));if(!ps.some(x=>x.p.me))ps.push({p:{me:true},s:S.score,d:true});ps.sort((a,b)=>b.s-a.s);
-  $('vsres').innerHTML=ps.map((x,i)=>`<div class="${x.p.me?'me':''}"><i>${i+1}</i><span>${esc(pn(x.p))}<small>${x.p.off?'離線':x.d?'完成':`還在颳…第 ${num(x.p.w,999)||1} 關`}</small></span><b>${vf(x.s)}</b></div>`).join('');
+  vsPut('vsres',ps.map((x,i)=>`<div class="${x.p.me?'me':''}"><i>${i+1}</i><span>${esc(pn(x.p))}<small>${x.p.off?'離線':x.d?'完成':`還在颳…第 ${num(x.p.w,999)||1} 關`}</small></span>${vsMini(x.p)}<b>${vf(x.s)}</b></div>`).join(''));
   {const h=VS.wv?ps.filter(x=>!x.d&&x.p.k).slice(0,3).map(x=>`<button class="pri" data-vw="${esc(x.p.k)}">看 ${esc(pn(x.p))} 打</button>`).join(''):'';if($('vwGo').dataset.h!==h){$('vwGo').dataset.h=h;$('vwGo').innerHTML=h}}
   if(ps.every(x=>x.d)&&ps.length>1)$('ot').textContent=ps[0].s===ps[1].s?(ps.some(x=>x.p.me&&x.s===ps[0].s)?'並列第一！':'第一名平手') : ps[0].p.me?(vsWin(),'你贏了！'):'輸了，再來一場？'}
 
@@ -2199,6 +2208,20 @@ const VBON={b:{n:'夥伴的本事快 5%',s:'夥伴快 5%'},t:{n:'開局多 10% �
 const vCats=()=>{const it=vItems();return[...new Set(vShow().slice(0,vN()).filter(k=>it[k]).map(k=>k[0]))].filter(k=>VBON[k])};
 function vBon(){return GROW()&&RV.cu?vCats().join(''):''}
 const vb=k=>!!(S&&S.vb&&S.vb.includes(k)),vFu=n=>vb('s')?n:0;
+/* 給同房的朋友看（7.10.0）：vDecor() 送出舞台上的編號（世界王徽章多帶是哪隻王），vFace() 把編號換成名字和圖。
+   編號是別人的手機傳來的，只認得表裡有的，其他一律不顯示 */
+const vDecor=()=>{const it=vItems(),w=store.get('vortex_wbadge',{});return vShow().slice(0,vN()).filter(k=>it[k]).map(k=>k[0]==='w'?k+':'+(w[k.split(':')[1]]?.b||'king'):k).join('|')};
+function vFace(id){const[k,a,r,b]=String(id).split(':'),has=(o,x)=>Object.prototype.hasOwnProperty.call(o,x);
+  if(k==='b'&&has(BUD,a))return{n:BUD[a].n,p:`art/${BUD[a].pic}.webp`};
+  if(k==='a'&&has(ABAD,a))return{n:ABAD[a],p:a==='night'?'art/boss_dragonfull_d.webp':a==='pair'?'art/boss_king_d.webp':'art/obj_elite.webp'};
+  if(k==='s'&&has(SKIN,a))return{n:SKIN[a].n,p:skinPic(a)};
+  if(k==='t'){const x=TITLES.find(x=>x.n===a);return x?{n:x.n,p:x.p?`art/${x.p}.webp`:ART['me_'+x.f]||ART.me}:null}
+  if(k==='w'&&/^\d{8}$/.test(a)&&['win','top','join'].includes(r)&&has(BKN,b))return{n:wTitle(+a,r,b),p:`art/${wPic(b,r==='win'?'d':r==='top'?'a':'n',1)}.webp`};
+  return null}
+const vFaces=d=>typeof d==='string'?d.split('|').slice(0,3).map(vFace).filter(Boolean):[];
+/* 名字旁邊的小圖，點一下說是什麼 */
+const vMini=(d,who)=>{const f=vFaces(d);return f.length?`<button class="vMini" data-vm="${esc(who+'的收藏：'+f.map(x=>x.n).join('、'))}" aria-label="${esc(who+'的收藏：'+f.map(x=>x.n).join('、'))}">${f.map(x=>`<img src="${x.p}" alt="" decoding="sync">`).join('')}</button>`:''};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vm]');if(b)toast(b.dataset.vm)});
 /* 每天的紅包（7.8.0）：夥伴 1／2／3 福氣（一般／進化／覺醒），還沒有夥伴就由小風送 2。
    vortex_vgift 記 {d 哪一天, got 今天誰送過}。沒來就是沒拿，不做連續簽到。今天才收服的夥伴當天也能送 */
 const GKEY='vortex_vgift',VGME=2,vGot=()=>{const q=store.get(GKEY,null);return q&&q.d===today()&&Array.isArray(q.got)?q.got:[]};
@@ -3505,6 +3528,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'7.10.0',d:'12/26',t:'對戰時秀出你的收藏',i:['好友對戰的房間和結算名單，名字旁邊會出現村莊舞台上擺的 1～3 樣收藏，點一下看得到名稱','你和朋友都要更新到這一版才看得到，重新打開遊戲就會更新']},
  {v:'7.9.0',d:'12/26',t:'村莊的擺設有加成了',i:['舞台上每擺一種收藏，就有一個小效果：夥伴的本事快 5%、小風稱號開局多 10% 風能量、天燈外觀多帶回福氣、世界王徽章打王第一下多扣 1 層、冒險與合力徽章第一次甩空不扣秒','同一種只算一次，三格擺不同種類最划算','自由玩、每日挑戰和故事有效，跟修行一樣；好友對戰、極速、世界王、合力打王和冒險不算']},
  {v:'7.8.0',d:'12/26',t:'夥伴每天送紅包',i:['每天到村莊，夥伴會送你福氣：一般 1、進化 2、覺醒 3，夥伴越多拿越多','還沒有夥伴也沒關係，小風會送你 2 福氣','有紅包還沒拿時，首頁的「村莊」會有小紅點。哪天沒來也不會少什麼']},
  {v:'7.7.2',d:'12/26',t:'村莊不再閃出舊圖',i:['進村莊時不會先看到舊的房子和背景了，圖會在首頁先準備好']},

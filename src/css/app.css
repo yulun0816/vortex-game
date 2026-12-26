@@ -516,3 +516,8 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .vPick .vTip{font-size:13px;opacity:.85;margin:2px 0 4px}
 .vPick .vBon{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#2f6b3f;color:#e9ffdf;font-size:12px;font-weight:700}
 .vPick .vBon.had{background:#5b5166;color:#eee3f5}
+/* 對戰名單上的收藏（7.10.0） */
+.list div:has(.vMini){grid-template-columns:2em minmax(0,1fr) auto auto}
+.list .vMini{display:flex;gap:2px;align-items:center;min-height:44px;margin:-6px 0;padding:0 4px;border:none;border-radius:12px;background:none;box-shadow:none}
+.list .vMini img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 1px #30102755)}
+@media(max-width:350px){.list .vMini img{width:25px;height:25px}}

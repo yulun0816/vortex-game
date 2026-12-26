@@ -25,6 +25,20 @@ const VBON={b:{n:'夥伴的本事快 5%',s:'夥伴快 5%'},t:{n:'開局多 10% �
 const vCats=()=>{const it=vItems();return[...new Set(vShow().slice(0,vN()).filter(k=>it[k]).map(k=>k[0]))].filter(k=>VBON[k])};
 function vBon(){return GROW()&&RV.cu?vCats().join(''):''}
 const vb=k=>!!(S&&S.vb&&S.vb.includes(k)),vFu=n=>vb('s')?n:0;
+/* 給同房的朋友看（7.10.0）：vDecor() 送出舞台上的編號（世界王徽章多帶是哪隻王），vFace() 把編號換成名字和圖。
+   編號是別人的手機傳來的，只認得表裡有的，其他一律不顯示 */
+const vDecor=()=>{const it=vItems(),w=store.get('vortex_wbadge',{});return vShow().slice(0,vN()).filter(k=>it[k]).map(k=>k[0]==='w'?k+':'+(w[k.split(':')[1]]?.b||'king'):k).join('|')};
+function vFace(id){const[k,a,r,b]=String(id).split(':'),has=(o,x)=>Object.prototype.hasOwnProperty.call(o,x);
+  if(k==='b'&&has(BUD,a))return{n:BUD[a].n,p:`art/${BUD[a].pic}.webp`};
+  if(k==='a'&&has(ABAD,a))return{n:ABAD[a],p:a==='night'?'art/boss_dragonfull_d.webp':a==='pair'?'art/boss_king_d.webp':'art/obj_elite.webp'};
+  if(k==='s'&&has(SKIN,a))return{n:SKIN[a].n,p:skinPic(a)};
+  if(k==='t'){const x=TITLES.find(x=>x.n===a);return x?{n:x.n,p:x.p?`art/${x.p}.webp`:ART['me_'+x.f]||ART.me}:null}
+  if(k==='w'&&/^\d{8}$/.test(a)&&['win','top','join'].includes(r)&&has(BKN,b))return{n:wTitle(+a,r,b),p:`art/${wPic(b,r==='win'?'d':r==='top'?'a':'n',1)}.webp`};
+  return null}
+const vFaces=d=>typeof d==='string'?d.split('|').slice(0,3).map(vFace).filter(Boolean):[];
+/* 名字旁邊的小圖，點一下說是什麼 */
+const vMini=(d,who)=>{const f=vFaces(d);return f.length?`<button class="vMini" data-vm="${esc(who+'的收藏：'+f.map(x=>x.n).join('、'))}" aria-label="${esc(who+'的收藏：'+f.map(x=>x.n).join('、'))}">${f.map(x=>`<img src="${x.p}" alt="" decoding="sync">`).join('')}</button>`:''};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vm]');if(b)toast(b.dataset.vm)});
 /* 每天的紅包（7.8.0）：夥伴 1／2／3 福氣（一般／進化／覺醒），還沒有夥伴就由小風送 2。
    vortex_vgift 記 {d 哪一天, got 今天誰送過}。沒來就是沒拿，不做連續簽到。今天才收服的夥伴當天也能送 */
 const GKEY='vortex_vgift',VGME=2,vGot=()=>{const q=store.get(GKEY,null);return q&&q.d===today()&&Array.isArray(q.got)?q.got:[]};
