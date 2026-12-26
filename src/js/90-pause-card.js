@@ -1,6 +1,6 @@
 /* ---------- pause ---------- */
 function pause(){if(mode!=='play'||!S||S.vs||(S.fast&&!S.fast.adv))return;mode='paused';down=false;pts=[];V.s=0;V.heat=0;humSet(0);
-  const av=S.fast&&S.fast.adv;$('pauseInfo').textContent=av?`冒險 第 ${ADV.at} 站・${av.n}・剩 ${Math.max(0,Math.ceil(S.time))} 秒`:S.prac?'練習場':S.tut?`新手教學 第 ${S.tut.i+1}/${TUT.length} 步`:S.story?`故事 ${S.story.ch+1}-${S.story.st+1}・${STORY[S.story.ch].st[S.story.st].n}・剩 ${S.flLeft!=null?S.flLeft+' 甩':Math.ceil(S.time)+' 秒'}`:`${S.daily?'每日挑戰':'自由練習'}・第 ${S.wave} 關・${S.score} 分・剩 ${Math.ceil(S.time)} 秒`;
+  const av=S.fast&&S.fast.adv;$('pauseInfo').textContent=S.rush?`${S.rush.solo?'單王練習':'十王連戰'} · ${rushName(S.rush.index)} · 剩 ${Math.ceil(S.time)} 秒`:av?`冒險 第 ${ADV.at} 站・${av.n}・剩 ${Math.max(0,Math.ceil(S.time))} 秒`:S.prac?'練習場':S.tut?`新手教學 第 ${S.tut.i+1}/${TUT.length} 步`:S.story?`故事 ${S.story.ch+1}-${S.story.st+1}・${STORY[S.story.ch].st[S.story.st].n}・剩 ${S.flLeft!=null?S.flLeft+' 甩':Math.ceil(S.time)+' 秒'}`:`${S.daily?'每日挑戰':'自由練習'}・第 ${S.wave} 關・${S.score} 分・剩 ${Math.ceil(S.time)} 秒`;
   $('pzEnd').style.display=S.tut||av?'none':'';$('pzRe').style.display=av?'none':'';$('pzRe').textContent=S.tut&&!S.prac?'從第 1 步重來':'重新開始';$('pzHome').textContent=av?'回主選單（這一站下次重打）':S.prac?'離開練習場':S.tut?'跳過教學，回主選單':'回主選單（不計分）';
   $('pausev').classList.add('on')}
 function resume(){if(mode!=='paused')return;$('pausev').classList.remove('on');mode='play';last=0}

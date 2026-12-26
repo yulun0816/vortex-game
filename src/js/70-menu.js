@@ -8,7 +8,7 @@ function show(id){
   if((from==='morev'||from==='setv')&&['savev','board','codex','bossv','pracv','setv','logv','fbv','missv'].includes(id)){
     menuBack.set(id,from);$(id).scrollTop=0
   }else if(id!=='morev'&&id!=='setv')menuBack.delete(id);
-  ['start','race','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','invv'].forEach(i=>$(i).classList.toggle('on',i===id))}
+  ['start','race','over','board','achv','vs','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','rushv','invv'].forEach(i=>$(i).classList.toggle('on',i===id))}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const id=b.closest('.ov')?.id,back=menuBack.get(id);
   if(back){menuBack.delete(id);show(back);return}
   if(!['cuX','skX','bdX'].includes(b.id)||cuBack==='start')vBack?villOpen():startMenu()}));

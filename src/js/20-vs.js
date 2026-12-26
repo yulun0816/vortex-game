@@ -38,7 +38,7 @@ function vsRender(){if(!VS)return;
   $('vsRule').textContent=!VS.fair?'自由房 · 自選技能與夥伴':VS.ready?'公平房 · 追蹤風暴，夥伴無加成':VS.players.length?'請所有玩家更新至 8.0 再加入':'正在確認公平房規則…';
   vsPut('vsList',VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span>${vsMini(p)}<b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>')}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
-function vsSchedule(){vwStop();clearTimeout(VS.t);clearInterval(VS.ci);VS.keep={};VS.sh={};VS.mine={st:'lobby',sc:0,w:0};['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','invv'].forEach(i=>$(i).classList.remove('on'));mode='count';
+function vsSchedule(){vwStop();clearTimeout(VS.t);clearInterval(VS.ci);VS.keep={};VS.sh={};VS.mine={st:'lobby',sc:0,w:0};['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','rushv','invv'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);
   VS.t=setTimeout(()=>{clearInterval(VS.ci);cd.textContent='颳！';setTimeout(()=>cd.classList.remove('on'),500);begin('vs')},Math.max(0,VS.go-sNow()))}
 /* 一場裡每個人的分數只會往上，也不會消失：舊版手機挑卡時會誤報 0 分，斷線時會整個人不見，都用上一次的。

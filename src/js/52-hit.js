@@ -2,7 +2,7 @@
 let strokeN=0;
 /* 最近 ms 毫秒的軌跡有多直：1 = 直線，畫圈會明顯小於 0.9 */
 function straight(ms){const n=performance.now(),q=pts.filter(p=>n-p.t<ms);if(q.length<2)return 1;let L=0;for(let i=1;i<q.length;i++)L+=Math.hypot(q[i].x-q[i-1].x,q[i].y-q[i-1].y);const a=q[0],b=q[q.length-1];return L<8?1:Math.hypot(b.x-a.x,b.y-a.y)/L}
-function unG(t,how){t.glow=1;strokeN++;if(!S.tut){S.score+=5;if(!S.fast)cutT++;S.en=Math.min(1,S.en+.02)}burst(t.x,t.y,how==='pop'?'#d8f4ff':'#f1d9a6',12);buzz(12);
+function unG(t,how){t.glow=1;strokeN++;if(!S.tut){S.score+=5;if(!S.fast&&!S.rush)cutT++;S.en=Math.min(1,S.en+.02)}burst(t.x,t.y,how==='pop'?'#d8f4ff':'#f1d9a6',12);buzz(12);
   if(how==='pop'){tone(1400,.09,'sine',.1);parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.25,c:'#d8f4ff',r0:16})}else noise(.1,5000,1800,.12)}
 function blade(x1,y1,x2,y2){if(!S||(mode!=='play'))return;if(S.fast&&S.fast.world)worldCut(x1,y1,x2,y2);
   for(const t of S.tg){if(t.lit||!t.rope||S.drop>.2||T-(t.rT??-9)<.25||dSeg(t.x,t.y,x1,y1,x2,y2)>(t.r||20))continue;t.rT=T;t.rope--;unG(t,'cut');
@@ -49,8 +49,9 @@ function hit(t,f){
   if(t.k==='boss'&&S.fast&&S.fast.adv)return advHit(t,f);
   if(t.k==='boss'){const brk=1+(S.streak>=4?1:0)+(S.streak>=8?1:0),dmg=(t.stun>0?2:1)*(pathOn('sniper')?1.25:1)*(t.bt==='ingot'&&f.c==='g'?2:1)*brk*(f.pf&&Math.random()<.5?2:1);t.hp-=Math.ceil(dmg)+(q=>Math.floor(q)+(Math.random()<q%1?1:0))(dmg*CU('boss')*.05);if(vb('w')&&!t.vb){for(const o of S.tg)if(o.k==='boss')o.vb=1;t.hp--;texts.push({x:t.x,y:t.y-t.r-46,s:'徽章助威 -1',l:.9,c:'#ffe08a'})}t.glow=.5;if(brk>1&&Math.random()<.35)texts.push({x:t.x,y:t.y-t.r-30,s:`破甲 ×${brk}`,l:.6,c:'#ffb3b3'});if(S.story&&S.story.ch>0&&!S.gd&&t.hp>0&&t.hp<=t.mhp*.55&&t.bt!=='mother'){S.gd=1;for(let i=0;i<6;i++)S.tg.push({k:'n',c:i%2?'g':'r',bx:50+i*60,by:236+(i%2)*26,hp:S.story.ch>4?2:1,mhp:S.story.ch>4?2:1,lit:0,glow:1});texts.push({x:W/2,y:330,s:'召喚護衛！',l:1.4,c:'#ffb3b3',big:1})}if(!S.fast&&!t.tied&&t.hp>0&&t.hp<=t.mhp/2&&['king','rabbit','ingot','lion','ice'].includes(t.bt)&&!(S.story&&S.story.ch<2)){t.tied=1;t.rope=3;t.burn=0;shake=10;noise(.4,300,1200,.2);texts.push({x:W/2,y:300,s:'燈籠王纏上繩子了！劃 3 刀砍斷',l:1.8,c:'#f1d9a6',big:1})}if(U('burn')&&!t.rope)t.burn=3;if(!S.tut)S.en=Math.min(1,S.en+.03*gm());const p=Math.round(5*f.m*sMul()*gM());S.score+=p;burst(f.x,f.y,'#ffb37a',8);tone(180+(t.mhp-t.hp)*12,.1,'square',.05);buzz(8);texts.push({x:f.x,y:f.y-12,s:'+'+p,l:.5,c:'#fff3d0'});
     if(t.hp<=0&&S.fast){t.lit=1;S.fast.beat=true;S.score+=800;S.lit++;S.cl=[];windNote(S.wind,'迷你王擊破 · +800');burst(t.x,t.y,'#ffcb62',36);return 'block'}
-    if(t.hp<=0){const B=BOSS.find(b=>b.id===t.bt)||BOSS[0],ps=t.ps||300,ts=t.ts||(S.wave>30?8:S.wave>20?12:15);t.lit=1;S.lit++;S.score+=ps;if(!S.story)S.time+=ts;if(!(t.bt==='dragon'&&t.seg)){(S.dead=S.dead||[]).push({n:'boss_'+t.bt+(t.bt==='twins'?(t.side>0?'R':'L'):'')+'_d',x:t.x,y:t.y,r:t.r,t0:T})}shake=16;slow=1.3;burst(t.x,t.y,B.c[0],60);burst(t.x,t.y,B.c[1],40);noise(.8,900,80,.35);buzz([60,40,140]);
+    if(t.hp<=0){const B=BOSS.find(b=>b.id===t.bt)||BOSS[0],ps=t.ps||300,ts=t.ts||(S.wave>30?8:S.wave>20?12:15);t.lit=1;S.lit++;S.score+=ps;if(!S.story&&!S.rush)S.time+=ts;if(!(t.bt==='dragon'&&t.seg)){(S.dead=S.dead||[]).push({n:'boss_'+t.bt+(t.bt==='twins'?(t.side>0?'R':'L'):'')+'_d',x:t.x,y:t.y,r:t.r,t0:T})}shake=16;slow=1.3;burst(t.x,t.y,B.c[0],60);burst(t.x,t.y,B.c[1],40);noise(.8,900,80,.35);buzz([60,40,140]);
       parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.8,c:B.c[0],r0:t.r},{ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.6,c:B.c[1],r0:t.r*.5});
+      if(S.rush){rushDefeat();return 'block'}
       texts.push({x:t.x,y:t.y,s:S.story?`打倒${B.n}！`:`打倒${B.n}！ +${ps}  +${ts} 秒`,l:2.4,c:'#ffe066',big:1});if(!S.tg.some(o=>o.k==='boss'&&!o.lit)){if(S.wind)S.wins++;S.cl=[];S.fever=S.story?0:6;if(!S.story){S.slot=(S.slot||0)+1;synCheck();if(S.time<BT()){S.time=BT();S.btT=1}else S.btT=0;cpSave()}if(!S.tut){const bs=BST[t.bt]||(BST[t.bt]={k:0}),w=Math.round((S.waveT||0)*10)/10;bs.s=1;bs.k++;budKill(t.bt);if(!bs.f||w<bs.f){if(bs.f)later(()=>texts.push({x:W/2,y:410,s:`最快擊殺紀錄 ${w} 秒！`,l:2,c:'#bfe8ff',big:1}),900);bs.f=w}store.set('vortex_bst',BST)}if(!S.story)later(()=>texts.push({x:W/2,y:380,s:S.btT?`福星時間！時間補回 ${BT()} 秒`:'福星時間！天燈大放送',l:2,c:'#ffe066',big:1}),500)}if(bossK>=9)ach('boss1');if(!S.tut){bossK++;store.set('vortex_bossk',bossK);dm('boss',1)}if(f.cold)ach('coldboss')}return'block'}
   if(t.hp>1){t.hp-=Math.min((f.pf?2:1)+(CU('armor')&&Math.random()<CU('armor')*.04?1:0)+(S.midas>0&&act==='midas'&&PW()?1+Math.floor(PW()/10):0),t.hp-1);t.glow=.6;if(Y('warhead')&&U('pierce')){burst(t.x,t.y,'#ffd2a0',24);noise(.3,900,150,.2);for(const o of S.tg)if(o!==t&&!o.lit&&o.k!=='boss'&&Math.hypot(o.x-t.x,o.y-t.y)<75)later(()=>{if(!o.lit)dmgT(o,f.m,1,null,0,f.grp)},80)}burst(t.x,t.y,'#ffb37a',6);tone(220,.12,'square',.05);texts.push({x:t.x,y:t.y-18,s:'還要 '+t.hp+' 下',l:.6,c:'#ffd0b0'});return U('pierce')||(S.homing>0&&act==='magnet'&&L()>=5)?null:'block'}
   const rb=f.rb;f.rb=0;const match=(t.k==='n'||t.k==='elite')&&(rb||S.midas>0||f.c===t.c&&(!f.cold||U('dual'))||(f.cold&&Y('aurora')));if(match&&S.tut&&S.tut.i===3)S.tut.match=1;
@@ -63,7 +64,7 @@ function light(t,m,match,src,pure,dep=0,group){
   if(!S.tut){if(t.k==='ice'&&++S.ice>=40)ach('ice15');if(S.castT>0&&src!=='bud'){skXP(1);if(++S.cast>=15)ach('cast10')}if(src!=='bolt'&&src!=='bud')S.en=Math.min(1,S.en+ENG*gm())}
   if(!S.tut&&src!=='bud'&&Y('gale')&&S.streak>=5)S.time+=.05;
   if(!S.tut&&src!=='bud'&&Y('eternal')&&S.time<10)S.time+=.1;
-  if(!S.tut&&!S.fast){total++;if(t.k==='boom')boomT++;if(t.k==='ice'){iceT++;dm('ice',1)}dm('lit',1)}
+  if(!S.tut&&!S.fast&&!S.rush){total++;if(t.k==='boom')boomT++;if(t.k==='ice'){iceT++;dm('ice',1)}dm('lit',1)}
   const p=Math.round(10*m*(sMul()+(match?.5:0)+(pure?.25:0))*gM());S.score+=p;
   const col=t.k==='ice'?'#bfe8ff':t.c==='g'?'#ffe066':'#ff9a4a';burst(t.x,t.y,col,match?20:12);
   texts.push({x:t.x,y:t.y-18,s:(match?'同色 ':'')+'+'+p,l:.8,c:match?'#ffe066':'#fff3d0'});
@@ -139,7 +140,8 @@ function step(dt){
   if(s.tut){tutTick(dt);$('sc').textContent=s.score;return}
   if(s.goal){goalTick(dt);if(mode!=='play')return}
   if(s.fast&&s.fast.adv)return advTick(dt);
-  if(s.fast){
+  if(s.rush){rushAdvance();if(s.ended)return}
+  else if(s.fast){
     if(!s.drop&&s.tg.every(t=>t.lit)){s.score+=100;if(s.fast.settle)raceNext(s.fast.phase+1);else raceGrid()}
   }else if(s.subN&&s.sub<s.subN&&s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0)nextSet();
   else if((!s.goal||s.goal.t==='keep')&&s.tg.length&&s.tg.every(t=>t.lit||t.k==='bad')&&s.drop===0&&slow<=0){const w=s.waveT||0;s.clearB=+((Math.max(2,Math.round((w<12?7:w<20?5:w<30?4:3)*(RU('rush')?1.5:1))-LT()+(s.mx&&s.mx.length?2:0))+(U('greed')?3:0))*DEC()).toFixed(1);s.clearW=w;if(s.story){const st=STORY[s.story.ch].st[s.story.st];if((s.sw||0)+1<(st.wv||1)){if(s.flLeft===0){storyFail('甩的次數用完了');return}storyNext();return}storyClear();return}s.score+=100;s.time+=s.clearB;tone(523,.5,'sine',.15);setTimeout(()=>tone(784,.6,'sine',.15),120);offer()}

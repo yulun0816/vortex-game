@@ -68,6 +68,7 @@ function skNew(){store.set('vortex_skx',SKX);const a=Object.keys(ACT).filter(k=>
 const skNewTell=(a,ms)=>{const m=rvNew+(a&&a.length?'解鎖新技能：'+a.map(k=>ACT[k].n).join('、')+'，':'');rvNew='';if(m)setTimeout(()=>toast(m+'到首頁「變強」就能選'),ms)};
 function end(){
   if(!S||S.ended)return;S.ended=1;endStroke();
+  if(S.rush){rushEnd();return}
   if(S.fast){mode='over';raceEnd();return}
   rvTick();
   mode='over';down=false;V.s=0;humSet(0);$('again').textContent='再颳一次';

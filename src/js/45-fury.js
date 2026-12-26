@@ -2,7 +2,7 @@
 // 使用既有金圈計時及反擊判定。倒數期間攻擊位置固定，放手即安全。
 const FURY_WAIT=1.8,FURY_HALF=68;
 function furyStart(b){
-  if(S.kind!=='free'||S.furyWave===S.wave||b.rope||b.bub||b.hp<=0||b.hp>b.mhp*.3)return;
+  if((S.kind!=='free'&&!S.rush)||S.furyWave===S.wave||b.rope||b.bub||b.hp<=0||b.hp>b.mhp*.3)return;
   S.furyWave=S.wave;
   // 避免獅吼與召喚在警戒中途打斷玩家，或剛閃過又被舊招命中。
   if(b.bt==='lion')b.roar=FURY_WAIT+3;
@@ -79,7 +79,7 @@ function boltPath(x){
   g.lineTo(x,H-72);g.stroke()
 }
 function furyEffects(){
-  if(S.kind!=='free'||S.furyWave!==S.wave)return;
+  if((S.kind!=='free'&&!S.rush)||S.furyWave!==S.wave)return;
   g.save();
   for(const b of S.tg)if(b.flashTime>0&&!b.lit){
     g.strokeStyle='#fff2ae';g.lineWidth=reduced()?3:6;boltPath(b.flashX)

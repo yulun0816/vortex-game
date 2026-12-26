@@ -15,7 +15,7 @@ function cuGain(n){n=Math.round(n);if(n<=0)return'';CUL.f+=n;store.set('vortex_c
 const cuW=w=>w%5?1+Math.floor(w/5):5+w; // 過第 w 關給多少福氣
 function cuRun(){let n=0;for(let w=(S.cp||0)+1;w<S.wave;w++)n+=cuW(w);return n||(S.lit>=10?1:0)} // 越後面的關卡、打倒越多王，福氣越多
 /* 遊戲中左上角的福氣：目前總共有多少、這局賺了多少（結束時才入帳） */
-function fuUI(){const e=$('fuq'),on=S&&!S.fast&&!S.tut&&!S.vs&&RV.cu;e.style.display=on?'flex':'none';if(!on)return;const r=S.story?0:cuRun();e.innerHTML=`<i>福</i><b>${CUL.f}</b>${r?`<em>+${r}</em>`:''}`}
+function fuUI(){const e=$('fuq'),on=S&&!S.rush&&!S.fast&&!S.tut&&!S.vs&&RV.cu;e.style.display=on?'flex':'none';if(!on)return;const r=S.story?0:cuRun();e.innerHTML=`<i>福</i><b>${CUL.f}</b>${r?`<em>+${r}</em>`:''}`}
 let cuBack='start';
 /* 分批開放：新玩家玩完 RVC 局才開修行，打倒第一隻王（或玩完 RVK 局）才開技能頁；以前玩過的人直接全開。福氣從第一局就開始存 */
 const RVC=3,RVK=10;let RV=store.get('vortex_rv',null),rvNew='';

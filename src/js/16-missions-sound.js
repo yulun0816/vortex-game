@@ -14,7 +14,7 @@ const MT=[
 function dmLoad(){const d=store.get('vortex_dm',{});return d&&d.d===today()&&Array.isArray(d.done)?d:{d:today(),done:[]}}
 let DM=dmLoad(),mdone=store.get('vortex_mdone',0);
 function missions(){const r=mk(today()*7+3),pool=MT.slice(),out=[];for(let i=0;i<3;i++){const t=pool.splice(Math.floor(r()*pool.length),1)[0];out.push({...t,k:t.ks[i]})}return out}
-function dm(k,v,isMax){if(!S||S.tut||S.fast)return;dmAdd(k,v,isMax)}
+function dm(k,v,isMax){if(!S||S.rush||S.tut||S.fast)return;dmAdd(k,v,isMax)}
 function dmAdd(k,v,isMax){if(DM.d!==today())DM=dmLoad();DM[k]=isMax?Math.max(DM[k]||0,v):(DM[k]||0)+v;
   for(const m of missions())if(!DM.done.includes(m.id)&&(DM[m.id]||0)>=m.k){DM.done.push(m.id);mdone++;store.set('vortex_mdone',mdone);store.set('vortex_dm',DM);
     toast('今日任務完成：'+m.n(m.k));texts.push({x:W/2,y:200,s:'任務完成！',l:1.6,c:'#9ff0c0',big:1});tone(784,.25,'triangle',.12);setTimeout(()=>tone(1046,.3,'triangle',.12),120);
@@ -24,7 +24,7 @@ function missUI(){if(DM.d!==today())DM=dmLoad();const ms=missions();
   const nx=[[7,'星星款'],[20,'愛心款'],[50,'月亮款']].find(([n])=>mdone<n);$('mnote').textContent=`累積完成 ${mdone} 個任務`+(nx?`，再 ${nx[0]-mdone} 個解鎖「${nx[1]}」`:'，任務造型全部解鎖！')}
 let got=store.get('vortex_ach',{}),skin=store.get('vortex_skin','def');if(!SKIN[skin])skin='def';if(!ACT[act]||!open(act))act='eye';
 function vsWin(){if(!S||S.vsW)return;S.vsW=1;const n=store.get('vortex_vsw',0)+1;store.set('vortex_vsw',n);if(n>=3)ach('vswin')}
-function ach(id){if(S?.fast||got[id]||S?.tut&&id!=='tut')return;const a=ACH.find(x=>x.id===id);if(!a)return;got[id]=1;store.set('vortex_ach',got);
+function ach(id){if(S?.rush||S?.fast||got[id]||S?.tut&&id!=='tut')return;const a=ACH.find(x=>x.id===id);if(!a)return;got[id]=1;store.set('vortex_ach',got);
   toast(`成就解鎖：${a.n}　獲得「${SKIN[a.sk].n}」天燈`);tone(988,.3,'triangle',.12);setTimeout(()=>tone(1318,.4,'triangle',.12),130)}
 
 /* ---------- sound & haptics ---------- */

@@ -94,7 +94,7 @@ function after(P){const[n,h]=aftN(P),c=S.tg.filter(t=>!t.lit&&!t.lk&&!t.rope&&!t
   for(const t of S.tg)if(t.k==='boss'&&!t.lit&&!t.sh){const d=Math.ceil(P/2);t.hp=Math.max(1,t.hp-d);t.glow=1;texts.push({x:t.x,y:t.y,s:'餘波 -'+d,l:.8,c:'#bfe8ff'})}}
 const lvText=(k,l)=>l===2||l===4?'能量需求 -10%':l===3?ACT[k].l3:l===5?'覺醒：'+ACT[k].l5:ACT[k].up(l-5)+(AFT[k]?`，餘波打 ${aftN(l-5)[0]} 盞各 ${aftN(l-5)[1]} 層`:'')+'，能量累積 +'+(l-5)*3+'%';
 const lvName=k=>{const l=skLv(k);return'Lv'+l};
-function skXP(n){if(!S||S.tut||S.fast||S.fair)return;const b=skLv(act);SKX[act]=(SKX[act]||0)+n;const a=skLv(act);if(a>b){store.set('vortex_skx',SKX);
+function skXP(n){if(!S||S.tut||S.fast||S.fair||S.rush)return;const b=skLv(act);SKX[act]=(SKX[act]||0)+n;const a=skLv(act);if(a>b){store.set('vortex_skx',SKX);
   texts.push({x:W/2,y:240,s:`${ACT[act].n} 升到 ${lvName(act)}！`,l:1.9,c:'#ffe08a',big:1});toast(`${ACT[act].n} 升級：${lvText(act,a)}`);tone(988,.3,'triangle',.12);setTimeout(()=>tone(1318,.35,'triangle',.12),130)}}
 function skTag(c){const r=c.slice(1),k=Object.keys(ACT).find(k=>r.startsWith(k));if(!k)return'';const l=r.length>k.length?r.charCodeAt(k.length)-96:0;return'【'+ACT[k].n+(l?' Lv'+l:'')+'】'}
 let total=store.get('vortex_total',0),boomT=store.get('vortex_boomt',0),iceT=store.get('vortex_icet',0);

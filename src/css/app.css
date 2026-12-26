@@ -653,3 +653,15 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #redraw button:disabled{opacity:.5}
 #picks.keeping button.kept{outline:3px solid #218370;background:#e5fbec}
 #picks.keeping .kept b:before{content:'✓ 保留　';color:#10604e;font-size:13px}
+
+#rushv .card{margin:auto;padding:16px 13px}
+#rushv h3{margin:16px 0 0;font-size:17px}
+#rushv p{font-size:13px;line-height:1.5;margin:7px 0 10px}
+.rushBanner{display:flex;align-items:center;justify-content:center;gap:10px;text-align:left;padding:10px 4px;background:radial-gradient(circle at 16% 55%,#985268,transparent 42%),linear-gradient(115deg,#572958,#27173f);color:#ffdc87;border-radius:18px;box-shadow:inset 0 0 0 2px #e8af66}
+.rushBanner img{width:26%;max-width:82px}
+.rushBanner small{display:block;color:#fff1dd;margin-top:5px;font-size:13px}
+#rushGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 4px}
+#rushGrid button{position:relative;min-width:0;border:1px solid #d7a665;border-radius:13px;padding:4px 0 6px;font-size:12px;background:linear-gradient(#fff6dd,#ffdfa6);color:#582a34;box-shadow:0 2px #c59161}
+#rushGrid img{display:block;width:100%;max-width:58px;margin:auto}
+#rushGrid .cleared:after{content:'✓';position:absolute;top:-3px;right:-2px;border-radius:50%;width:18px;line-height:18px;background:#167054;color:white}
+@media(max-height:660px){#rushv{padding:6px}#rushv .card{padding:10px}#rushv h2,#rushv h3,#rushv p{margin:4px 0}#rushGrid img{max-width:40px}.rushBanner img{max-width:60px}}

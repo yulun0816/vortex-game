@@ -71,6 +71,7 @@ const staSave=()=>store.set(TKEY,STA);
 addEventListener('error',e=>{const n=e.error&&e.error.name;if(!errNote&&/^[A-Za-z]{3,20}$/.test(n||''))errNote=n+'.'+(S?S.kind:mode)+'.'+num(e.lineno,99999)});
 const statNew=()=>({pt:0,down:-1,hit:-1,ra:0,rf:0,off:[],pick:[],by:'',re:lastOver&&performance.now()-lastOver<30000?1:0});
 function statSend(why){
+  if(S?.rush)return;
   const m=S&&S.m;if(!m||m.done)return;m.done=1;if(why!=='quit'&&why!=='restart')lastOver=performance.now();
   if(!API_URL||!SET.stat||staOff)return;
   const due=STA.due,ack=STA.ack;staSave();
