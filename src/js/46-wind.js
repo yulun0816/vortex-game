@@ -28,10 +28,12 @@ function bossPhase(dt){
     if(b.k!=='boss'||b.lit||b.hp>b.mhp*.5||b.seg)continue;
     if(!b.rage){b.rage=true;b.pulse=2.4;windNote(S.wind,'王發怒了 · 金圈時完美命中破防')}
     if(b.stun>0){b.stun-=dt;b.sh=false;continue}
+    furyStart(b);
     b.pulse-=dt;
     if(b.pulse<=0){
       b.pulse=5;
-      if(['king','thunder','dragon'].includes(b.bt)&&S.cl.length<4)S.cl.push({x:b.x,y:260,s:b.x>200?-100:100});
+      if(b.furyX!=null)furyHit(b);
+      else if(['king','thunder','dragon'].includes(b.bt)&&S.cl.length<4)S.cl.push({x:b.x,y:260,s:b.x>200?-100:100});
       else if(b.bt==='mother')b.hp=Math.min(b.mhp*.5,b.hp+Math.min(3,S.tg.filter(o=>o.minion&&!o.lit).length));
       else if(b.bt==='ice')S.L.slice(0,3).forEach(l=>l.vy=180);
       else if(b.bt==='rabbit')b.tk=null;
@@ -44,6 +46,7 @@ function bossPhase(dt){
 function phaseDraw(){
   if(S.fast&&S.fast.world){worldDraw();if(S.fast.world.co)coDraw()}
   for(const b of S.tg)if(b.rage&&!b.lit&&(b.pulse<=1.8||b.stun>0)){
+    if(b.furyX!=null&&mode==='play')furyDraw(b);
     g.save();g.strokeStyle=b.stun>0?'#87ffdd':'#ffdf68';g.lineWidth=4;g.beginPath();g.arc(b.x,b.y,b.r+7,0,Math.PI*2*(b.stun>0?b.stun/3:b.pulse/1.8));g.stroke();
     g.font='bold 14px sans-serif';g.fillStyle=g.strokeStyle;g.textAlign='center';g.fillText(b.stun>0?(S.fast&&S.fast.world?(S.fast.world.co?'破防':'破防 +5'):'破防 ×2'):'完美反擊',b.x,b.y+b.r+26);g.restore()
   }

@@ -3147,6 +3147,45 @@ function reverseArc(x,y){
     windNote(S.wind,'冰火融合 · 往上放手！');tone(880,.2,'triangle',.1);buzz(24)
   }
 }
+// 自由玩每個王關只鎖定一次，雙子共用次數，舞龍只由頭部發動。
+// 使用既有金圈計時及反擊判定。倒數期間攻擊位置固定，放手即安全。
+const FURY_WAIT=1.8,FURY_HALF=68;
+function furyStart(b){
+  if(S.kind!=='free'||S.furyWave===S.wave||b.rope||b.bub||b.hp<=0||b.hp>b.mhp*.3)return;
+  S.furyWave=S.wave;
+  b.furyX=Math.min(W-FURY_HALF,Math.max(FURY_HALF,down&&!cutS&&V.s>.12?V.x:W/2));
+  b.pulse=FURY_WAIT;
+  windNote(S.wind,'金圈完美命中可打斷');
+  tone(330,.18,'triangle',.08)
+}
+function furyHit(b){
+  const x=b.furyX;delete b.furyX;
+  const hit=down&&!cutS&&V.s>.12&&!(S.vac>0)&&V.y>=cutY()&&V.y<=H-72&&Math.abs(V.x-x)<=FURY_HALF;
+  if(hit){
+    V.s=V.heat=0;V.cool=Math.max(.6,V.cool||0);pts=[];S.fused=false;S.turn=null;humSet(0);
+    if(!reduced())buzz(50)
+  }
+  windNote(S.wind,hit?'風被震散了 · 再畫圈！':'閃過衝擊波！');
+  tone(hit?180:720,.18,'triangle',.08)
+}
+function furyDraw(b){
+  const x=b.furyX,left=x-FURY_HALF,right=x+FURY_HALF,top=cutY(),bottom=H-72;
+  const ratio=Math.min(1,Math.max(0,b.pulse/FURY_WAIT));
+  g.save();
+  g.fillStyle='rgba(224,55,46,.23)';g.fillRect(left,top,2*FURY_HALF,bottom-top);
+  g.strokeStyle='#ffab81';g.lineWidth=2;g.setLineDash([8,6]);g.strokeRect(left+1,top,2*FURY_HALF-2,bottom-top);
+  g.setLineDash([]);
+  g.strokeStyle='#ffd59b';g.lineWidth=3;
+  for(let y=top+27;y<bottom-5;y+=38){
+    g.beginPath();g.moveTo(x-10,y-6);g.lineTo(x,y);g.lineTo(x+10,y-6);g.stroke()
+  }
+  const y=top-42;
+  g.fillStyle='#541530';g.beginPath();(g.roundRect||g.rect).call(g,64,y,W-128,38,13);g.fill();
+  g.fillStyle='#ffe7ae';g.font='bold 15px sans-serif';g.textAlign='center';
+  g.fillText('狂暴 '+(Math.ceil(b.pulse*10)/10).toFixed(1)+' 秒 · 放手或移出紅區',W/2,y+22);
+  g.fillStyle='#ff9369';g.fillRect(78,y+29,(W-156)*ratio,4);
+  g.restore()
+}
 const PATHS={
  blast:['爆破','失控時炸開附近三盞','爆'],sniper:['狙擊','彈道收窄、打王加傷','準'],
  shower:['萬燈','每甩多兩盞散射天燈','雨'],spark:['雷電','完美命中再電兩盞','電'],
@@ -3177,10 +3216,12 @@ function bossPhase(dt){
     if(b.k!=='boss'||b.lit||b.hp>b.mhp*.5||b.seg)continue;
     if(!b.rage){b.rage=true;b.pulse=2.4;windNote(S.wind,'王發怒了 · 金圈時完美命中破防')}
     if(b.stun>0){b.stun-=dt;b.sh=false;continue}
+    furyStart(b);
     b.pulse-=dt;
     if(b.pulse<=0){
       b.pulse=5;
-      if(['king','thunder','dragon'].includes(b.bt)&&S.cl.length<4)S.cl.push({x:b.x,y:260,s:b.x>200?-100:100});
+      if(b.furyX!=null)furyHit(b);
+      else if(['king','thunder','dragon'].includes(b.bt)&&S.cl.length<4)S.cl.push({x:b.x,y:260,s:b.x>200?-100:100});
       else if(b.bt==='mother')b.hp=Math.min(b.mhp*.5,b.hp+Math.min(3,S.tg.filter(o=>o.minion&&!o.lit).length));
       else if(b.bt==='ice')S.L.slice(0,3).forEach(l=>l.vy=180);
       else if(b.bt==='rabbit')b.tk=null;
@@ -3193,6 +3234,7 @@ function bossPhase(dt){
 function phaseDraw(){
   if(S.fast&&S.fast.world){worldDraw();if(S.fast.world.co)coDraw()}
   for(const b of S.tg)if(b.rage&&!b.lit&&(b.pulse<=1.8||b.stun>0)){
+    if(b.furyX!=null&&mode==='play')furyDraw(b);
     g.save();g.strokeStyle=b.stun>0?'#87ffdd':'#ffdf68';g.lineWidth=4;g.beginPath();g.arc(b.x,b.y,b.r+7,0,Math.PI*2*(b.stun>0?b.stun/3:b.pulse/1.8));g.stroke();
     g.font='bold 14px sans-serif';g.fillStyle=g.strokeStyle;g.textAlign='center';g.fillText(b.stun>0?(S.fast&&S.fast.world?(S.fast.world.co?'破防':'破防 +5'):'破防 ×2'):'完美反擊',b.x,b.y+b.r+26);g.restore()
   }
@@ -3561,7 +3603,7 @@ function hit(t,f){
   if(t.k==='bad'){burst(t.x,t.y,'#7a2a9a',22);tone(120,.35,'sawtooth',.1);buzz(60);t.k='badgone';t.lit=1;t.hp=0;parts.push({ring:1,x:t.x,y:t.y,vx:0,vy:0,l:.4,c:'#c080ff',r0:10});if(!f.grp.bad){f.grp.bad=1;const pn=PEN()/2;S.time=Math.max(0,S.time-pn);texts.push({x:t.x,y:t.y-20,s:'黑燈籠！ -'+pn+' 秒',l:1,c:'#e0a0ff',big:1})}else texts.push({x:t.x,y:t.y-20,s:'破！',l:.6,c:'#e0a0ff'});return'block'}
   if(t.k==='ice'&&!f.rb&&!f.grp.fusion&&!f.cold&&!f.ice&&!U('dual')&&!(S.frost>0&&act==='frost'&&L()>=5)){burst(f.x,f.y,'#cfe9ff',8);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-18,s:'要冷風',l:.6,c:'#cfe9ff'});return'block'}
   if(t.k==='boss'&&t.bt==='ice'&&!f.grp.fusion&&!f.cold&&!U('dual')){burst(f.x,f.y,'#cfe9ff',10);tone(1200,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:'冰燈后只怕冷風',l:.7,c:'#cfe9ff'});return'block'}
-  if(t.k==='boss'&&t.rage&&t.pulse<=1.8&&f.grp.precise){t.stun=3;t.sh=false;t.pulse=5;windNote(S.wind,S.fast&&S.fast.world?'反擊成功 · 三秒破防':'反擊成功 · 三秒雙倍傷害！');tone(990,.3,'triangle',.1);if(S.fast&&S.fast.world)worldCounter()}
+  if(t.k==='boss'&&t.rage&&t.pulse<=1.8&&f.grp.precise){delete t.furyX;t.stun=3;t.sh=false;t.pulse=5;windNote(S.wind,S.fast&&S.fast.world?'反擊成功 · 三秒破防':'反擊成功 · 三秒雙倍傷害！');tone(990,.3,'triangle',.1);if(S.fast&&S.fast.world)worldCounter()}
   if(t.k==='boss'&&t.sh){burst(f.x,f.y,'#d9c2ff',10);tone(900,.08,'square',.04);texts.push({x:t.x,y:t.y-30,s:t.bt==='horse'?'等縫隙露出來':t.bt==='mother'?'先清掉小天燈':'護盾中',l:.6,c:'#d9c2ff'});return'block'}
   f.grp.hits++;if(S.m.hit<0)S.m.hit=S.m.pt;if(S.wind&&f.grp.hits===1)windHit(t,f.grp);if(f.grp.hits===1)budFirst(t,f);if(f.grp.hits===1&&f.pf&&!S.fast&&!S.tut&&!S.story&&PFB()){S.time+=PFB();texts.push({x:t.x,y:t.y+34,s:`完美命中 +${PFB()} 秒`,l:1,c:'#7dffb0'})} // 有打中才加秒，否則一直空甩完美就能拖時間
   if(S.tut&&S.tut.i===4&&f.grp.hot)S.tut.hot=1;
@@ -4181,6 +4223,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'8.5.0',d:'12/26',t:'狂暴衝擊波',i:['自由玩的燈籠王剩三成血時，每個王關會有一次狂暴衝擊波，紅區鎖定後不會追著你移動','倒數 1.8 秒，放手或把龍捲風中心移出紅區就能閃避。金圈時完美命中可打斷並獲得三秒雙倍傷害','被擊中會震散龍捲風，0.6 秒後可重新起風，不直接扣秒']},
  {v:'8.4.0',d:'12/26',t:'留一換二',i:['自由玩每局一次，過關挑能力時可保留一張候選卡，重抽另外兩張。確認前可取消，最後仍只拿一張','新牌優先找能和已持有能力湊出已知組合的牌。沒有組合格時，仍要等空格才會啟動','存檔點開場選卡、流派、每日挑戰和對戰不換牌']},
  {v:'8.3.0',d:'12/26',t:'夥伴的悄悄話',i:['在村莊的「夥伴好感度」打開十篇小故事，每篇四節','收服就能讀第一節，好感 3、8、16 點再解鎖後續。以前累積的好感也算','標有「新」的故事會從第一節未讀處開啟，讀過的章節也能重看']},
  {v:'8.2.0',d:'12/26',t:'和夥伴交朋友',i:['在村莊摸摸夥伴，或到復興進度打開「夥伴好感度」看所有夥伴','每隻每天摸摸與同行完賽各加 1 點。成為好友解鎖對話，知心夥伴在村莊會帶著金心','好感度不影響夥伴能力、對戰或福氣，也不會因為沒上線而下降']},
