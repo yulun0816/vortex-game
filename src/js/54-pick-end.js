@@ -74,7 +74,7 @@ function end(){
   $('s1').textContent=S.lit;$('why').textContent=whyEnd();$('over').scrollTop=0;windResult();
   {const gl=[];if(!S.vs&&!S.tut&&!nb&&old>0)gl.push(`再 <b>${old-S.score+1}</b> 分就破${S.daily?'今日':''}紀錄`);
    const nx=Object.keys(TIER).find(k=>LOCK[k]&&!LOCK[k].ok());if(nx&&RV.sk)gl.push(`下一個技能「${ACT[nx].n}」：${LOCK[nx].t}${LOCK[nx].prog?`（<b>${LOCK[nx].prog()}</b>）`:''}`);
-   const lv=skLv(act),need=lv<SKM?LVX[lv]-(SKX[act]||0):0;if(need>0&&RV.sk)gl.push(`${ACT[act].n} 再 <b>${need}</b> 經驗升到 Lv${lv+1}`);
+   const lv=skLv(act),need=lv<SKM?LVX[lv]-(SKX[act]||0):0;if(!S.fair&&need>0&&RV.sk)gl.push(`${ACT[act].n} 再 <b>${need}</b> 經驗升到 Lv${lv+1}`);
    const nb2=BORD.find(id=>!(BST[id]&&BST[id].k));if(nb2&&!S.tut)gl.push(`還沒打倒過「${BOSS.find(b=>b.id===nb2).n}」`);
    $('goals').innerHTML=gl.slice(0,2).map(x=>`<div>${x}</div>`).join('')}$('s2').textContent=S.maxFling+' 盞';$('s3').textContent=S.wave;
   $('ovF').innerHTML=S.tut?'':budHtml()+budGoldHtml()+cuGain(cuRun()+budGold()+(cuRun()>0?vFu(2):0));

@@ -1,6 +1,6 @@
 function raceCast(){
   if(S.en<1){windNote(S.wind,'風能量還沒滿');return}
-  S.en=0;S.homing=2.6;if(S.kind==='fast')S.fast.castN=(S.fast.castN||0)+1;windNote(S.wind,'追蹤風暴 · 甩出自動追蹤');tone(990,.2,'triangle',.1)
+  S.en=0;S.homing=2.6;if(S.fair)dm('cast',1);if(S.kind==='fast')S.fast.castN=(S.fast.castN||0)+1;windNote(S.wind,'追蹤風暴 · 甩出自動追蹤');tone(990,.2,'triangle',.1)
 }
 const raceRows=()=>store.get('vortex_sprint',[]);
 // 只在 60 秒完賽時結算，由 end() 防止重複。迷你王只算任務，不加收服次數。

@@ -1,0 +1,170 @@
+// 風燈島。每日委託依遊戲日輪替，舊存檔的星數、夥伴和成就直接計入。
+const ISKEY='vortex_island',isLevels=[
+  [0,'山間小村','暴風帶走了風燈島的光。小風和天燈仔沿著山路，尋找散落的燈火。'],
+  [15,'燈火初現','第一排路燈亮了！山路那頭傳來了夥伴的腳步聲。'],
+  [45,'熱鬧村莊','小販回來了，天燈仔在攤前掛起第一串祈願燈。'],
+  [100,'天燈小鎮','山坡又有了人家。小風捲起一陣暖風，送天燈飛越屋頂。'],
+  [200,'風燈盛典','萬家燈火連成星河。夥伴們在煙火下約定，每年都要回家相聚。']
+],isQuests=[['山路迷霧','點亮 12 盞燈籠',12],['夜市缺人手','完成 2 局',2],['天燈大放送','一甩帶出 4 盞天燈',4],['風暴來襲','一局連擊達 5',5]];
+let isGuest=null,isTab='',isSpot=0,isPet=0;
+function isData(){
+  const raw=store.get(ISKEY,null),d=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+  for(const k of ['jobs','lights','count'])if(!Number.isSafeInteger(d[k])||d[k]<0)d[k]=0;
+  if(!Number.isInteger(d.q)||!isQuests[d.q]){d.day=0;d.q=null}
+  if(!Number.isInteger(d.theme)||!isThemes[d.theme])d.theme=0;
+  if(!Array.isArray(d.spots)||d.spots.length!==6||!d.spots.every(x=>Number.isInteger(x)&&isThings[x]))d.spots=[0,0,0,0,0,0];
+  if(typeof d.key!=='string'||!/^[a-f0-9]{24}$/.test(d.key)){d.key=Array.from(crypto.getRandomValues(new Uint32Array(3)),n=>n.toString(16).padStart(8,'0')).join('');store.set(ISKEY,d)}
+  return d
+}
+function isDay(d){
+  if(d.day===today())return;
+  const last=d.q;
+  d.day=today();d.count=0;d.paid=false;
+  d.q=last==null?Math.floor(Math.random()*4):(last+1+Math.floor(Math.random()*3))%4;
+  store.set(ISKEY,d)
+}
+function isRun(){
+  if(!RV.cu||S.tut)return;
+  const d=isData();isDay(d);
+  const target=isQuests[d.q][2],prev=d.count;
+  d.count=Math.min(target,[prev+Math.max(0,S.lit-(S.kind==='fast'&&S.fast?.beat?1:0)),prev+1,Math.max(prev,S.maxFling),Math.max(prev,S.bestStreak)][d.q]||0);
+  if(d.count!==prev){store.set(ISKEY,d);if(d.count===target)toast('村莊委託完成，回村領獎吧！')}
+}
+function isStats(d){
+  const stars=STORY.reduce((n,c,j)=>n+c.st.reduce((s,_,i)=>s+Math.max(nStar(j,i),stStar(j,i)),0),0);
+  const parts=[['完賽',RV.n||0],['對戰勝利',store.get('vortex_vsw',0)*2],['故事',stars*2],['成就',Object.keys(got).length*2],['夥伴',vBuds().length*5],['委託',(d.jobs||0)*3],['好友',d.lights||0]];
+  const score=parts.reduce((s,a)=>s+a[1],0),lv=isLevels.filter(a=>score>=a[0]).length;
+  return {parts,score,lv,next:isLevels[lv]}
+}
+const isThemes=['暖瓦','青瓷','紫藤','琥珀','流金'],isThings=['空位','紅燈','金燈','天燈','星芒','煙花'];
+function isModel(d){
+  const {lv}=isStats(d);
+  return {lv,name:NAME||'小風',pets:vBuds(),theme:d.theme||0,spots:d.spots||[0,0,0,0,0,0],stage:vDecor(),key:d.key}
+}
+function isReset(){isGuest=null;isTab='';$('isSheet').style.display='none';$('vilv').classList.remove('visiting')}
+function isScene(m){
+  const sky=$('isDecor'),h=new Date().getHours(),v=$('vilv');
+  v.dataset.hour=h>=6&&h<16?'day':h>=16&&h<19?'dusk':'night';
+  v.dataset.lv=m.lv;v.style.setProperty('--roof',[0,156,277,24,44][m.theme]+'deg');
+  const lantern=(c)=>`<svg viewBox="0 0 40 44">${vLan(20,18,c)}</svg>`;
+  const icons=['',lantern(),lantern('#ffc136'),'<img src="art/sky_r.webp" alt="">','✦','<i class="isFire"></i>'];
+  let html=m.spots.map((x,i)=>`<span style="left:${6+i*17}%;top:${i%2?32:15}%">${icons[x]}</span>`).join('');
+  if(m.lv>=2)html+=`<div class="isRoad">${lantern()}${lantern()}</div>`;
+  if(m.lv>=3)html+='<div class="isStall"><b>茶</b></div>';
+  if(m.lv>=4)html+='<img class="isHut" alt="" src="art/vil_home.webp">'+Array.from({length:m.lv===5?13:4},(_,i)=>`<img alt="" class="isFloat" src="art/sky_r.webp" style="left:${i*37%96}%;animation-delay:-${i*1.7}s;top:${(i*19)%60}%">`).join('');
+  if(m.lv===5)html+='<i class="isFire"></i><i class="isFire"></i>';
+  sky.innerHTML=html;
+  $('isPets').innerHTML=m.pets.slice(0,3).map((id,i)=>`<button data-pet="${id}" aria-label="摸摸${BUD[id].n}" style="left:${12+i*27}%;animation-delay:-${i*3}s"><img alt="" src="art/${BUD[id].pic}.webp"><b></b></button>`).join('')
+}
+function isPaint(){
+  const d=isData();isDay(d);
+  if(!d.visited&&!isGuest){d.visited=1;store.set(ISKEY,d)}
+  const m=isGuest||isModel(d),v=$('vilv');
+  v.classList.toggle('visiting',!!isGuest);
+  $('isOpen').innerHTML=`Lv.${m.lv} · ${isLevels[m.lv-1][1]}<small>${isGuest?(RV.cu?'回自己村莊':'回主選單'):'復興進度 · 布置 ›'}</small>`;
+  $('isQuest').textContent=isGuest?'送禮':d.paid?'已領取':d.count>=isQuests[d.q][2]?'領獎！':'委託';
+  isScene(m);
+  v.querySelectorAll('.vB').forEach(b=>b.disabled=!!isGuest);
+  if(isGuest){
+    $('vGift').style.display='none';$('vSay').textContent=m.name+' 的村莊 · 明信片';
+    v.querySelectorAll('.vB .in,.vB .env').forEach(e=>e.remove());
+    v.querySelectorAll('.vB span').forEach((e,i)=>e.textContent=['小風之家','夥伴小屋','燈會廣場'][i]);
+    $('vSt').innerHTML=vFaces(m.stage).map(f=>`<span><img src="${f.p}" alt="">${esc(f.n)}</span>`).join('')
+  }
+}
+$('isPets').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.dataset.pet,i=isPet++%3;
+  b.querySelector('b').textContent=['♥','♪','！'][i];
+  $('vSay').textContent=BUD[id].n+['蹭了蹭你的手！','哼起了燈會小曲。','發現了一道流星！'][i];
+  if(!reduced())b.firstChild.animate([{transform:'rotate(-12deg)'},{transform:'translateY(-9px) scale(1.15)'},{transform:'rotate(9deg)'}],450);
+  tone(660+i*110,.14,'triangle',.09);setTimeout(()=>b.lastChild.textContent='',1500)
+};
+function isBtn(k,t,on=false){return `<button class="${on?'pri':'sec'}" data-is="${k}">${t}</button>`}
+function isMenu(tab){
+  isTab=tab;vSlot=-1;$('vPick').style.display='none';
+  const el=$('isSheet'),d=isData();isDay(d);
+  const {lv,score,next,parts}=isStats(d),m=isModel(d);
+  let html='';
+  if(tab==='home'){
+    html=`<h3>風燈島復興計畫</h3><b>Lv.${lv}　${isLevels[lv-1][1]}</b><p>${isLevels[lv-1][2]}</p>
+      <progress value="${score}" max="${next?.[0]||score}"></progress>
+      <strong>繁榮度 ${score} · ${next?'再 '+(next[0]-score)+' 點到「'+next[1]+'」':'全島復興！'}</strong>
+      <p>${parts.map(([k,n])=>k+' +'+n).join('　')}</p><p>完賽 +1、對戰勝利 +2、每顆故事星與成就 +2、收服夥伴 +5</p>`+
+      isBtn('quest','今日委託')+isBtn('design','布置村莊')+isBtn('share','拜訪與送禮',true)
+  }else if(tab==='quest'){
+    const [name,goal,n]=isQuests[d.q];
+    html=`<h3>今日委託 · ${name}</h3><p>${goal}　${d.count} / ${n}</p><progress value="${d.count}" max="${n}"></progress>
+      <p>自由玩、每日挑戰、故事、好友對戰或極速完賽都能累計。每天更新一次。</p>
+      <b>福氣 +2　繁榮度 +3</b><br>${d.paid?'今天已領取':d.count>=n?isBtn('claim','領取獎勵',true):'回去玩一局吧！'}`
+  }else if(tab==='design'){
+    html='<h3>布置村莊</h3><b>屋瓦配色</b><br>'+isThemes.slice(0,lv).map((t,i)=>isBtn('theme'+i,t,i===m.theme)).join('')+
+      '<p>先選天空位置（左 → 右），再挑擺飾。升級解鎖更多款式，不影響舞台加成。</p>'+
+      m.spots.map((x,i)=>isBtn('spot'+i,(i+1)+' '+isThings[x],i===isSpot)).join('')+'<hr>'+
+      isThings.slice(0,lv+1).map((t,i)=>isBtn('item'+i,i?t:'移除',i===m.spots[isSpot])).join('')
+  }else html=isSocial(d);
+  el.innerHTML=html+'<div class="row">'+(tab!=='home'&&!isGuest?isBtn('home','復興進度'):'')+isBtn('close','關閉')+'</div>';
+  el.style.display='';el.scrollTop=0
+}
+$('isOpen').onclick=()=>isGuest?isLeave():isMenu('home');
+$('isQuest').onclick=()=>isMenu(isGuest?'share':'quest');
+$('isSheet').onclick=e=>{
+  e.stopPropagation();const k=e.target.closest('button')?.dataset.is;if(!k)return;
+  if(k==='close'){isTab='';$('isSheet').style.display='none';return}
+  if(k==='copy'||k==='paste'||k==='receive')return isCardAction(k);
+  if(isGuest)return;
+  if(['home','design','share','quest'].includes(k))return isMenu(k);
+  const d=isData();isDay(d);const {lv}=isStats(d),i=Number(k.slice(-1));
+  if(k==='claim'){
+    if(!d.paid&&d.count>=isQuests[d.q][2]){d.paid=true;d.jobs=(d.jobs||0)+1;store.set(ISKEY,d);cuGain(2);tone(880,.2,'triangle',.1)}
+  }else if(k.startsWith('spot'))isSpot=i;
+  else if(k.startsWith('theme')&&i<lv)d.theme=i;
+  else if(k.startsWith('item')&&i<=lv){d.spots=isModel(d).spots;d.spots[isSpot]=i}
+  store.set(ISKEY,d);isPaint();isMenu(isTab)
+};
+
+// 明信片只帶展示資料及隨機公開代號。燈火僅增加繁榮度，不是可兌換的貨幣。
+const isPack=m=>btoa(Array.from(new TextEncoder().encode(JSON.stringify(m)),x=>String.fromCharCode(x)).join('')).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+function isLink(){
+  const m=isModel(isData());m.pets=m.pets.slice(0,3);m.name=String(m.name).slice(0,16);
+  m.to=isGuest?.key||'';m.day=today();
+  return location.origin+location.pathname+'#island-'+isPack(m)
+}
+function isRead(s){
+  const raw=String(s).split('#island-')[1];
+  if(!raw||raw.length>1800||!/^[\w-]+$/.test(raw))return null;
+  let m;try{m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))))}catch(e){return null}
+  const key=k=>typeof k==='string'&&/^[0-9a-f]{24}$/.test(k),int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+  if(!m||!key(m.key)||!(m.to===''||key(m.to))||typeof m.name!=='string'||m.name.length>16||!int(m.lv,5)||!m.lv||!int(m.theme,m.lv-1)||typeof m.stage!=='string'||m.stage.length>256||!int(m.day,99999999))return null;
+  if(!Array.isArray(m.pets)||m.pets.length>3||!m.pets.every(x=>typeof x==='string'&&Object.keys(BUD).includes(x))||!Array.isArray(m.spots)||m.spots.length!==6||!m.spots.every(x=>int(x,m.lv)))return null;
+  return m
+}
+function isVisit(s){
+  const m=isRead(s);
+  if(!m||m.key===isData().key){toast(m?'這是你自己的村莊！':'明信片格式不正確');return}
+  villOpen(m);isMenu('share')
+}
+function isClearHash(){if(location.hash.startsWith('#island-'))history.replaceState(null,'',location.pathname+location.search)}
+function isLeave(){isClearHash();if(RV.cu)villOpen();else{isReset();startMenu()}}
+function isCan(d){return isGuest&&isGuest.key!==d.key&&(!isGuest.to||isGuest.to===d.key)&&isGuest.day===today()&&d.received!==today()}
+function isSocial(d){
+  const m=isGuest;
+  return (m?`<h3>來自 ${esc(m.name)} 的燈火</h3>${isCan(d)?isBtn('receive','收下燈火 · 繁榮度 +1',true):m.to&&m.to!==d.key?'這份回禮指定給另一位島主':m.day!==today()?'燈火已過期，仍可參觀':'今天已收過燈火'}`:'<h3>好友村莊 · 燈火明信片</h3>')+
+    '<p>明信片會分享暱稱與村莊外觀。燈火限當日，每份存檔每天可收一次。'+(m?'複製回禮連結傳給對方即可。':'請把連結傳給好友。主畫面版可直接貼上好友連結。')+'</p>'+
+    '<textarea id="isLink" aria-label="分享連結" readonly>'+esc(isLink())+'</textarea>'+isBtn('copy',m?'複製回禮連結':'複製村莊與燈火連結',true)+
+    (m?'':'<br><input maxlength="2200" id="isPaste" aria-label="好友連結" placeholder="貼上好友連結">'+isBtn('paste','拜訪'))
+}
+async function isCardAction(k){
+  if(k==='paste'&&!isGuest)return isVisit($('isPaste').value.trim());
+  if(k==='copy'){
+    const el=$('isLink');el.select();
+    try{await navigator.clipboard.writeText(el.value);toast('已複製，貼給好友吧！')}catch(e){toast('請長按上方連結複製')}
+  }
+  if(k==='receive'){
+    const d=isData();if(!isCan(d))return isMenu('share');
+    d.received=today();d.lights=(d.lights||0)+1;store.set(ISKEY,d);isMenu('share');toast('收到燈火，繁榮度 +1！')
+  }
+}
+$('vilv').querySelector('[data-close]').addEventListener('click',()=>{isClearHash();isReset()});
+function isBoot(){if(mode==='start'&&!VS&&location.hash.startsWith('#island-'))isVisit(location.hash)}
+window.addEventListener('hashchange',isBoot);

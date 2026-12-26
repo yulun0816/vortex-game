@@ -20,7 +20,7 @@ function dmAdd(k,v,isMax){if(DM.d!==today())DM=dmLoad();DM[k]=isMax?Math.max(DM[
     toast('今日任務完成：'+m.n(m.k));texts.push({x:W/2,y:200,s:'任務完成！',l:1.6,c:'#9ff0c0',big:1});tone(784,.25,'triangle',.12);setTimeout(()=>tone(1046,.3,'triangle',.12),120);
     if(mdone>=7)ach('m3');if(mdone>=20)ach('m10');if(mdone>=50)ach('m25')}}
 function missUI(){if(DM.d!==today())DM=dmLoad();const ms=missions();
-  $('mlist').innerHTML=ms.map(m=>{const v=Math.min(DM[m.id]||0,m.k),ok=DM.done.includes(m.id);return`<div><span><b>${ok?'完成　':''}${m.n(m.k)}</b><small>${v} / ${m.k}</small><div class="bar"><i style="width:${v/m.k*100}%"></i></div></span>${ok?'<small style="color:#3aa8a0;font-weight:900">已完成</small>':''}</div>`}).join('');
+  $('mlist').innerHTML=ms.map(m=>{const v=Math.min(DM[m.id]||0,m.k),ok=DM.done.includes(m.id);return`<div><span><b>${ok?'完成　':''}${m.n(m.k)}</b><small>${v} / ${m.k} · ${['lit','boss','fling','streak','cast','pure'].includes(m.id)?'極速完賽也算':m.id==='dscore'?'限每日挑戰':'極速不計'}</small><div class="bar"><i style="width:${v/m.k*100}%"></i></div></span>${ok?'<small style="color:#3aa8a0;font-weight:900">已完成</small>':''}</div>`}).join('');
   const nx=[[7,'星星款'],[20,'愛心款'],[50,'月亮款']].find(([n])=>mdone<n);$('mnote').textContent=`累積完成 ${mdone} 個任務`+(nx?`，再 ${nx[0]-mdone} 個解鎖「${nx[1]}」`:'，任務造型全部解鎖！')}
 let got=store.get('vortex_ach',{}),skin=store.get('vortex_skin','def');if(!SKIN[skin])skin='def';if(!ACT[act]||!open(act))act='eye';
 function vsWin(){if(!S||S.vsW)return;S.vsW=1;const n=store.get('vortex_vsw',0)+1;store.set('vortex_vsw',n);if(n>=3)ach('vswin')}

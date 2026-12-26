@@ -521,3 +521,67 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .list .vMini{display:flex;gap:2px;align-items:center;min-height:44px;margin:-6px 0;padding:0 4px;border:none;border-radius:12px;background:none;box-shadow:none}
 .list .vMini img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 1px #30102755)}
 @media(max-width:350px){.list .vMini img{width:25px;height:25px}}
+
+/* 風燈島復興 */
+.earlyPlay,.fairChoice{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;min-height:44px;margin:6px auto;pointer-events:auto}
+.earlyPlay{background:#58285d;color:#fff;padding:6px 14px}
+.fairChoice input{width:20px;height:20px;accent-color:#bc4237}
+#vilv .vTop button{font-size:14px;padding:4px 10px;line-height:1.3}
+#vilv #isOpen{background:linear-gradient(#ffe9a4,#ffbf65);color:#60223a;font-weight:900}
+#isOpen small{display:block;font-size:11px}
+#isSky{position:relative;width:100%;flex:1 0 116px;text-align:center;isolation:isolate}
+#vilv #vMe{position:absolute;top:2%;width:25%;height:68%;left:37.5%;pointer-events:none}
+#vilv #vSay{position:relative;z-index:2;overflow-wrap:anywhere}
+#vilv.nite[data-hour=day]{background-image:linear-gradient(#67c8ff99,#fff4bd35 55%,#2d194522),url(art/vil_night.webp)}
+#vilv.nite[data-hour=dusk]{background-image:linear-gradient(#e16f7480,#ffb55135 55%,#3d193122),url(art/vil_night.webp)}
+#vilv .housePic{filter:hue-rotate(var(--roof,0deg)) drop-shadow(0 4px 5px #1a092860)}
+#isDecor{pointer-events:none;position:absolute;inset:0;overflow:hidden;color:#ffdc7a}
+#isDecor>span{position:absolute;width:32px;margin-left:-16px;font-size:28px;filter:drop-shadow(0 0 6px #ffbd5e)}
+#isDecor span img,#isDecor span svg{width:100%}
+.isRoad{position:absolute;bottom:0;inset-inline:0;display:flex;justify-content:space-between}
+.isRoad svg{width:32px;filter:drop-shadow(0 0 7px gold)}
+.isStall{position:absolute;bottom:0;left:9%;background:#7a4144;width:52px;height:40px;border:4px solid #48243b;border-radius:7px;color:#ffdc90}
+.isStall:before{content:'';display:block;background:repeating-linear-gradient(90deg,#f1493c 0 9px,#fff1c7 9px 18px);border-radius:8px 8px 4px 4px;margin:-9px -10px 2px;height:16px;border:2px solid #552237}
+.isHut{position:absolute;width:19%;right:7%;bottom:0}
+.isFloat{position:absolute;width:18px;filter:drop-shadow(0 0 5px gold)}
+.isFire{display:inline-block;width:48px;height:48px;background:repeating-conic-gradient(#ffe398 0deg 5deg,transparent 6deg 22deg);border-radius:50%;mask-image:radial-gradient(transparent 20%,black 55%,transparent 72%)}
+#isDecor>.isFire{position:absolute;left:17%;top:3%}
+#isDecor>.isFire:last-child{left:62%;animation-delay:-1s}
+#isPets button{position:absolute;bottom:0;width:50px;height:50px;background:none;padding:0;box-shadow:none;border:none;z-index:3}
+#isPets img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #310d39aa)}
+#isPets b{position:absolute;right:0;top:-15px;color:#ff5473;font-size:24px;text-shadow:0 0 4px white}
+@keyframes wander8{0%,100%{transform:translate(-12px,0)}50%{transform:translate(22px,-8px)}}
+@keyframes rise8{from{transform:translateY(95px)}to{transform:translateY(-200px)}}
+@keyframes fire8{0%{transform:scale(.1);opacity:0}40%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:no-preference){
+ #vilv.on:not(.still) #isPets button:not(:active){animation:wander8 8s ease-in-out infinite}
+ #vilv.on:not(.still) .isFloat{animation:rise8 10s linear infinite}
+ #vilv.on:not(.still) .isFire{animation:fire8 2.6s ease-out infinite}
+}
+#vilv #isSheet{z-index:9;line-height:1.55;overflow-wrap:anywhere}
+#isSheet button{min-width:44px;min-height:44px;padding:6px 12px;margin:4px 2px;font-size:14px}
+#isSheet p{font-size:14px;margin:7px auto}
+#isSheet progress{display:block;accent-color:#b44730;width:92%;margin:6px auto}
+#isSheet input,#isSheet textarea{max-width:95%;padding:7px;border-radius:12px;font-size:16px;user-select:text}
+#isSheet textarea{width:96%;height:48px;display:block;margin:auto}
+#vilv.visiting .vB{opacity:1}
+#vilv.visiting #vSt span{font-size:11px;text-align:center;color:white;text-shadow:1px 1px 2px #301234}
+#vilv.visiting #vSt img{display:block;width:34px;margin:auto}
+@media(max-width:350px){#vilv .vTop button{font-size:13px;padding:4px 6px}}
+@media(max-height:690px){
+ #vilv #vGift{top:94px;min-height:62px;width:86px;padding:3px}
+ #vilv #vGift svg{width:18px;height:19px}
+ #isSky{flex-basis:132px}
+ #isPets button{width:44px;height:44px}
+ #vilv #vMe{height:53%}
+}
+#vilv #isSky #vGift{right:0;top:3px}
+#isSky{flex-basis:152px}
+@media(max-height:690px){#isSky{flex-basis:132px}}
+@media(max-height:690px){
+ #vsRoom p{margin:3px 0;font-size:13px}
+ #vsRoom #vsShow{font-size:32px;padding:2px}
+ #vsRoom .row,#vsRoom .codein,#vsRoom #vsList{margin:5px 0}
+ #vsRoom #vsList>div{padding-block:4px}
+ #vsRoom button{font-size:14px;padding:6px 10px;min-height:44px}
+}

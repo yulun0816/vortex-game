@@ -30,7 +30,7 @@ function makeCard(){
   x.fillStyle='#7d5a6e';x.font=`500 40px ${F}`;x.fillText('分',W2/2,540);
   const st=[[S.fast?`${S.recordLit||0} 盞`:`第 ${S.wave} 關`,S.fast?'一甩點亮':'到達'],[`${S.maxFling} 盞`,'一甩吸入'],[`${S.bestStreak} 次`,'最長連中']];
   st.forEach(([v,l],i)=>{const cx=240+i*300;x.fillStyle='#2d1a33';x.font=`900 56px ${F}`;x.fillText(v,cx,650);x.fillStyle='#7d5a6e';x.font=`500 32px ${F}`;x.fillText(l,cx,700)});
-  x.fillStyle='#3aa8a0';x.font=`900 36px ${F}`;x.fillText(S.fast?PATHS[S.fast.path][0]+'流 · '+S.title:`技能：${ACT[act].n} ${lvName(act)}`,W2/2,780);
+  x.fillStyle='#3aa8a0';x.font=`900 36px ${F}`;x.fillText(S.fair?"公平房 · 追蹤風暴":S.fast?PATHS[S.fast.path][0]+'流 · '+S.title:`技能：${ACT[act].n} ${lvName(act)}`,W2/2,780);
   const syn=SYN.filter(z=>S.syn[z.id]).map(z=>z.n);
   x.fillStyle='#fff';x.font=`900 40px ${F}`;x.fillText(S.fast?'一分鐘，換你挑戰！':syn.length?`組合：${syn.slice(0,4).join('、')}${syn.length>4?'…':''}`:`能力卡 ${S.taken.length} 張`,W2/2,900);
   g=x;try{for(let i=0;i<5;i++){x.save();x.translate(220+i*160,1040+Math.sin(i*1.7)*30);x.scale(3.6,3.6);drawLantern(0,0,Math.sin(i)*.15,i%2?'g':'r','');x.restore()}}finally{g=old}

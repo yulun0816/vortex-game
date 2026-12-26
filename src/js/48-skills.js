@@ -12,7 +12,7 @@ function overload(){
   V.s=0;V.heat=0;V.cool=Y('coolblast')?.25:.9;pts=[];shake=10;noise(.5,1500,100,.3);
 }
 function cast(x,y){
-  if(mode==='play'&&S?.fast)return raceLive()&&raceCast();
+  if(mode==='play'&&(S?.fast||S?.fair))return raceLive()&&raceCast();
   if(mode!=='play'||!S||S.tut)return;if(S.en<1){texts.push({x,y:y-20,s:'風能量還沒滿',l:.7,c:'#cfd4ff'});return}
   S.en=0;S.cast=0;if(SPEC[act]==='b'&&L()>=5)S.surge=4;buzz([30,30,70]);dm('cast',1);skXP(10);const L3=L()>=3,L5=L()>=5,P=PW();shake=6;if(P&&AFT[act])after(P);
   if(act==='eye'){S.eye=(L3?5.5:4)+P*.25;S.castT=S.eye+.5;texts.push({x:W/2,y:300,s:'颱風眼！時間變慢',l:1.3,c:'#bfe8ff',big:1});noise(.9,2000,150,.2)}

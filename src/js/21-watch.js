@@ -77,7 +77,7 @@ const vwSay=s=>{const e=$('vwBar').firstChild;if(e.textContent!==s)e.textContent
 function vwApply(A,ph,k){const a=A.st,u=Math.max(0,(ph-A.m)/1000);S.vst=a?1:0;if(!a)return;let i=0;const n=()=>a[i++],pos=x=>Math.max(0,x/10-u);
   S.en=Math.min(1,n()/100);S.streak=n();S.shield=n();for(const q of VST)S[q]=pos(n());S.mirror=n();S.laser=n();S.mT=n()/100+(S.frost>0?0:u);const bx=n(),bt=n()/100-u,fx=n();S.bo=bx>=0&&bt>0?{x:bx,t:bt}:null;S.boF=fx>=0&&u<.25?{x:fx}:null;
   const w=S.wind||(S.wind=windStart());w.lv=Math.max(0,Math.min(4,n()|0));w.power=n();w.rush=pos(n());w.combo=n();S.wact=Object.keys(ACT)[n()]||'eye';S.wlv=n();const e=EVS[n()],et=pos(n());S.ev=e&&et>0?{id:e.id,w:0,t:et}:null;S.drop=Math.max(0,n()/100-u*1.6);
-  const id=Object.keys(BUD)[n()],lv=Math.max(1,Math.min(3,n()|0)),rd=n()/100;if(id){const b=S.bud&&S.bud.id===id?S.bud:(S.bud={id,act:0});b.lv=lv;b.on=1;b.alt=1;b.ap=1;b.ac=1-rd}else S.bud=null;
+  const id=Object.keys(BUD)[n()],lv=Math.max(1,Math.min(3,n()|0)),rd=n()/100;if(id){const b=S.bud&&S.bud.id===id?S.bud:(S.bud={id,act:0});b.lv=lv;b.on=!S.fair;b.alt=1;b.ap=1;b.ac=1-rd}else S.bud=null;
   const md=n(),mx=n(),fz=pos(n());S.mods=MODS.filter((m,j)=>md>>j&1).map(m=>m.id);S.mx=Object.keys(MX).filter((m,j)=>mx>>j&1);if(S.bud)S.bud.fz=fz;
   S.cl=A.c.map(c=>({x:((c[0]+40+c[2]*u)%(W+80)+W+80)%(W+80)-40,y:c[1]*k,s:c[2],off:Math.max(0,c[3]/10-u)}));for(const t of S.tg)t.rage=0;for(const b of A.b){const t=S.tg[b[0]];if(t&&t.k==='boss'){t.rage=1;t.stun=pos(b[2]);t.pulse=t.stun>0?9:b[1]/10-u}}}
 /* 觀戰的聲音（7.4.4）：不傳聲音，看到什麼就在這邊發出一樣的聲音。同一種 gap 毫秒內只響一次，才不會吵成一團；聲音開關照設定 */

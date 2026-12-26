@@ -11,7 +11,7 @@ let CUL=store.get('vortex_cult',null);if(!CUL){ // 第一次開放：依以前�
   CUL={f:Math.min(300,(rec.wave||0)*8+bossK*2+Object.values(store.get('vortex_story4',{})).reduce((a,b)=>a+(+b||0),0)),lv:{}};CUL.gift=CUL.f;store.set('vortex_cult',CUL)}
 const cuLv=k=>CUL.lv[k]||0,CU=k=>GROW()?cuLv(k):0,cuCost=k=>Math.round(30*Math.pow(1.28,cuLv(k))),cuSum=()=>Object.keys(CUD).reduce((a,k)=>a+cuLv(k),0),
   cuRank=()=>CUR_.filter(r=>cuSum()>=r[0]).pop()[1],cuCan=()=>Object.keys(CUD).some(k=>cuLv(k)<CUM&&CUL.f>=cuCost(k)),TCAP=()=>60+CU('time');
-function cuGain(n){n=Math.round(n);if(n<=0)return'';CUL.f+=n;store.set('vortex_cult',CUL);return`<div class="cug"><span>獲得 <b>${n}</b> 福氣（共 ${CUL.f}）${!RV.cu?`<br><small>再玩 ${RVC-RV.n} 局開放「小風修行」，福氣就能用來變強</small>`:RV.nw?'<br><small>開放「小風修行」！用福氣讓自己變強</small>':''}</span><button data-cu ${RV.cu?'':'style="display:none"'}>${cuCan()?'可以升級！':'小風修行'}</button></div>`}
+function cuGain(n){n=Math.round(n);if(n<=0)return'';CUL.f+=n;store.set('vortex_cult',CUL);return`<div class="cug"><span>獲得 <b>${n}</b> 福氣（共 ${CUL.f}）${!RV.cu?`<br><small>再玩 ${RVC-RV.n} 局開放「小風修行」，也能開村莊和冒險</small>`:RV.nw?'<br><small>開放「小風修行」！村莊有紅包，冒險也開放了</small>':''}</span><button data-cu ${RV.cu?'':'style="display:none"'}>${cuCan()?'可以升級！':'小風修行'}</button></div>`}
 const cuW=w=>w%5?1+Math.floor(w/5):5+w; // 過第 w 關給多少福氣
 function cuRun(){let n=0;for(let w=(S.cp||0)+1;w<S.wave;w++)n+=cuW(w);return n||(S.lit>=10?1:0)} // 越後面的關卡、打倒越多王，福氣越多
 /* 遊戲中左上角的福氣：目前總共有多少、這局賺了多少（結束時才入帳） */
@@ -20,7 +20,7 @@ let cuBack='start';
 /* 分批開放：新玩家玩完 RVC 局才開修行，打倒第一隻王（或玩完 RVK 局）才開技能頁；以前玩過的人直接全開。福氣從第一局就開始存 */
 const RVC=3,RVK=10;let RV=store.get('vortex_rv',null),rvNew='';
 if(!RV){const o=rec.wave||bossK||cuSum()||CUL.f||store.get('vortex_total',0)||Object.keys(store.get('vortex_story4',{})).length||Object.keys(store.get('vortex_story2',{})).length;RV={n:0,cu:o?1:0,sk:o?1:0};if(o)store.set('vortex_rv',RV)}
-function rvTick(){if(S.tut)return;RV.n++;RV.nw=0;if(!RV.cu&&RV.n>=RVC)RV.cu=RV.nw=1;if(!RV.sk&&(bossK>0||RV.n>=RVK)){RV.sk=1;rvNew='開放「主動技能」！'}store.set('vortex_rv',RV)}
+function rvTick(){if(S.tut)return;RV.n++;RV.nw=0;if(!RV.cu&&RV.n>=RVC)RV.cu=RV.nw=1;isRun();if(!RV.sk&&(bossK>0||RV.n>=RVK)){RV.sk=1;rvNew='開放「主動技能」！'}store.set('vortex_rv',RV)}
 function grUI(){const b=$('goGrow'),n=Object.keys(ACT).filter(open).length,nk=RV.sk&&store.get('vortex_sknew',0),up=RV.cu&&cuCan(),nb=budNew().length;b.innerHTML=`變強${up||nk||nb?'<span class="dot"></span>':''}<small>${nb?'有新夥伴':nk?'有新技能':up?'可以升級':RV.cu?'修行 '+cuRank():ACT[act].n}</small>`}
 function grTab(k){if(k==='sk'){store.set('vortex_sknew',0);skList();show('skov')}else if(k==='bd'){budUI();show('budv')}else{cuUI();show('cultv')}
   const ok={cu:RV.cu,sk:RV.sk,bd:budOpen()},two=Object.values(ok).filter(Boolean).length>1;document.querySelectorAll('.gtab').forEach(e=>{e.style.display=two?'':'none';e.parentNode.querySelector('h2').textContent=two?'變強':{cu:'小風修行',sk:'主動技能',bd:'夥伴'}[k]});document.querySelectorAll('[data-gt]').forEach(b=>{b.classList.toggle('on',b.dataset.gt===k);b.style.display=ok[b.dataset.gt]?'':'none'})}

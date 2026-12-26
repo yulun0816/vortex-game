@@ -7,7 +7,12 @@ const TUT=[
  {t:'<b>第 5 步</b>　外圈的<b>熱度條</b>只算這一甩，轉越久越滿，滿了會失控。轉到<b>綠色區</b>、菱形<b>◆</b>亮起、整個龍捲風<b>變綠</b>時放手，就是<b>完美放手</b>，威力更強！打中一盞試試',mk:()=>[0,1,2,3,4,5].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0}))},
  {t:'<b>第 6 步</b>　被<b>繩子</b>綁住的燈籠打不動。用手指像刀一樣<b>劃過去</b>，把繩子砍斷。<b>上面</b>只會砍、不會起風，<b>下面</b>才是畫圈的地方',mk:()=>[1,2,3,4].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0,rope:1}))},
  {t:'<b>第 7 步</b>　包在<b>風泡泡</b>裡的燈籠也打不動。用手指<b>點一下</b>戳破它',mk:()=>[1,4].map(c=>({k:'n',c:c%2?'g':'r',bx:40+c*64,by:235,hp:1,mhp:1,lit:0,glow:0,bub:1}))}];
-function tutStep(i){S.fm=null;S.tut.i=i;S.tut.hold=S.tut.hot=S.tut.tr=S.tut.match=0;S.F=[];S.tg=TUT[i].mk();S.drop=1;S.sway={a:i>=3?20:0,sp:.6,ph:0};const tip=$('tip');tip.innerHTML=TUT[i].t;tip.classList.add('on');$('wv').textContent=`教學 ${i+1}/${TUT.length}`;$('tm').textContent='∞'}
+function tutStep(i){S.fm=null;S.tut.i=i;S.tut.hold=S.tut.hot=S.tut.tr=S.tut.match=0;S.F=[];S.tg=TUT[i].mk();S.drop=1;S.sway={a:i>=3?20:0,sp:.6,ph:0};const tip=$('tip');tip.innerHTML=TUT[i].t;
+  if(i>=2&&!store.get('vortex_tut',0)){
+    const b=document.createElement('button');b.className='earlyPlay';b.textContent='已學會甩燈，先玩一局';
+    b.onclick=()=>{if(!S?.tut||mode!=='play')return;statSend('skip');tip.classList.remove('on');tip.replaceChildren();FCP=0;begin('free')};
+    tip.append(b)
+  }tip.classList.add('on');$('wv').textContent=`教學 ${i+1}/${TUT.length}`;$('tm').textContent='∞'}
 /* 練習場：不計時、不計分，燈籠點完會再出現。靈敏度只在這裡有效 */
 let pracSens=1;const SENS=()=>S&&S.prac?pracSens:1;
 function pracTip(){$('tip').innerHTML=`<b>練習場</b>　畫一圈，別放手，<b>反轉半圈</b>！出現紅藍光圈後，手指往上放開${S.fusions?`<br>已經融合 <b>${S.fusions}</b> 次`:''}`}

@@ -4,7 +4,7 @@ const sNow=()=>Date.now()+(VS?VS.off:0);
 async function vsJoin(code){
   $('vsNote').textContent='';
   if(!API_URL){$('vsNote').textContent='對戰需要先接上 Apps Script（見 README）。';return}
-  await vsLeave();VS={code,players:[],go:0,myGo:0,off:0,mine:{st:'lobby',sc:0,w:0},t:0,poll:0};
+  await vsLeave();VS={code,fair:/^0[0-9]{3}$/.test(code),players:[],go:0,myGo:0,off:0,mine:{st:'lobby',sc:0,w:0},t:0,poll:0};
   $('vsIn').style.display='none';$('vsRoom').style.display='';$('vsShow').textContent=code;$('vsNick').value=NAME;$('vsApp').style.display=invAsk()?'':'none';try{history.replaceState(null,'','#vs-'+code)}catch(e){}vsRender();vsPoll();
 }
 async function vsPoll(){
@@ -13,9 +13,17 @@ async function vsPoll(){
   clearTimeout(me.poll);me.next=0;me.t0=t0;me.fly=(me.fly||0)+1;if(fast&&me.fly<VSFLY){me.next=1;me.poll=setTimeout(vsPoll,VSGAP)}
   if(mode!=='play'&&mode!=='pick'&&mode!=='watch')try{me.d=vDecor()}catch(e){me.d=''}
   try{const st=S&&S.vs&&(mode==='play'||mode==='pick')?{st:'play',sc:S.score,w:S.wave}:me.mine;
-    const r=await api({a:'room',code:me.code,id:PID,name:NAME||'匿名',...st,go:me.myGo,d:me.d||'',v:vwPack()});
+    const r=await api({a:'room',code:me.code,id:PID,name:(me.fair?'⚖8·':'')+(NAME||'匿名'),...st,go:me.myGo,d:me.d||'',v:vwPack()});
     if(VS!==me)return;if(n<(me.rn||0))throw 0;me.rn=n;if(r.now)me.off=r.now-Date.now();me.wv=r.wv?1:0;me.players=vsKeep(me,Array.isArray(r.players)?r.players:[]);
-    vwIn();vsWatch();vsRender();vsBar();if(mode==='over'&&S&&S.vs)vsResult()}catch(e){}
+    // 舊房號從 1000 起。公平房保留前導零，舊版收到邀請也須先確認規則。
+    if(me.fair){
+      me.ready=me.players.length>0&&me.players.every(p=>String(p.n).startsWith('⚖8·'));
+      me.players=me.players.map(p=>({...p,n:String(p.n||'').replace(/^⚖8·/,'')}));
+      if(!me.ready&&mode==='count'){
+        clearTimeout(me.t);clearInterval(me.ci);me.myGo=0;$('cd').classList.remove('on');mode='start';show('vs')
+      }
+    }
+    vwIn();if(!me.fair||me.ready)vsWatch();vsRender();vsBar();if(mode==='over'&&S&&S.vs)vsResult()}catch(e){}
   me.fly--;if(VS===me&&!me.next){me.next=1;me.poll=setTimeout(vsPoll,fast?Math.max(100,VSGAP-(performance.now()-me.t0)):1000)}
 }
 async function vsLeave(){if(!VS)return;try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}const me=VS;VS=null;clearTimeout(me.poll);clearTimeout(me.t);clearInterval(me.ci);try{await api({a:'room',code:me.code,id:PID,leave:1})}catch(e){}
@@ -25,7 +33,10 @@ const pn=p=>p.me?'你':(p.n||'匿名');
 const vsMini=p=>vMini(p.me?VS.d:p.d,p.me?'你':p.n||'匿名');
 /* 內容一樣就不重畫：每秒重畫一次，小圖會閃，也點不到 */
 const vsPut=(id,h)=>{const e=$(id);if(e.vsH!==h||!e.firstChild){e.vsH=h;e.innerHTML=h}};
-function vsRender(){if(!VS)return;vsPut('vsList',VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span>${vsMini(p)}<b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>')}
+function vsRender(){if(!VS)return;
+  $('vsGo').disabled=!!(VS.fair&&!VS.ready);
+  $('vsRule').textContent=!VS.fair?'自由房 · 自選技能與夥伴':VS.ready?'公平房 · 追蹤風暴，夥伴無加成':VS.players.length?'請所有玩家更新至 8.0 再加入':'正在確認公平房規則…';
+  vsPut('vsList',VS.players.map(p=>`<div class="${p.me?'me':''}"><i>•</i><span>${esc(pn(p))}<small>${ST[p.st]||'等待中'}</small></span>${vsMini(p)}<b>${p.st==='lobby'?'':num(p.sc)}</b></div>`).join('')||'<p>等朋友加入…</p>')}
 function vsWatch(){if(!VS)return;const now=sNow();for(const p of VS.players){const go=num(p.go,9e15);if(go>VS.go&&go>now-1500&&go<now+20000){VS.go=go;vsSchedule()}}}
 function vsSchedule(){vwStop();clearTimeout(VS.t);clearInterval(VS.ci);VS.keep={};VS.sh={};VS.mine={st:'lobby',sc:0,w:0};['vs','over','start','board','achv','codex','skov','setv','logv','missv','cardv','pausev','bossv','storyv','stv','mapv','morev','cpv','cultv','cldv','savev','fbv','pracv','revv','budv','worldv','advv','coopv','vilv','invv'].forEach(i=>$(i).classList.remove('on'));mode='count';
   const cd=$('cd');cd.classList.add('on');const tick=()=>{const s=Math.ceil((VS.go-sNow())/1000);cd.textContent=s>0?s:'颳！'};tick();VS.ci=setInterval(tick,200);

@@ -103,11 +103,12 @@
   </div></div>
 
   <div class="ov vil" id="vilv">
-    <div class="vTop"><b>平溪村莊</b><button class="sec" data-close>回主選單</button></div>
-    <p id="vSay" role="status"></p><img id="vMe" alt=""><button id="vGift" style="display:none"></button><b id="vPop" aria-hidden="true"></b>
+    <div class="vTop"><button id="isOpen" class="sec">平溪村莊</button><button id="isQuest" class="sec">委託</button><button class="sec" data-close>回主選單</button></div>
+    <p id="vSay" role="status"></p><div id="isSky"><div id="isDecor"></div><img id="vMe" alt=""><div id="isPets"></div><button id="vGift" style="display:none"></button></div><b id="vPop" aria-hidden="true"></b>
     <div class="vLights" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="vRow"><button class="vB" data-vb="home"></button><button class="vB" data-vb="bud"></button></div>
     <div class="vPl"><button class="vB" data-vb="plaza"></button><div class="vSt" id="vSt"></div></div>
+    <div class="vPick" id="isSheet" style="display:none"></div>
     <div class="vPick" id="vPick" style="display:none"></div>
   </div>
 
@@ -330,12 +331,13 @@
       <button class="avo gold" id="goCoop"><img class="b" src="art/boss_king_a.webp" alt=""><span><b>合力打王</b><em>兩人</em><small>各畫各的，一起扣同一條血。默契好會多扣！</small></span></button>
       <p style="margin-top:14px"><b>比分數</b></p>
       <p>同一個房間的人一起開局，同一張圖、同一套卡，60 秒比分數。</p>
+      <label class="fairChoice"><input type="checkbox" id="vsFair"> 公平房 · 統一追蹤風暴，夥伴只陪跑</label>
       <div class="row"><button class="pri" id="vsNew">建立新房間</button></div>
       <div class="codein"><input id="vsCode" inputmode="numeric" maxlength="6" placeholder="代碼" aria-label="房間代碼"><button class="sec" id="vsJoin">加入</button></div>
       <div class="row"><button class="sec" id="vsPaste">貼上邀請</button></div>
     </div>
-    <div id="vsRoom" style="display:none">
-      <p>把代碼傳給朋友，叫他打開這個頁面輸入：</p>
+    <div id="vsRoom" style="display:none"><p id="vsRule" role="status"></p>
+      <p>把房號或連結傳給朋友</p>
       <div class="code" id="vsShow"></div>
       <div class="list" id="vsList"></div>
       <div class="row"><button class="pri" id="vsShare">分享邀請連結</button></div>

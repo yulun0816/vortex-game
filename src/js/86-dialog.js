@@ -21,7 +21,7 @@ $('dlgw').addEventListener('click',e=>{if(e.target.id==='dlgSkip')return;dlgNext
 $('dlgSkip').addEventListener('click',e=>{e.stopPropagation();dlgEnd()});
 $('alist').addEventListener('click',e=>{const b=e.target.closest('button[data-sk]');if(!b)return;skin=b.dataset.sk;store.set('vortex_skin',skin);achRender()});
 $('goVs').addEventListener('click',()=>{show('vs');if(VS){$('vsIn').style.display='none';$('vsRoom').style.display='';vsRender()}});
-$('vsNew').addEventListener('click',()=>vsJoin(String(1000+Math.floor(Math.random()*9000))));
+$('vsNew').addEventListener('click',()=>vsJoin($('vsFair').checked?String(Math.floor(Math.random()*1000)).padStart(4,"0"):String(1000+Math.floor(Math.random()*9000))));
 $('vsJoin').addEventListener('click',()=>{const c=$('vsCode').value.replace(/\D/g,'');if(c.length===6)return coOpen(c);if(c.length!==4){$('vsNote').textContent='代碼是 4 位數字（合力打王是 6 位）';return}vsJoin(c)});
 $('vsLeave').addEventListener('click',vsLeave);
 $('vsShare').addEventListener('click',async()=>{if(!VS)return;const url=location.origin+location.pathname+'#vs-'+VS.code,txt=`來跟我比「風燈島」！房間代碼 ${VS.code}，點連結直接進房：`;
@@ -30,6 +30,6 @@ $('vsShare').addEventListener('click',async()=>{if(!VS)return;const url=location
 function autoVs(){const m=location.hash.match(/^#vs-(\d{4})$/);if(!m)return;show('vs');let n=0;
   const go=()=>{const ok=(typeof API_URL!=='undefined'&&API_URL)||(typeof ROOM!=='undefined'&&ROOM);if(ok||n++>20)vsJoin(m[1]);else setTimeout(go,400)};go()}
 
-$('vsGo').addEventListener('click',()=>{if(!VS)return;const go=sNow()+4000;VS.go=go;VS.myGo=go;VS.mine={st:'lobby',sc:0,w:0};vsSchedule()});
+$('vsGo').addEventListener('click',()=>{if(!VS||VS.fair&&!VS.ready)return;const go=sNow()+4000;VS.go=go;VS.myGo=go;VS.mine={st:'lobby',sc:0,w:0};vsSchedule()});
 $('again').addEventListener('click',()=>{if(S?.fast&&S.fast.world)return worldOpen();if(S?.fast)return raceMenu(S.fast);if(S&&S.tut)begin('daily');else if(S&&S.vs){show('vs');if(VS){VS.mine={st:'lobby',sc:0,w:0};vsRender()}}else begin(S?S.kind:'daily')});
 $('home').addEventListener('click',startMenu);$('netR').addEventListener('click',()=>{sqRetry();wRetry()});
