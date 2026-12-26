@@ -182,7 +182,7 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hBtns .card2{min-height:56px;font-weight:900;background:#fff7ea;color:#3a2030;border:2.5px solid #4a1f2e}.card2 small{color:#7d5a6e}
 .hBtns .thin{min-height:46px;background:rgba(52,34,92,.92);color:#ffeccb;border:1.5px solid rgba(255,214,140,.45)}
 #goVil{position:absolute;left:0;bottom:6px;z-index:2;width:62px;min-height:60px;padding:3px 2px;border-radius:16px;background:rgba(36,20,66,.86);border:1.5px solid rgba(255,214,140,.55);color:#ffeccb;font-size:13px;font-weight:900;line-height:1.2}#goVil svg{display:block;width:38px;height:32px;margin:0 auto}
-.ov.vil{background:linear-gradient(rgba(16,8,40,.1),rgba(16,8,40,.05) 40%,rgba(16,8,40,.72) 82%),url(art/bg_pingxi.webp) center bottom/cover #1c1240;backdrop-filter:none;padding:0 12px max(14px,env(safe-area-inset-bottom));color:#fff}
+.ov.vil{background:#1c1240;backdrop-filter:none;padding:0 12px max(14px,env(safe-area-inset-bottom));color:#fff}
 .vTop{align-self:stretch;flex:none;margin:0 -12px;padding:6px 12px;min-height:62px;background:#120a28;border-bottom:1px solid rgba(255,214,140,.35);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:3}.vTop b{font-size:21px;color:#ffe7ab}.vTop button{min-height:44px;padding:0 16px}
 #vSay{flex:none;margin:12px 0 4px;max-width:340px;background:#fff7ea;color:#3a2030;border:2.5px solid #4a1f2e;border-radius:18px;padding:5px 14px;font-size:14px;font-weight:700;line-height:1.4;text-align:center}
 #vMe{flex:0 1 170px;min-height:0;max-width:60%;object-fit:contain;animation:flt 3.4s ease-in-out infinite}.still #vMe{animation:none}
@@ -324,7 +324,9 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 }
 
 /* 平溪山城。圖片未就緒時，同尺寸的建築輪廓可直接操作。 */
-#vilv{background:linear-gradient(#190b3522,#36132f22),url(art/vil_night.webp) center/cover,url(art/bg_pingxi.webp) center/cover #241841}
+#vilv{background:linear-gradient(#190b3522,#36132f22),linear-gradient(#1b1038,#3a2058) #241841}
+#vilv.nite{background:linear-gradient(#190b3522,#36132f22),url(art/vil_night.webp) center/cover #241841}
+#vilv.oldbg{background:linear-gradient(#190b3522,#36132f22),url(art/bg_pingxi.webp) center/cover #241841}
 #vilv #vMe{flex:0 1 13vh;width:27%;max-height:110px;z-index:1}
 #vilv .vTop{z-index:4}
 #vilv .vRow{margin-top:auto;gap:6px}
@@ -332,9 +334,10 @@ input,textarea{-webkit-user-select:text;user-select:text;touch-action:auto}
 #vilv .vB>.vilArt{display:block;position:relative;margin:0 auto;padding:0;border:none;background:none;box-shadow:none;height:clamp(100px,20vh,174px);border-radius:0}
 #vilv .vPl .vilArt{height:auto;aspect-ratio:1.9}
 .vilArt svg,.housePic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.vilArt .housePic{opacity:0;filter:drop-shadow(0 5px 4px #3013376b)}
-.vilArt:has(.loaded) svg{visibility:hidden}
+.vilArt .housePic{opacity:0;transition:opacity .25s;filter:drop-shadow(0 5px 4px #3013376b)}
+.vilArt:not(.old) svg{visibility:hidden}
 .vilArt .loaded{opacity:1}
+#vilv .vilArt:not(.old):not(:has(.loaded))~.in{visibility:hidden}
 #vilv .vB:active .vilArt{filter:brightness(1.22)}
 #vilv .vB>span:not(.vilArt){margin-top:0;padding:3px 10px;font-size:14px;line-height:1.3}
 #vilv .vB>span small{font-size:12px;line-height:1.35}
