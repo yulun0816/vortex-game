@@ -3154,6 +3154,9 @@ const FURY_WAIT=1.8,FURY_HALF=68;
 function furyStart(b){
   if(S.kind!=='free'||S.furyWave===S.wave||b.rope||b.bub||b.hp<=0||b.hp>b.mhp*.3)return;
   S.furyWave=S.wave;
+  // 避免獅吼與召喚在警戒中途打斷玩家，或剛閃過又被舊招命中。
+  if(b.bt==='lion')b.roar=FURY_WAIT+3;
+  if(b.bt==='mother')b.spT=FURY_WAIT+2;
   b.furyX=Math.min(W-FURY_HALF,Math.max(FURY_HALF,down&&!cutS&&V.s>.12?V.x:W/2));
   if(b.bt==='rabbit'){
     b.furyX=Math.max(90,Math.min(W-90,b.furyX));
@@ -3162,7 +3165,7 @@ function furyStart(b){
   }
   if(b.bt==='thunder')b.boltNo=1;
   b.pulse=FURY_WAIT;
-  windNote(S.wind,b.bt==='ice'?'冷風完美命中可打斷':'金圈完美命中可打斷');
+  windNote(S.wind,b.bt==='ice'?'冷風完美命中可打斷':furyPatterns[b.bt]?'放手閃避 · 完美命中打斷':'金圈完美命中可打斷');
   tone(330,.18,'triangle',.08)
 }
 // 月兔的落點和碰撞使用同一個橢圓。最後 0.7 秒起跳，回跳時仍可被擊中。
@@ -3189,7 +3192,7 @@ function frostLamps(){
 }
 function furyHit(b){
   const x=b.furyX,rabbit=b.bt==='rabbit',ice=b.bt==='ice',thunder=b.bt==='thunder';
-  const inside=rabbit?((V.x-x)/90)**2+((V.y-b.furyY)/66)**2<=1:
+  const inside=furyPatterns[b.bt]?furyInside(b,V.x,V.y):rabbit?((V.x-x)/90)**2+((V.y-b.furyY)/66)**2<=1:
     V.y>=cutY()&&V.y<=H-72&&Math.abs(V.x-x)<=(thunder?46:FURY_HALF);
   const hit=down&&!cutS&&V.s>.12&&!(S.vac>0)&&inside;
   if(rabbit)b.pulse=0;
@@ -3198,6 +3201,13 @@ function furyHit(b){
   let msg='閃過攻擊！';
   if(hit&&ice){
     const n=frostLamps();msg=n?'冰封 '+n+' 盞 · 1.6 秒後解凍':'天燈保住了！'
+  }else if(hit&&b.bt==='lion'){
+    for(const l of S.L)if(caught(l)){
+      const dx=l.x-V.x,dy=l.y-V.y,d=Math.hypot(dx,dy)||1;
+      l.vx=(dx||dy)?dx/d*440:440;l.vy=dy/d*440
+    }
+    V.s=V.heat=0;V.cool=.6;pts=[];S.fused=false;S.turn=null;humSet(0);
+    msg='獅吼吹散天燈！'
   }else if(hit){
     V.s=V.heat=0;V.cool=Math.max(.6,V.cool||0);pts=[];S.fused=false;S.turn=null;humSet(0);
     if(!reduced())buzz(50);
@@ -3234,6 +3244,7 @@ function furyEffects(){
 }
 function furyDraw(b){
   const x=b.furyX,top=cutY(),bottom=H-72,ratio=Math.min(1,Math.max(0,b.pulse/FURY_WAIT));
+  if(furyPatterns[b.bt])return drawPattern(b,ratio);
   const rabbit=b.bt==='rabbit',ice=b.bt==='ice',thunder=b.bt==='thunder',r=thunder?46:FURY_HALF;
   const [name,edge,fill]=rabbit?['月兔飛撲','#ffdaec','#fb82bc44']:ice?['冰封天燈','#aefaff','#41c9ff44']:thunder?['落雷 '+b.boltNo+'/2','#ffe896','#ffb32844']:['狂暴','#ffab81','#e0372e3b'];
   g.save();g.fillStyle=fill;g.strokeStyle=edge;g.lineWidth=2;g.setLineDash([8,6]);
@@ -3257,6 +3268,70 @@ function furyDraw(b){
   g.fillStyle=edge;g.font='bold 15px sans-serif';g.textAlign='center';
   g.fillText(name+' '+(Math.ceil(b.pulse*10)/10).toFixed(1)+' 秒 · 放手或移出'+(rabbit?'粉圈':'警戒區'),W/2,y+22);
   g.fillRect(64,y+29,(W-128)*ratio,4);g.restore()
+}
+// 預警及命中共用同一條路徑，全部使用遊戲座標，避免裝置縮放影響判定。
+const furyPatterns={
+  king:['王冠烈焰','#ffbd82','#ff542e52','往左右兩側閃'],
+  dragon:['游龍擺尾','#ffb091','#ee462c55','避開彎曲的龍身'],
+  horse:['走馬雙輪','#a8fcf4','#37cdb955','移到兩道橫帶之間'],
+  ingot:['金錢雨','#ffe587','#ffb12755','避開三枚金錢'],
+  twins:['雙燈交錯','#ffb3db','#e658ad55','離開交叉光束'],
+  mother:['守護光環','#b6eaff','#5faaff55','光環中央安全'],
+  lion:['獅吼震波','#ffbe78','#ff762e55','躲到扇形兩側']
+};
+function furyShape(b){
+  const p=new Path2D(),top=cutY(),bottom=H-72,h=bottom-top,x=b.furyX,
+    clamp=(v,a,z)=>Math.max(a,Math.min(z,v)),cx=clamp(x,110,W-110),mid=top+h*.5;
+  const polygon=a=>{p.moveTo(...a[0]);for(const pt of a.slice(1))p.lineTo(...pt);p.closePath()};
+  const circle=(u,v,r,reverse=false)=>{p.moveTo(u+r,v);p.arc(u,v,r,0,Math.PI*2,reverse);p.closePath()};
+  switch(b.bt){
+    case 'king':
+      polygon([[cx-109,top+12],[cx-43,top+h*.27],[cx,top],[cx+43,top+h*.27],[cx+109,top+12],
+        [cx+58,bottom],[cx-58,bottom]]);break;
+    case 'dragon':{
+      const a=[],z=[];
+      for(let i=0;i<=56;i++){
+        const t=i/56,u=cx+63*Math.sin(t*Math.PI*2),v=top+t*h;
+        a.push([u-44,v]);z.unshift([u+44,v])
+      }
+      polygon(a.concat(z));break
+    }
+    case 'horse':
+      for(const t of [.23,.77])p.rect(0,top+h*(t-.11),W,h*.22);
+      break;
+    case 'ingot':{
+      const r=Math.min(57,h*.24);
+      for(const [u,t] of [[68,.32],[200,.68],[332,.32]])circle(u,top+h*t,r);
+      break
+    }
+    case 'twins':
+      // 兩條光束保持同一繞行方向，重疊處仍是危險區。
+      for(const u of [68,332])polygon([[u-37,top],[u+37,top],[W-u+37,bottom],[W-u-37,bottom]]);
+      break;
+    case 'mother':{
+      const r=Math.min(148,h*.48);
+      circle(W/2,mid,r);circle(W/2,mid,r*.51,true);break
+    }
+    case 'lion':
+      polygon([[cx-20,top],[cx+20,top],[Math.min(W,cx+166),bottom],[Math.max(0,cx-166),bottom]]);break
+  }
+  return p
+}
+function furyInside(b,x,y){
+  g.save();g.resetTransform();
+  const inside=g.isPointInPath(furyShape(b),x,y);
+  g.restore();return inside
+}
+function drawPattern(b,ratio){
+  const [name,edge,fill,hint]=furyPatterns[b.bt],path=furyShape(b);
+  g.save();g.fillStyle=fill;g.strokeStyle=edge;g.lineWidth=2;
+  g.fill(path);g.setLineDash([8,5]);g.stroke(path);g.setLineDash([]);
+  const y=cutY()-46;
+  g.fillStyle='#2c1439';g.beginPath();(g.roundRect||g.rect).call(g,40,y,W-80,42,14);g.fill();
+  g.textAlign='center';g.font='bold 15px sans-serif';g.fillStyle=edge;
+  g.fillText(name+' '+(Math.ceil(b.pulse*10)/10).toFixed(1)+' 秒 · '+hint,W/2,y+23);
+  g.fillRect(56,y+31,(W-112)*ratio,4);
+  g.restore()
 }
 const PATHS={
  blast:['爆破','失控時炸開附近三盞','爆'],sniper:['狙擊','彈道收窄、打王加傷','準'],
@@ -4299,6 +4374,7 @@ function setUI(){
 $('goSet').addEventListener('click',()=>{setUI();rsReset();$('setv').querySelector('details').open=false;show('setv');$('setv').scrollTop=0});
 /* ---------- changelog ---------- */
 const CL=[
+ {v:'8.7.0',d:'12/26',t:'十王齊聚',i:['自由玩新增王冠烈焰、游龍擺尾、走馬雙輪、金錢雨、雙燈交錯、守護光環、獅吼震波','注意有顏色的警戒區。天燈母的光環中心安全，雙子燈交叉處危險。放手或完美反擊也能避開攻擊','雙子共用一次狂暴，舞龍只由龍頭出招。其他模式維持原有規則']},
  {v:'8.6.0',d:'12/26',t:'三位燈籠王的新招式',i:['自由玩剩三成血時，月兔燈跳向粉圈，冰燈后命中會凍住最多三盞天燈 1.6 秒，雷公燈會換邊連劈兩次','放手或移出範圍就能閃避。金圈完美命中可打斷，第一道落雷前反擊就能取消整輪']},
  {v:'8.5.0',d:'12/26',t:'狂暴衝擊波',i:['自由玩的燈籠王剩三成血時，每個王關會有一次狂暴衝擊波，紅區鎖定後不會追著你移動','倒數 1.8 秒，放手或把龍捲風中心移出紅區就能閃避。金圈時完美命中可打斷並獲得三秒雙倍傷害','被擊中會震散龍捲風，0.6 秒後可重新起風，不直接扣秒']},
  {v:'8.4.0',d:'12/26',t:'留一換二',i:['自由玩每局一次，過關挑能力時可保留一張候選卡，重抽另外兩張。確認前可取消，最後仍只拿一張','新牌優先找能和已持有能力湊出已知組合的牌。沒有組合格時，仍要等空格才會啟動','存檔點開場選卡、流派、每日挑戰和對戰不換牌']},

@@ -4,6 +4,9 @@ const FURY_WAIT=1.8,FURY_HALF=68;
 function furyStart(b){
   if(S.kind!=='free'||S.furyWave===S.wave||b.rope||b.bub||b.hp<=0||b.hp>b.mhp*.3)return;
   S.furyWave=S.wave;
+  // 避免獅吼與召喚在警戒中途打斷玩家，或剛閃過又被舊招命中。
+  if(b.bt==='lion')b.roar=FURY_WAIT+3;
+  if(b.bt==='mother')b.spT=FURY_WAIT+2;
   b.furyX=Math.min(W-FURY_HALF,Math.max(FURY_HALF,down&&!cutS&&V.s>.12?V.x:W/2));
   if(b.bt==='rabbit'){
     b.furyX=Math.max(90,Math.min(W-90,b.furyX));
@@ -12,7 +15,7 @@ function furyStart(b){
   }
   if(b.bt==='thunder')b.boltNo=1;
   b.pulse=FURY_WAIT;
-  windNote(S.wind,b.bt==='ice'?'冷風完美命中可打斷':'金圈完美命中可打斷');
+  windNote(S.wind,b.bt==='ice'?'冷風完美命中可打斷':furyPatterns[b.bt]?'放手閃避 · 完美命中打斷':'金圈完美命中可打斷');
   tone(330,.18,'triangle',.08)
 }
 // 月兔的落點和碰撞使用同一個橢圓。最後 0.7 秒起跳，回跳時仍可被擊中。
@@ -39,7 +42,7 @@ function frostLamps(){
 }
 function furyHit(b){
   const x=b.furyX,rabbit=b.bt==='rabbit',ice=b.bt==='ice',thunder=b.bt==='thunder';
-  const inside=rabbit?((V.x-x)/90)**2+((V.y-b.furyY)/66)**2<=1:
+  const inside=furyPatterns[b.bt]?furyInside(b,V.x,V.y):rabbit?((V.x-x)/90)**2+((V.y-b.furyY)/66)**2<=1:
     V.y>=cutY()&&V.y<=H-72&&Math.abs(V.x-x)<=(thunder?46:FURY_HALF);
   const hit=down&&!cutS&&V.s>.12&&!(S.vac>0)&&inside;
   if(rabbit)b.pulse=0;
@@ -48,6 +51,13 @@ function furyHit(b){
   let msg='閃過攻擊！';
   if(hit&&ice){
     const n=frostLamps();msg=n?'冰封 '+n+' 盞 · 1.6 秒後解凍':'天燈保住了！'
+  }else if(hit&&b.bt==='lion'){
+    for(const l of S.L)if(caught(l)){
+      const dx=l.x-V.x,dy=l.y-V.y,d=Math.hypot(dx,dy)||1;
+      l.vx=(dx||dy)?dx/d*440:440;l.vy=dy/d*440
+    }
+    V.s=V.heat=0;V.cool=.6;pts=[];S.fused=false;S.turn=null;humSet(0);
+    msg='獅吼吹散天燈！'
   }else if(hit){
     V.s=V.heat=0;V.cool=Math.max(.6,V.cool||0);pts=[];S.fused=false;S.turn=null;humSet(0);
     if(!reduced())buzz(50);
@@ -84,6 +94,7 @@ function furyEffects(){
 }
 function furyDraw(b){
   const x=b.furyX,top=cutY(),bottom=H-72,ratio=Math.min(1,Math.max(0,b.pulse/FURY_WAIT));
+  if(furyPatterns[b.bt])return drawPattern(b,ratio);
   const rabbit=b.bt==='rabbit',ice=b.bt==='ice',thunder=b.bt==='thunder',r=thunder?46:FURY_HALF;
   const [name,edge,fill]=rabbit?['月兔飛撲','#ffdaec','#fb82bc44']:ice?['冰封天燈','#aefaff','#41c9ff44']:thunder?['落雷 '+b.boltNo+'/2','#ffe896','#ffb32844']:['狂暴','#ffab81','#e0372e3b'];
   g.save();g.fillStyle=fill;g.strokeStyle=edge;g.lineWidth=2;g.setLineDash([8,6]);

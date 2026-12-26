@@ -69,5 +69,23 @@ with sync_playwright() as p:
     chk('第二擊後停止',g.x('bossPhase(1.81);boss.furyX==null&&V.cool===.6'))
     special('thunder')
     chk('第二擊也可打斷',g.x("V.x=300;bossPhase(1.71);hit(boss,{x:boss.x,y:boss.y,m:1,grp:{precise:true,hits:0}});bossPhase(2);!boss.furyX&&V.cool===0"))
+    # 每招測真實座標。Y 值以畫圈區高度比例表示。
+    zones={'king':(180,.5,340,.5),'dragon':(243,.25,180,.25),'horse':(180,.23,180,.5),
+           'ingot':(200,.68,200,.2),'twins':(200,.5,55,.5),'mother':(290,.5,200,.5),'lion':(180,.8,350,.2)}
+    def aim(x,f):
+        g.x(f'V.x={x};V.y=cutY()+(H-72-cutY())*{f};0')
+    for kind,(x,y,sx,sy) in zones.items():
+        special(kind);aim(x,y)
+        chk(kind+' 警戒內命中',g.x('render();bossPhase(1.71);V.cool===.6'))
+        special(kind);aim(sx,sy)
+        chk(kind+' 安全區閃過',g.x('bossPhase(1.71);V.cool===0'))
+        special(kind);aim(x,y)
+        chk(kind+' 放手閃避',g.x('down=false;bossPhase(1.71);V.cool===0'))
+        special(kind);aim(x,y)
+        chk(kind+' 完美命中打斷',g.x('hit(boss,{x:boss.x,y:boss.y,m:1,grp:{precise:true,hits:0}});bossPhase(2);boss.furyX==null&&boss.stun>0&&V.cool===0'))
+    special('lion')
+    chk('獅吼把吸住的燈吹散',g.x("S.L[0].x=V.x;S.L[0].y=V.y+.1;bossPhase(1.71);Math.abs(S.L[0].vy-440)<.01&&S.L[0].vx===0"))
+    special('mother')
+    chk('光環不受畫面縮放影響',g.x("g.save();g.scale(2,2);const ok=!furyInside(boss,200,(cutY()+H-72)/2)&&furyInside(boss,290,(cutY()+H-72)/2);g.restore();ok"))
     chk('無 JS 錯誤',not E,E)
     b.close();sys.exit(bool(bad))
